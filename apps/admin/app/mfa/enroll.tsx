@@ -1,0 +1,4 @@
+"use client";
+import {useActionState} from 'react';
+import {enroll,verify} from '../auth-actions';
+export function Enroll(){const [state,action,pending]=useActionState(enroll,{id:'',secret:'',error:''});return <><form className="auth-form" action={action}><button disabled={pending||!!state.id}>إعداد تطبيق المصادقة</button></form>{state.error&&<p role="alert">{state.error}</p>}{state.id&&<><p>أضف حسابًا يدويًا في تطبيق Google Authenticator أو Microsoft Authenticator، باستخدام المفتاح التالي (نوعه زمني). لا تشاركه مع أحد.</p><p className="auth-secret">{state.secret}</p><form className="auth-form" action={verify}><input type="hidden" name="factorId" value={state.id}/><label>رمز التطبيق<input name="code" inputMode="numeric" pattern="[0-9]{6}" required autoComplete="one-time-code"/></label><button>تأكيد التحقق</button></form></>}</>;}

@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+const enabled=process.env.ATHARI_HTTP_TEST==='1';
+const get=(base,path,opts={})=>fetch(base+path,{redirect:'manual',signal:AbortSignal.timeout(120000),...opts});
+test('fatwa search and normal page respond with indexing disabled in development',{skip:!enabled},async()=>{const r=await get('http://localhost:3000','/fatwas?q='+encodeURIComponent('حكم الصلاة'));assert.equal(r.status,200);assert.match(await r.text(),/الفتاوى/);});
+test('operations and export are inaccessible without admin session',{skip:!enabled},async()=>{for(const path of ['/operations','/api/owner-export']){const r=await get('http://localhost:3001',path);assert.ok([303,307,308,401,403].includes(r.status),`${path} ${r.status}`);}});
+test('analytics cross-origin denied, anonymous valid request ignored',{skip:!enabled},async()=>{const base='http://localhost:3000',opts={method:'POST',headers:{origin:'https://example.invalid','content-type':'application/json'},body:JSON.stringify({kind:'visit',target:'site'})};assert.equal((await get(base,'/api/engagement',opts)).status,403);opts.headers.origin=base;assert.equal((await get(base,'/api/engagement',opts)).status,204);});

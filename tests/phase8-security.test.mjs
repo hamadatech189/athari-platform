@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('scheduled publication checked by both RLS helpers and table policy',()=>{const s=read('supabase/migrations/20261212001100_security.sql');assert.equal((s.match(/published_at<=now\(\)/g)||[]).length,3);assert.match(s,/alter policy read_content on public.content_items/);assert.match(s,/athari_private.can_edit\(created_by\)/);});
+test('admin access requires verified user and MFA claims',()=>{const s=read('apps/admin/lib/access.ts');assert.match(s,/auth.getUser\(/);assert.match(s,/claims\?\.aal!==\s*'aal2'/);assert.match(s,/role!==\s*'OWNER'/);});
+test('public archive client does not use service credentials',()=>{const s=read('apps/public/lib/archive.ts');assert.match(s,/NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY/);assert.doesNotMatch(s,/SERVICE_ROLE|R2_SECRET_ACCESS_KEY/);assert.match(s,/persistSession:false/);});
+test('storage registration functions are service-only',()=>{const s=read('supabase/migrations/20261212001000_r2_storage.sql');assert.match(s,/revoke all on function public.r2_reserve_upload[^;]+from public,anon,authenticated/);assert.match(s,/grant execute on function public.r2_reserve_upload[^;]+to service_role/);});
+test('private environment files excluded from git',()=>{const s=read('.gitignore');assert.match(s,/^\.env\*$/m);assert.match(s,/^!\.env.example$/m);});

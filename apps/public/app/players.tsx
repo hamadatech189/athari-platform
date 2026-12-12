@@ -1,0 +1,24 @@
+/* eslint-disable @next/next/no-img-element */
+'use client';
+import {useRef,useState} from 'react';
+export function AudioPlayer({src}:{src:string}){const ref=useRef<HTMLAudioElement>(null);return <div className="archive-player"><audio ref={ref} controls preload="none" src={src}/><div className="archive-pages"><button onClick={()=>{if(ref.current)ref.current.currentTime=Math.max(0,ref.current.currentTime-15);}}>رجوع 15 ثانية</button><button onClick={()=>{if(ref.current&&Number.isFinite(ref.current.duration))ref.current.currentTime=Math.min(ref.current.duration,ref.current.currentTime+15);}}>تقديم 15 ثانية</button><label>السرعة <select defaultValue="1" onChange={e=>{if(ref.current)ref.current.playbackRate=Number(e.target.value);}}>{[.75,1,1.25,1.5,2].map(n=><option key={n}>{n}</option>)}</select></label></div></div>;}
+export function VideoPlayer({src,id,poster,originalSrc,optimized=false}:{src:string;id:string;poster?:string;originalSrc?:string;optimized?:boolean}){
+ const ref=useRef<HTMLVideoElement>(null),last=useRef(0),resume=useRef<number|null>(null),autoplay=useRef(false);
+ const [quality,setQuality]=useState('light'),[status,setStatus]=useState('');
+ const source=quality==='original'&&originalSrc?originalSrc:src;
+ function switchQuality(value:string){const v=ref.current;if(v){resume.current=v.currentTime;autoplay.current=!v.paused;}setStatus('');setQuality(value);}
+ function retry(){const v=ref.current;if(!v)return;resume.current=v.currentTime;autoplay.current=true;setStatus('جاري إعادة الاتصال...');v.load();}
+ function loaded(){const v=ref.current;if(!v)return;let t=resume.current;resume.current=null;try{if(t===null)t=Number(localStorage.getItem(`athari-video-${id}`));}catch{}if(t!==null&&t>0&&t<v.duration-2)v.currentTime=t;if(autoplay.current){autoplay.current=false;void v.play().catch(()=>setStatus('اضغط تشغيل لاستكمال المشاهدة.'));}}
+ return <div className="archive-player"><video ref={ref} controls playsInline preload="metadata" src={source} poster={poster} onLoadedMetadata={loaded} onWaiting={()=>setStatus('جاري تحميل الفيديو...')} onStalled={()=>setStatus('الاتصال بطيء؛ انتظر قليلًا أو اختر الجودة الاقتصادية.')} onPlaying={()=>setStatus('')} onCanPlay={()=>setStatus('')} onError={()=>setStatus('تعذر تشغيل الفيديو. أعد المحاولة أو اختر جودة أخرى.')} onTimeUpdate={()=>{const t=ref.current?.currentTime??0;if(Math.abs(t-last.current)>5){last.current=t;try{localStorage.setItem(`athari-video-${id}`,String(t));}catch{}}}}/>
+ {optimized&&originalSrc&&<label>جودة الفيديو <select value={quality} onChange={e=>switchQuality(e.target.value)}><option value="light">اقتصادية — إنترنت بطيء</option><option value="original">الملف الأصلي</option></select></label>}
+ <label>سرعة العرض <select defaultValue="1" onChange={e=>{if(ref.current)ref.current.playbackRate=Number(e.target.value);}}>{[.75,1,1.25,1.5,2].map(n=><option key={n}>{n}</option>)}</select></label>
+ <p role="status" aria-live="polite">{status}</p>{status&&<button type="button" onClick={retry}>إعادة محاولة التشغيل</button>}</div>;
+}
+export function Transcript({body}:{body:string}){const [q,setQ]=useState('');const lines=body.split(/\n+/);return <section><h2>التفريغ النصي</h2><label>بحث داخل النص <input value={q} onChange={e=>setQ(e.target.value)} maxLength={100}/></label><div className="archive-prose">{lines.map((line,i)=><p key={i} style={q&&line.includes(q)?{background:'var(--gold)',color:'#123d32'}:undefined}>{line}</p>)}</div></section>;}
+export function ShareButton(){const [message,setMessage]=useState('');return <div><button className="archive-link" onClick={async()=>{try{if(navigator.share){await navigator.share({title:document.title,url:location.href});}else{await navigator.clipboard.writeText(location.href);setMessage('تم نسخ الرابط');}}catch{setMessage('تعذر المشاركة؛ يمكنك نسخ الرابط من شريط العنوان.');}}}>مشاركة المادة</button><span role="status"> {message}</span></div>;}
+
+export function YouTubePlayer({id,title}:{id:string;title:string}){
+ const [active,setActive]=useState(false);
+ if(!/^[A-Za-z0-9_-]{11}$/.test(id))return null;
+ return <div className="archive-player"><div className="c6-yt-poster">{active?<iframe title={title} src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&hl=ar`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/>:<><img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" decoding="async"/><button type="button" onClick={()=>setActive(true)}>▶ تشغيل الفيديو</button></>}</div><p className="muted">يتم التشغيل عبر YouTube؛ يمكن تغيير الجودة من إعدادات المشغل.</p><a className="archive-link" href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener noreferrer">فتح على YouTube إذا تعذر التشغيل</a></div>;
+}

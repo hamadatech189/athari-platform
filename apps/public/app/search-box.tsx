@@ -1,0 +1,6 @@
+'use client';
+import {useEffect,useState} from 'react';
+import Link from 'next/link';
+import {useRouter} from 'next/navigation';
+type Suggestion={title:string;url:string};
+export function SearchBox(){const router=useRouter();const [q,setQ]=useState('');const [results,setResults]=useState<Suggestion[]>([]);useEffect(()=>{if(q.trim().length<2)return;const controller=new AbortController();const timer=setTimeout(async()=>{try{const response=await fetch(`/api/archive-suggestions?q=${encodeURIComponent(q)}`,{signal:controller.signal});if(response.ok){const data:Suggestion[]=await response.json();if(!controller.signal.aborted)setResults(data);}}catch{/* Search form remains usable. */}},350);return()=>{clearTimeout(timer);controller.abort();};},[q]);return <form action="/search" className="archive-filter" onSubmit={e=>{e.preventDefault();router.push(`/search?q=${encodeURIComponent(q.trim())}`);}}><label>البحث في التراث<input name="q" value={q} onChange={e=>{setQ(e.target.value);setResults([]);}} placeholder="ابحث عن درس أو كتاب أو فتوى" required maxLength={200}/></label><button className="hero-link">بحث</button>{results.length>0&&<ul className="archive-suggestions" aria-label="اقتراحات البحث">{results.map(r=><li key={r.url}><Link href={r.url}>{r.title}</Link></li>)}</ul>}</form>;}

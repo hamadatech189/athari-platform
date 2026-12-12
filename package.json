@@ -1,0 +1,20 @@
+{
+  "name": "athari-platform",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev:public": "npm run dev -w @athari/public",
+    "dev:admin": "npm run dev -w @athari/admin",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "node --test tests/*.test.mjs",
+    "lint": "npm run lint --workspaces --if-present"
+  }
+}

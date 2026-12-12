@@ -1,0 +1,16 @@
+{
+  "name": "@athari/shared",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./src/tokens.css",
+    "./base.css": "./src/base.css",
+    "./theme-toggle": "./src/theme-toggle.tsx",
+    "./brand": "./src/brand.tsx"
+  },
+  "peerDependencies": {
+    "react": "^19.2.0"
+  }
+}

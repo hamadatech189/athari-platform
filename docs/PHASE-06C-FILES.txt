@@ -1,0 +1,37 @@
+قائمة ملفات التحديث 6C — الإضافة والاستبدال فقط.
+
+REPLACE  apps/admin/app/(manage)/[section]/page.tsx
+REPLACE  apps/admin/app/(manage)/actions.ts
+REPLACE  apps/admin/app/(manage)/manage.css
+REPLACE  apps/admin/app/auth.css
+REPLACE  apps/public/app/[section]/[slug]/page.tsx
+ADD  apps/public/app/api/favorite/route.ts
+ADD  apps/public/app/api/listen/route.ts
+ADD  apps/public/app/api/series-queue/route.ts
+ADD  apps/public/app/archive-filter.tsx
+REPLACE  apps/public/app/archive-ui.tsx
+ADD  apps/public/app/art.tsx
+ADD  apps/public/app/experience-client.tsx
+REPLACE  apps/public/app/globals.css
+REPLACE  apps/public/app/layout.tsx
+ADD  apps/public/app/library/page.tsx
+ADD  apps/public/app/live/page.tsx
+REPLACE  apps/public/app/page.tsx
+REPLACE  apps/public/app/players.tsx
+REPLACE  apps/public/app/search-box.tsx
+REPLACE  apps/public/app/site-chrome.tsx
+ADD  apps/public/lib/experience.ts
+REPLACE  apps/public/proxy.ts
+ADD  apps/public/public/athari-192.png
+ADD  apps/public/public/athari-512.png
+ADD  apps/public/public/athari-sw.js
+ADD  apps/public/public/manifest.webmanifest
+ADD  apps/public/public/offline-library.js
+ADD  apps/public/public/offline.html
+ADD  docs/PHASE-06C-FILES.txt
+ADD  docs/PHASE-06C.md
+REPLACE  packages/shared/src/base.css
+REPLACE  packages/shared/src/tokens.css
+ADD  supabase/checks/phase6c_acceptance.sql
+ADD  supabase/migrations/20261212000900_experience.sql
+ADD  tests/phase6c-offline.test.mjs

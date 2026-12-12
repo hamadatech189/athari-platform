@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {signR2} from '../apps/public/lib/r2-sign.mjs';
+const cfg={account:'0123456789abcdef0123456789abcdef',bucket:'athari-test',keyId:'test-key',secret:'test-secret',path:'abc/def.mp3',now:new Date('2026-12-12T10:00:00Z')};
+const sig=u=>new URL(u).searchParams.get('X-Amz-Signature');
+test('GET signature matches independent botocore reference',()=>assert.equal(sig(signR2(cfg)),'494ecff1f114a74825c9a3f3364a94b9e78db8974b900818d1365cbdc32dd97a'));
+test('HEAD signature matches independent botocore reference',()=>assert.equal(sig(signR2({...cfg,method:'HEAD',expires:60})),'b985121b3d8efd7238f43eaab05579578b77efa5281af596565f4e47f00b1749'));
+test('PUT signs file length, MIME and write-once condition',()=>{const url=new URL(signR2({...cfg,method:'PUT',expires:900,headers:{'content-type':'audio/mpeg','content-length':'123','if-none-match':'*'}}));assert.equal(sig(url),'bfa80d80682c830e0b4588a7f676ca868d68c441f9793658ca9591f4eb9134fe');assert.equal(url.searchParams.get('X-Amz-SignedHeaders'),'content-length;content-type;host;if-none-match');assert.ok(!url.href.includes(cfg.secret));});
+test('reject malformed paths and invalid expiry',()=>{for(const path of ['../secret','abc/../def.mp3','https://evil.test/a','abc/def.mp3?x=1'])assert.throws(()=>signR2({...cfg,path}));assert.throws(()=>signR2({...cfg,expires:7200}));});
+test('signer copies are identical',()=>assert.equal(readFileSync(new URL('../apps/public/lib/r2-sign.mjs',import.meta.url),'utf8'),readFileSync(new URL('../apps/admin/lib/r2-sign.mjs',import.meta.url),'utf8')));

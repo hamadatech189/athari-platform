@@ -1,0 +1,1 @@
+export default function Loading(){return <main className="shell section-block p81-loading" aria-busy="true" role="status"><p>جارٍ تحميل المحتوى…</p><div className="p81-skeleton p81-skeleton-heading" aria-hidden="true"/><div className="section-grid" aria-hidden="true">{[0,1,2].map(n=><div className="p81-skeleton p81-skeleton-card" key={n}/>)}</div></main>;}
