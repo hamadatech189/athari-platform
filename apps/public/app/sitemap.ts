@@ -5,7 +5,7 @@ import {siteUrl} from '../lib/site-url';
 export const dynamic='force-dynamic';
 export default async function sitemap():Promise<MetadataRoute.Sitemap>{
  if(!indexingEnabled())return [];
- const c=archive();const entries:MetadataRoute.Sitemap=['/','/about','/live',...Object.keys(sections).map(s=>`/${s}`)].map(path=>({url:siteUrl(path).href}));
+ const c=archive();const entries:MetadataRoute.Sitemap=['/','/about','/live','/privacy','/terms','/copyright','/contact',...Object.keys(sections).map(s=>`/${s}`)].map(path=>({url:siteUrl(path).href}));
  const now=new Date().toISOString();
  const batch=500;
  for(let start=0;;start+=batch){
