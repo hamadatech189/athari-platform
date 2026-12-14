@@ -1,0 +1,36 @@
+المرحلة السابعة والأخيرة — الأمان والأداء وتجهيز الإنتاج
+
+قبل التركيب:
+1) أوقف خوادم Next.js المحلية.
+2) خذ نسخة من مجلد المشروع الحالي.
+3) لا ترفع ملفات .env.local أو مفاتيح الخدمات إلى GitHub.
+
+التركيب:
+1) فك ضغط athari-phase-15-release.zip في جذر athari-platform بجوار package.json.
+2) وافق على استبدال الملفات.
+3) لا يوجد ملف SQL لحذف أو تعديل بيانات. بعد أخذ نسخة احتياطية لقاعدة البيانات، نفّذ مرة واحدة:
+   supabase/migrations/20261214001700_release_hardening.sql
+4) نفّذ اختبار القبول:
+   supabase/checks/phase15_release_hardening_acceptance.sql
+   النتيجة: PHASE_15_RELEASE_HARDENING_CHECKS_PASSED
+
+بعد التركيب، وبعد أخذ نسخة احتياطية:
+- npm run preflight
+- npm test
+- npm run lint
+- npm run typecheck
+- npm run build
+
+نسخ قاعدة البيانات على Windows:
+- ثبّت PostgreSQL Command Line Tools.
+- اضبط SUPABASE_DB_URL مؤقتًا في نافذة PowerShell فقط.
+- npm run backup:db
+- npm run verify:db-backup -- -Path "backups\اسم-النسخة.dump"
+- Remove-Item Env:SUPABASE_DB_URL
+
+ملاحظات:
+- لا تشغّل أي أمر restore على قاعدة الإنتاج.
+- pg_dump لا ينسخ بايتات Supabase Storage أو Cloudflare R2؛ راجع docs/PRODUCTION-READINESS.md لنسخ الملفات واختبار الاستعادة.
+- HSTS يعمل فقط في Vercel Production أو عند ضبط ATHARI_ENABLE_HSTS=true على استضافة HTTPS موثوقة.
+- GitHub Actions لا تنشر الموقع؛ خطوة Production Build الاختيارية تحتاج مشروع Supabase للاختبار منفصلًا.
+- لا توقف وضع الصيانة ولا تنشر إلى Vercel قبل الاختبارات النهائية ومراجعة النسخ الاحتياطية.

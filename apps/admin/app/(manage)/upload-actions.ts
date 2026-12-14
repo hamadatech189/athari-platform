@@ -1,5 +1,5 @@
 'use server';
-import {requireAdmin} from '../../lib/access';
+import {requirePermission} from '../../lib/access';
 import {redirect} from 'next/navigation';
 import {randomUUID} from 'node:crypto';
 import {createClient} from '@supabase/supabase-js';
@@ -9,7 +9,7 @@ const isR2=()=>process.env.STORAGE_PROVIDER==='r2';
 const bucket='athari-direct';
 const types:Record<string,string>={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','application/pdf':'pdf','audio/mpeg':'mp3','audio/mp4':'m4a','audio/wav':'wav','audio/x-wav':'wav','video/mp4':'mp4','video/webm':'webm'};
 export async function beginUpload(mime:string,size:number){
- const {c,user}=await requireAdmin();
+ const {c,user}=await requirePermission('media.manage');
  if(!Object.hasOwn(types,mime)||!Number.isSafeInteger(size)||size<1||size>50000000)return {error:'نوع الملف غير مدعوم أو حجمه أكبر من 50 ميجابايت.'};
  const path=`${user.id}/${randomUUID()}.${types[mime]}`;
  if(isR2()){
@@ -24,7 +24,7 @@ export async function beginUpload(mime:string,size:number){
  return {provider:'supabase' as const,path,token:data.token,url:undefined};
 }
 export async function finishUpload(path:string,provider:string='supabase'){
- const {c,user}=await requireAdmin();
+ const {c,user}=await requirePermission('media.manage');
  if(provider==='r2'){
   if(!path.startsWith(user.id+'/')||!/^[-a-f0-9]+\/[-a-f0-9]+\.[a-z0-9]+$/.test(path))return {error:'مسار غير صالح'};
   try{const cfg=r2Config();const response=await fetch(signR2({...cfg,path,method:'HEAD',expires:60}),{method:'HEAD',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)});
@@ -41,7 +41,7 @@ export async function finishUpload(path:string,provider:string='supabase'){
 }
 
 export async function processingStatus(id:string,retry=false){
- const {c}=await requireAdmin();
+ const {c}=await requirePermission('media.manage');
  if(!/^[0-9a-f-]{36}$/i.test(id))return {error:'معرف ملف غير صالح'};
  const {data,error}=await c.rpc('media_job_status',{p_asset:id,p_retry:retry});
  if(error||typeof data!=='string'){console.error('MEDIA_STATUS',error?.code);return {error:'تعذر متابعة المعالجة'};}

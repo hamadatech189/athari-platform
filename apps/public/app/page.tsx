@@ -1,14 +1,194 @@
-import {identityArt,identity} from '../lib/identity';
-import {publicMetadata} from '../lib/seo';
 import Link from 'next/link';
-import {SECTIONS} from '@athari/shared';
-import {Header,Footer} from './site-chrome';
-import {Cards} from './archive-ui';
-import {SearchBox} from './search-box';
-import {Art,SymbolArt} from './art';
-import {RecentList,InstallButton} from './experience-client';
-import {categories,liveSetting,cardMedia} from '../lib/experience';
-import {archive,list,type Entry} from '../lib/archive';
-export const dynamic="force-dynamic";
-export async function generateMetadata(){const b=await identity();return publicMetadata('/',b.name,b.description);}
-export default async function Home(){const [branding,cats,live,settings,groups]=await Promise.all([identityArt(),categories(),liveSetting(),archive().from('site_settings').select('value').eq('key','homepage_sections').eq('is_public',true).maybeSingle(),Promise.all(SECTIONS.map(s=>list(({books:'library',clips:'clip',fatwas:'fatwa'} as Record<string,string>)[s.key]??s.key,{},3)))]);if(settings.error)throw new Error('تعذر قراءة إعدادات العرض');const configured:unknown=settings.data?.value;const keys=Array.isArray(configured)?[...new Set(configured.filter((k):k is string=>typeof k==='string'&&SECTIONS.some(s=>s.key===k)))]:SECTIONS.map(s=>s.key);const views=await archive().from('content_views').select('view_count,content_items!inner(id,kind,title,slug,summary,published_at)').order('view_count',{ascending:false}).gt('view_count',0).limit(3);if(views.error)throw new Error('تعذر قراءة المشاهدات');const popular=(views.data??[]).flatMap(v=>{const c=v.content_items;return Array.isArray(c)?c:[c]}).filter(Boolean) as Entry[];const visuals=await cardMedia([...keys.flatMap(k=>groups[SECTIONS.findIndex(s=>s.key===k)].rows),...popular]);return <><Header/><main id="main" className="shell"><section className="hero"><div className="c6-hero-grid"><div><span className="eyebrow">أرشيف علمي ودعوي</span><h1>{branding.name}</h1><p>{branding.description}</p><SearchBox/><div className="c6-library-nav"><Link className="hero-link" href="/audio">ابدأ الاستماع</Link><Link className="hero-link" href="/books">تصفح المكتبة</Link></div></div>{branding.hero?<div className="p81-hero-art" role="img" aria-label="صورة المنصة" style={{backgroundImage:`url(${JSON.stringify(branding.hero)})`}}/>:<SymbolArt kind="book"/>}</div></section><div className="c6-library-nav"><Link className="c6-button" href="/library">مكتبتي</Link><Link className="c6-button" href="/live">البث المباشر</Link><InstallButton/></div><section className="fatwa-feature p81-fatwa-home"><div><span className="eyebrow">اسأل وابحث في التراث</span><h2>هل تبحث عن إجابة شرعية موثقة؟</h2><p>ابحث في فتاوى الشيخ المنشورة بالنص الكامل.</p></div><form action="/fatwas" className="p81-fatwa-search"><input name="q" aria-label="سؤال الفتوى" placeholder="اكتب سؤالك هنا" maxLength={200} required/><input type="hidden" name="sort" value="relevance"/><button className="archive-button">بحث في الفتاوى</button></form></section><RecentList/>{live&&<section className="c6-live"><span className="eyebrow">البث</span><h2>{live.title}</h2><Link className="archive-link" href="/live">فتح صفحة البث</Link></section>}<section className="section-block"><h2>عن المنصة</h2><p>مكتبة رقمية تجمع المواد العلمية والدعوية المنشورة وتتيح الوصول إليها.</p><Link className="archive-link" href="/about">المزيد عن المنصة</Link></section><section id="sections" className="section-block"><div className="c6-intro"><div><span className="eyebrow">استكشف المكتبة</span><h2>أقسام التراث</h2></div></div><div className="section-grid">{SECTIONS.map(s=><Link className="section-card" key={s.key} href={`/${s.key}`}><Art kind={s.key==='books'?'book':s.key==='clips'?'clip':s.key==='fatwas'?'fatwa':s.key}/><div className="c6-card-body"><h3>{s.title}</h3><p>{s.description}</p><span className="archive-link">تصفح القسم ←</span></div></Link>)}</div></section>{cats.length>0&&<section className="section-block"><div className="c6-intro"><h2>التصنيفات العلمية</h2><Link href="/search">البحث في جميع التصنيفات</Link></div><div className="c6-categories">{cats.map(c=><Link className="section-card" key={c.id} href={`/search?category=${c.id}`}><Art kind="series" src={c.cover}/><div className="c6-card-body">{c.name}</div></Link>)}</div></section>}{keys.map(k=>{const i=SECTIONS.findIndex(s=>s.key===k);const s=SECTIONS[i];return <section className="section-block" key={k}><div className="archive-heading"><h2>{s.key==='series'?'السلاسل العلمية':`أحدث ${s.title}`}</h2><Link href={`/${k}`}>عرض الكل ←</Link></div><Cards rows={groups[i].rows} media={visuals}/></section>})}<section className="section-block"><h2>الأكثر مشاهدة</h2><Cards rows={popular} media={visuals}/></section></main><Footer/></>;}
+import { SECTIONS } from '@athari/shared';
+import { identity, identityArt } from '../lib/identity';
+import { publicMetadata } from '../lib/seo';
+import { archive, list, type Entry } from '../lib/archive';
+import { categories, cardMedia, liveSetting } from '../lib/experience';
+import { Header, Footer } from './site-chrome';
+import { Cards } from './archive-ui';
+import { SearchBox } from './search-box';
+import { Art, SymbolArt } from './art';
+import { InstallButton, RecentList } from './experience-client';
+
+export const dynamic = 'force-dynamic';
+
+export async function generateMetadata() {
+  const branding = await identity();
+  return publicMetadata('/', branding.name, branding.description);
+}
+
+export default async function Home() {
+  const [branding, cats, live, settings, groups, transcripts] = await Promise.all([
+    identityArt(),
+    categories(),
+    liveSetting(),
+    archive().from('site_settings').select('value').eq('key', 'homepage_sections').eq('is_public', true).maybeSingle(),
+    Promise.all(SECTIONS.map(section => list(
+      ({ books: 'book', clips: 'clip', fatwas: 'fatwa' } as Record<string, string>)[section.key] ?? section.key,
+      {},
+      3,
+    ))),
+    list('transcript', {}, 3),
+  ]);
+
+  if (settings.error) throw new Error('تعذر قراءة إعدادات العرض');
+
+  const configured: unknown = settings.data?.value;
+  const keys = Array.isArray(configured)
+    ? [...new Set(configured.filter((key): key is string => typeof key === 'string' && SECTIONS.some(section => section.key === key)))]
+    : SECTIONS.map(section => section.key);
+
+  const views = await archive()
+    .from('content_views')
+    .select('view_count,content_items!inner(id,kind,title,slug,summary,published_at)')
+    .order('view_count', { ascending: false })
+    .gt('view_count', 0)
+    .limit(3);
+  if (views.error) throw new Error('تعذر قراءة المشاهدات');
+
+  const popular = (views.data ?? [])
+    .flatMap(view => {
+      const content = view.content_items;
+      return Array.isArray(content) ? content : [content];
+    })
+    .filter(Boolean) as Entry[];
+
+  const visibleRows = keys.flatMap(key => {
+    const index = SECTIONS.findIndex(section => section.key === key);
+    return index >= 0 ? groups[index].rows : [];
+  });
+  const visuals = await cardMedia([...visibleRows, ...transcripts.rows, ...popular]);
+
+  return <>
+    <Header />
+    <main id="main" className="shell home-main">
+      <section className="home-hero" aria-labelledby="home-title">
+        <div className="home-hero__ornament" aria-hidden="true" />
+        <div className="home-hero__copy">
+          <span className="home-kicker"><span /> أرشيف علمي ودعوي موثّق</span>
+          <h1 id="home-title">{branding.name}</h1>
+          <p>{branding.description}</p>
+          <div className="home-hero__search"><SearchBox /></div>
+          <div className="home-hero__actions">
+            <Link className="home-button home-button--bronze" href="/books">تصفح المكتبة العلمية</Link>
+            <Link className="home-button home-button--outline" href="/audio">استمع إلى الدروس</Link>
+          </div>
+        </div>
+        <div className="home-hero__visual" aria-label="هوية المكتبة العلمية">
+          {branding.hero
+            ? <div className="home-hero__image" role="img" aria-label="الصورة الرئيسية للمنصة" style={{ backgroundImage: `url(${JSON.stringify(branding.hero)})` }} />
+            : <div className="home-hero__symbol"><SymbolArt kind="book" /></div>}
+          <div className="home-hero__seal"><span>تراث علمي</span><strong>قراءة · سماع · بحث</strong></div>
+        </div>
+      </section>
+
+      <section className="home-shortcuts" aria-label="روابط سريعة">
+        <Link href="/library" className="home-shortcut">
+          <span className="home-shortcut__icon" aria-hidden="true">⌑</span>
+          <span><strong>مكتبتي الشخصية</strong><small>موادك المحفوظة وتقدمك</small></span>
+          <span className="home-shortcut__arrow" aria-hidden="true">←</span>
+        </Link>
+        <Link href="/series" className="home-shortcut">
+          <span className="home-shortcut__icon" aria-hidden="true">▤</span>
+          <span><strong>السلاسل العلمية</strong><small>دروس مرتبة في مسارات</small></span>
+          <span className="home-shortcut__arrow" aria-hidden="true">←</span>
+        </Link>
+        <Link href="/live" className="home-shortcut">
+          <span className="home-shortcut__icon" aria-hidden="true">◉</span>
+          <span><strong>البث المباشر</strong><small>تابع البث والأرشيف</small></span>
+          <span className="home-shortcut__arrow" aria-hidden="true">←</span>
+        </Link>
+        <div className="home-shortcut home-shortcut--install">
+          <span className="home-shortcut__icon" aria-hidden="true">＋</span>
+          <span><strong>استخدم المنصة بسهولة</strong><small>أضفها إلى جهازك</small></span>
+          <InstallButton />
+        </div>
+      </section>
+
+      <section className="home-fatwa" aria-labelledby="home-fatwa-title">
+        <div>
+          <span className="home-section-kicker">بحث موثّق في الأجوبة</span>
+          <h2 id="home-fatwa-title">تبحث عن فتوى منشورة؟</h2>
+          <p>ابحث في الأسئلة والأجوبة المتاحة داخل أرشيف المنصة.</p>
+        </div>
+        <form action="/fatwas" className="home-fatwa__form">
+          <label className="sr-only" htmlFor="home-fatwa-query">ابحث في الفتاوى</label>
+          <input id="home-fatwa-query" name="q" placeholder="اكتب كلمات من السؤال أو الإجابة" maxLength={200} required />
+          <input type="hidden" name="sort" value="relevance" />
+          <button type="submit">بحث في الفتاوى</button>
+        </form>
+      </section>
+
+      <RecentList />
+
+      {live && <section className="home-live" aria-labelledby="home-live-title">
+        <div className="home-live__mark" aria-hidden="true">●</div>
+        <div><span className="home-section-kicker">نافذة البث</span><h2 id="home-live-title">{live.title}</h2><p>انتقل إلى صفحة البث لمعرفة الحالة ومتابعة الأرشيف.</p></div>
+        <Link href="/live">صفحة البث <span aria-hidden="true">←</span></Link>
+      </section>}
+
+      <section className="home-about" aria-labelledby="home-about-title">
+        <div className="home-about__ornament" aria-hidden="true"><SymbolArt kind="series" /></div>
+        <div>
+          <span className="home-section-kicker">حفظ العلم وتيسير الوصول إليه</span>
+          <h2 id="home-about-title">مساحة واحدة لمصادر متعددة</h2>
+          <p>تجمع المنصة المواد العلمية والدعوية المنشورة، وتربط الكتب بالدروس والسلاسل والتفريغات لتسهيل الوصول إلى المادة ومتابعتها.</p>
+          <Link href="/about" className="home-text-link">تعرف على المنصة <span aria-hidden="true">←</span></Link>
+        </div>
+      </section>
+
+      <section id="sections" className="section-block home-sections" aria-labelledby="home-sections-title">
+        <div className="home-section-heading">
+          <div><span className="home-section-kicker">تصفح حسب نوع المادة</span><h2 id="home-sections-title">أقسام التراث</h2></div>
+          <span>اختر القسم للوصول إلى مواده</span>
+        </div>
+        <div className="section-grid">
+          {SECTIONS.map(section => <Link className="section-card home-section-card" key={section.key} href={`/${section.key}`}>
+            <Art kind={section.key === 'books' ? 'book' : section.key === 'clips' ? 'clip' : section.key === 'fatwas' ? 'fatwa' : section.key} />
+            <div className="c6-card-body">
+              <h3>{section.title}</h3>
+              <p>{section.description}</p>
+              <span className="archive-link">تصفح القسم <span aria-hidden="true">←</span></span>
+            </div>
+          </Link>)}
+        </div>
+      </section>
+
+      {cats.length > 0 && <section className="section-block home-categories" aria-labelledby="home-categories-title">
+        <div className="home-section-heading">
+          <div><span className="home-section-kicker">موضوعات وتصنيفات</span><h2 id="home-categories-title">التصنيفات العلمية</h2></div>
+          <Link href="/search">البحث في جميع التصنيفات ←</Link>
+        </div>
+        <div className="c6-categories">
+          {cats.map(category => <Link className="section-card" key={category.id} href={`/search?category=${category.id}`}>
+            <Art kind="series" src={category.cover} />
+            <div className="c6-card-body">{category.name}</div>
+          </Link>)}
+        </div>
+      </section>}
+
+      {transcripts.rows.length > 0 && <section className="section-block home-content-section">
+        <div className="home-section-heading"><div><span className="home-section-kicker">النصوص العلمية</span><h2>أحدث التفريغات</h2></div><Link href="/transcripts">عرض كل التفريغات <span aria-hidden="true">←</span></Link></div>
+        <Cards rows={transcripts.rows} media={visuals} />
+      </section>}
+
+      {keys.map(key => {
+        const index = SECTIONS.findIndex(section => section.key === key);
+        const section = SECTIONS[index];
+        return <section className="section-block home-content-section" key={key}>
+          <div className="home-section-heading">
+            <div><span className="home-section-kicker">من الأرشيف</span><h2>{section.key === 'series' ? 'السلاسل العلمية' : section.key === 'books' ? 'أحدث الكتب' : `أحدث ${section.title}`}</h2></div>
+            <Link href={`/${key}`}>عرض الكل <span aria-hidden="true">←</span></Link>
+          </div>
+          <Cards rows={groups[index].rows} media={visuals} />
+        </section>;
+      })}
+
+      {popular.length > 0 && <section className="section-block home-content-section">
+        <div className="home-section-heading"><div><span className="home-section-kicker">الأكثر تفاعلًا</span><h2>الأكثر مشاهدة</h2></div></div>
+        <Cards rows={popular} media={visuals} />
+      </section>}
+    </main>
+    <Footer />
+  </>;
+}

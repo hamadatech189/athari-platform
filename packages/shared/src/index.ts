@@ -3,7 +3,8 @@ export const DEVELOPER = 'تطوير حماده عبدالفتاح';
 export const SECTIONS = [
   { key: 'audio', title: 'الدروس الصوتية', description: 'أرشيف الدروس والمحاضرات المسجلة.', symbol: 'audio' },
   { key: 'video', title: 'الدروس المرئية', description: 'الدروس العلمية المسجلة بالفيديو.', symbol: 'video' },
-  { key: 'books', title: 'الكتب والتفريغات', description: 'المكتبة العلمية والمواد المكتوبة.', symbol: 'book' },
+  { key: 'books', title: 'الكتب', description: 'الكتب العلمية المصنفة في أبواب المكتبة.', symbol: 'book' },
+  { key: 'transcripts', title: 'التفريغات النصية', description: 'النصوص المكتوبة للدروس والمحاضرات.', symbol: 'transcript' },
   { key: 'series', title: 'السلاسل العلمية', description: 'الدروس المرتبة في سلاسل مترابطة.', symbol: 'series' },
   { key: 'clips', title: 'المقاطع الدعوية', description: 'المقاطع المختصرة والمواد الدعوية.', symbol: 'clip' },
   { key: 'fatwas', title: 'الفتاوى الشرعية', description: 'الأسئلة والأجوبة الموثقة بمصادرها.', symbol: 'fatwa' },

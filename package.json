@@ -15,6 +15,9 @@
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "node --test tests/*.test.mjs",
-    "lint": "npm run lint --workspaces --if-present"
+    "lint": "npm run lint --workspaces --if-present",
+    "preflight": "node scripts/release-preflight.mjs",
+    "backup:db": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/backup-database.ps1",
+    "verify:db-backup": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-database-backup.ps1"
   }
 }

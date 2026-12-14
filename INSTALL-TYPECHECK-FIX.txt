@@ -1,0 +1,18 @@
+ATHARI PLATFORM - PHASE 09 TYPECHECK FIX
+
+This is a focused TypeScript fix for the seven TS7006 implicit-any errors
+reported in apps/admin/app/(manage)/[section]/page.tsx.
+
+INSTALL
+1. Keep the website in maintenance mode.
+2. Extract this ZIP into the ROOT of your athari-platform project
+   (the folder that contains package.json).
+3. Allow Windows to replace the existing page.tsx file.
+4. Do NOT run the Phase 09 SQL migration again. It has already succeeded.
+5. In VS Code Terminal, run:
+      npm run typecheck
+6. Send the full output here.
+
+This patch only adds explicit result-row types for the Supabase RPC results
+used by the Users and Administrators pages. It does not change the database,
+permissions, environment files, or production deployment.

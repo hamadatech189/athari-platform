@@ -2,7 +2,7 @@ import {createClient} from '@supabase/supabase-js';
 import {r2Read} from './r2-sign.mjs';
 // Always use an anonymous client for the public archive, even for signed-in administrators.
 export function archive(){return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{fetch:(input,init)=>fetch(input,{...init,cache:'no-store'})}});}
-export const sections={audio:{title:'الدروس الصوتية',kind:'audio'},video:{title:'الدروس المرئية',kind:'video'},books:{title:'الكتب والتفريغات',kind:'library'},transcripts:{title:'التفريغات النصية',kind:'transcript'},series:{title:'السلاسل العلمية',kind:'series'},clips:{title:'المقاطع الدعوية',kind:'clip'},fatwas:{title:'الفتاوى الشرعية',kind:'fatwa'}} as const;
+export const sections={audio:{title:'الدروس الصوتية',kind:'audio'},video:{title:'الدروس المرئية',kind:'video'},books:{title:'الكتب',kind:'book'},transcripts:{title:'التفريغات النصية',kind:'transcript'},series:{title:'السلاسل العلمية',kind:'series'},clips:{title:'المقاطع الدعوية',kind:'clip'},fatwas:{title:'الفتاوى الشرعية',kind:'fatwa'}} as const;
 export type Section=keyof typeof sections;
 export type Entry={id:string;kind:string;title:string;slug:string;summary:string;published_at:string|null;score?:number};
 export function sectionOf(kind:string):string{return ({book:'books',transcript:'transcripts',clip:'clips',fatwa:'fatwas'} as Record<string,string>)[kind]??kind;}

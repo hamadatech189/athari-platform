@@ -1,3 +1,5 @@
+import {noIndex} from '../../lib/seo';
+export const metadata=noIndex;
 import Link from 'next/link';
 import {AuthFrame} from '../auth-frame';
 import {reset} from '../auth-actions';

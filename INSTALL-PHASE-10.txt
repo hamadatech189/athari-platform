@@ -1,0 +1,39 @@
+ATHARI PLATFORM — PHASE 10: BOOKS & TRANSCRIPTS
+
+PATCH CONTENTS
+- Dedicated book metadata, classification and related-material editing.
+- Five top-level book categories (seeded additively; existing categories are retained).
+- Category parent selection for future nested subcategories, with a database cycle guard.
+- Transcript PDF/audio attachments, lesson and series/episode links, and optional time-coded paragraphs.
+- Public PDF reader controls (page, zoom, fullscreen, browser PDF text search) and saved reading position.
+- Authenticated reading progress sync; anonymous progress stays in the same browser/device.
+- Book metadata and transcript text are included in archive search.
+
+INSTALL
+1. Keep maintenance mode enabled.
+2. Back up Supabase before applying the migration.
+3. Extract this ZIP at the project root, preserving folder paths and replacing the listed files.
+4. In Supabase SQL Editor, run:
+   supabase/migrations/20261214001400_books_transcripts.sql
+5. Then run the read-only acceptance check:
+   supabase/checks/phase10_books_transcripts_acceptance.sql
+   Expected notice: PHASE_10_BOOKS_TRANSCRIPTS_CHECKS_PASSED
+6. In VS Code terminal, from the project root, run:
+   npm test
+   npm run typecheck
+   npm run lint
+   npm run build
+
+IMPORTANT
+- Do not rerun Phase 9 migrations.
+- The migration is additive and does not delete or rewrite existing books, transcripts, categories, media, users or favorites.
+- The five seeded categories are added only when their slug does not already exist.
+- PDF text search depends on the PDF containing selectable text and on the browser's built-in PDF viewer. Binary PDF OCR/extraction is not introduced in this phase; editors may paste available extracted text into the searchable-text field.
+- Anonymous reading progress is saved locally. Signed-in reading progress is synced to the account through RLS-protected reading_progress.
+- Do not upload .env files or secrets to GitHub.
+- Do not deploy or disable maintenance mode until all phases and final acceptance tests are complete.
+
+ROLLBACK
+- Do not drop the migration objects as a routine rollback: that would remove reading progress and newly entered metadata.
+- To roll back the application patch, restore the previous project files from your pre-phase backup while leaving the additive database migration in place. Existing application code ignores the new nullable/defaulted columns and tables.
+- If a database rollback is ever required, first export new book metadata, transcript extras, content_relations and reading_progress, then request a reviewed rollback script. Do not manually drop columns or tables.
