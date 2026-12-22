@@ -16,7 +16,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{page?:s
  const more=(saved?.data?.length??0)>size;const ids=saved?.data?.slice(0,size).map(x=>x.content_id)??[];
  const r=ids.length?await archive().from('content_items').select('id,kind,title,slug,summary,published_at').in('id',ids).eq('status','Published').is('deleted_at',null).or('published_at.is.null,published_at.lte.now'):null;
  const rows=(r?.data??[]) as Entry[];const ordered=ids.flatMap(id=>rows.filter(x=>x.id===id));
- const progress=workspaceEnabled?await c.from('reading_progress').select('content_id,page_number,updated_at').eq('user_id',user.id).order('updated_at',{ascending:false}).limit(20):null;
+ const progress=workspaceEnabled&&user?await c.from('reading_progress').select('content_id,page_number,updated_at').eq('user_id',user.id).order('updated_at',{ascending:false}).limit(20):null;
  const bookIds=(progress?.data??[]).map(x=>x.content_id);
  const books=bookIds.length?await archive().from('content_items').select('id,kind,title,slug,summary,published_at').in('id',bookIds).eq('kind','book').eq('status','Published').is('deleted_at',null).or('published_at.is.null,published_at.lte.now'):null;
  const mediaProgress=workspaceEnabled?await c.from('media_progress').select('content_id,position_seconds,duration_seconds,updated_at').eq('user_id',user!.id).order('updated_at',{ascending:false}).limit(12):null;
