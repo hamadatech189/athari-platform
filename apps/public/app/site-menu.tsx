@@ -1,25 +1,27 @@
 'use client';
 
 import Link from 'next/link';
-import {useRef, useState} from 'react';
+import {useId,useRef, useState} from 'react';
 
 type MenuLink = {href: string; label: string};
 type MenuCategory = {id:string;name:string};
 
 export function SiteMenu({links,categories}: {links: MenuLink[];categories:MenuCategory[]}) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const menuId=useId();
   const [open, setOpen] = useState(false);
 
-  function closeMenu() { dialog.current?.close(); }
+  function closeMenu() { if(dialog.current?.open)dialog.current.close();setOpen(false); }
 
   return <>
     <button type="button" className="site-menu__trigger" aria-label="فتح قائمة الموقع"
-      aria-controls="site-menu" aria-expanded={open}
-      onClick={() => { dialog.current?.showModal(); setOpen(true); }}>
+      aria-controls={menuId} aria-expanded={open}
+      onClick={() => { if(!dialog.current?.open){dialog.current?.showModal();setOpen(true);} }}>
       <span aria-hidden="true">☰</span>
     </button>
-    <dialog id="site-menu" ref={dialog} className="site-menu__dialog" aria-labelledby="site-menu-title"
+    <dialog id={menuId} ref={dialog} className="site-menu__dialog" aria-labelledby="site-menu-title"
       onClose={() => setOpen(false)}
+      onCancel={() => setOpen(false)}
       onClick={event => {
         if (event.target !== event.currentTarget) return;
         const bounds = event.currentTarget.getBoundingClientRect();
