@@ -18,7 +18,7 @@ export async function generateMetadata() {
 }
 
 export default async function Home() {
-  const [branding, cats, live, settings, groups, transcripts] = await Promise.all([
+  const [branding, cats, live, settings, groups, transcripts, biography] = await Promise.all([
     identityArt(),
     categories(),
     liveSetting(),
@@ -29,6 +29,7 @@ export default async function Home() {
       3,
     ))),
     list('transcript', {}, 3),
+    archive().from('site_settings').select('value').eq('key','biography').eq('is_public',true).maybeSingle(),
   ]);
 
   if (settings.error) throw new Error('تعذر قراءة إعدادات العرض');
@@ -38,6 +39,9 @@ export default async function Home() {
     ? [...new Set(configured.filter((key): key is string => typeof key === 'string' && SECTIONS.some(section => section.key === key)))]
     : SECTIONS.map(section => section.key);
 
+  const biographyValue=biography.data?.value;
+  const biographyFields=biographyValue&&typeof biographyValue==='object'?biographyValue as Record<string,unknown>:{};
+  const hasBiography=!biography.error&&['introduction','early_life','teachers','writings','credentials','activities'].some(key=>typeof biographyFields[key]==='string'&&String(biographyFields[key]).trim());
   const hasFatwas = groups.some((group,index)=>SECTIONS[index]?.key==='fatwas'&&group.rows.length>0);
 
   const views = await archive()
@@ -135,6 +139,8 @@ export default async function Home() {
         <div><span className="home-section-kicker">نافذة البث</span><h2 id="home-live-title">{live.title}</h2><p>انتقل إلى صفحة البث لمعرفة الحالة ومتابعة الأرشيف.</p></div>
         <Link href="/live">صفحة البث <span aria-hidden="true">←</span></Link>
       </section>}
+
+      {hasBiography&&<section className="section-block home-content-section" aria-labelledby="home-biography-title"><div className="home-section-heading"><div><span className="home-section-kicker">السيرة العلمية</span><h2 id="home-biography-title">التعريف بالشيخ</h2></div><Link href="/biography">قراءة السيرة كاملة ←</Link></div><p>{String(biographyFields.introduction??biographyFields.early_life??biographyFields.teachers??"").slice(0,400)}</p></section>}
 
       <section className="home-about" aria-labelledby="home-about-title">
         <div className="home-about__ornament" aria-hidden="true"><SymbolArt kind="series" /></div>
