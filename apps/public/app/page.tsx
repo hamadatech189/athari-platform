@@ -42,7 +42,10 @@ export default async function Home() {
 
   const views = await archive()
     .from('content_views')
-    .select('view_count,content_items!inner(id,kind,title,slug,summary,published_at)')
+    .select('view_count,content_items!inner(id,kind,title,slug,summary,published_at,status,deleted_at)')
+    .eq('content_items.status','Published')
+    .is('content_items.deleted_at',null)
+    .or('published_at.is.null,published_at.lte.now',{foreignTable:'content_items'})
     .order('view_count', { ascending: false })
     .gt('view_count', 0)
     .limit(3);
@@ -53,7 +56,7 @@ export default async function Home() {
       const content = view.content_items;
       return Array.isArray(content) ? content : [content];
     })
-    .filter(Boolean) as Entry[];
+    .filter((content):content is Entry=>Boolean(content)) as Entry[];
 
   const visibleKeys = keys.filter(key => {
     const index = SECTIONS.findIndex(section => section.key === key);
