@@ -1,7 +1,7 @@
 'use server';
 import {redirect} from 'next/navigation';
 import {requireOwner} from '../../lib/access';
-const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export async function createCourse(form:FormData){
  const {c}=await requireOwner();
  const title=String(form.get('title')??'').trim(),slug=String(form.get('slug')??'').trim().toLowerCase(),description=String(form.get('description')??'').trim();
