@@ -1,5 +1,4 @@
 import {completedStudentForApi} from '../../../../lib/student-access';
-import {supabase} from '../../../../lib/supabase';
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const headers={'Cache-Control':'private, no-store'};
 export async function DELETE(request:Request,{params}:{params:Promise<{id:string}>}){
