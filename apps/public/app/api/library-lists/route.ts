@@ -9,10 +9,15 @@ export async function GET(){
   if(error)return Response.json({error:'تعذر تحميل قوائمك'},{status:503,headers});
   const ids=(lists??[]).map(x=>x.id);
   if(!ids.length)return Response.json({lists:[]},{headers});
-  const pages=await Promise.all([0,1,2,3,4].map(page=>client.from('library_list_items').select('list_id,content_id,position').in('list_id',ids).order('position',{ascending:true}).range(page*1000,page*1000+999)));
-  const itemError=pages.find(page=>page.error)?.error;
-  if(itemError)return Response.json({error:'تعذر تحميل محتويات القوائم'},{status:503,headers});
-  const items=pages.flatMap(page=>page.data??[]);
+  const items:{list_id:string;content_id:string;position:number}[]=[];
+  // Fetch sequentially to avoid overlapping pagination windows and silently truncated lists.
+  for(let offset=0;offset<5000;offset+=500){
+   const page=await client.from('library_list_items').select('list_id,content_id,position').in('list_id',ids).order('list_id',{ascending:true}).order('position',{ascending:true}).order('content_id',{ascending:true}).range(offset,offset+499);
+   if(page.error)return Response.json({error:'تعذر تحميل محتويات القوائم'},{status:503,headers});
+   items.push(...(page.data??[]));
+   if((page.data?.length??0)<500)break;
+  }
+  if(items.length===5000)return Response.json({error:'عدد العناصر يتجاوز حد العرض الحالي، ولم تُعرض قائمة ناقصة.'},{status:409,headers});
   const contentIds=[...new Set(items.map(x=>x.content_id))];
   const content=contentIds.length?await archive().from('content_items').select('id,kind,title,slug,summary').in('id',contentIds).eq('status','Published').is('deleted_at',null).or('published_at.is.null,published_at.lte.now'):null;
   if(content?.error)return Response.json({error:'تعذر تحميل بيانات المواد'},{status:503,headers});
