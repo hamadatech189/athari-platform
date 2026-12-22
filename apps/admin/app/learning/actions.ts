@@ -32,6 +32,8 @@ export async function createQuestion(form:FormData){
  if(!uuid.test(exam_id)||prompt.length<3||prompt.length>2000||!Number.isInteger(position)||position<1||position>500||options.length<2||options.length>8||options.some(x=>x.length>500)||!Number.isInteger(correct_index)||correct_index<0||correct_index>=options.length)redirect('/learning?error=validation');
  const exam=await c.from('learning_exams').select('status').eq('id',exam_id).maybeSingle();
  if(exam.error||!exam.data||exam.data.status!=='Draft')redirect('/learning?error=locked');
+ const attempts=await c.from('learning_attempts').select('id',{count:'exact',head:true}).eq('exam_id',exam_id);
+ if(attempts.error||attempts.count)redirect('/learning?error=locked');
  const {error}=await c.from('learning_questions').insert({exam_id,prompt,position,options,correct_index});
  redirect(error?'/learning?error=save':'/learning?saved=question');
 }
@@ -40,6 +42,10 @@ export async function publishLearning(form:FormData){
  const kind=String(form.get('kind')??''),id=String(form.get('id')??''),status=String(form.get('status')??'');
  if(!uuid.test(id)||!['course','exam'].includes(kind)||!['Draft','Published','Archived'].includes(status))redirect('/learning?error=validation');
  const table=kind==='course'?'learning_courses':'learning_exams';
+ if(kind==='exam'&&status==='Draft'){
+  const attempts=await c.from('learning_attempts').select('id',{count:'exact',head:true}).eq('exam_id',id);
+  if(attempts.error||attempts.count)redirect('/learning?error=locked');
+ }
  if(kind==='exam'&&status==='Published'){
   const exam=await c.from('learning_exams').select('course_id').eq('id',id).maybeSingle();
   if(exam.error||!exam.data)redirect('/learning?error=unavailable');
