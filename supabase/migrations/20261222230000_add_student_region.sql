@@ -1,5 +1,5 @@
--- Phase 2: add optional geographic region without changing existing student records.
--- Apply after a verified backup and on a staging database first.
+-- Phase 2: add region without modifying existing profile rows.
+-- Apply only after backup and staging verification.
 begin;
 alter table public.profiles add column if not exists region text;
 create or replace function athari_private.new_profile()
@@ -11,12 +11,7 @@ begin
  co := left(btrim(coalesce(new.raw_user_meta_data->>'country','')),80);
  rg := left(btrim(coalesce(new.raw_user_meta_data->>'region','')),100);
  insert into public.profiles(id,display_name,phone,country,region)
- values(new.id,n,case when p ~ '^[+]?[0-9]{7,15} then p else '' end,co,rg)
- on conflict do nothing;
- return new;
-end $function$;
-commit;
- then p else '' end,co,rg)
+ values(new.id,n,case when p ~ '^[+]?[0-9]{7,15}$' then p else '' end,co,rg)
  on conflict do nothing;
  return new;
 end $function$;
