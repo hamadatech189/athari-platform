@@ -60,7 +60,7 @@ export default async function Home() {
       const content = view.content_items;
       return Array.isArray(content) ? content : [content];
     })
-    .filter((content):content is Entry=>Boolean(content)) as Entry[];
+    .filter((content):content is NonNullable<typeof content>=>content!=null) as Entry[];
 
   const visibleKeys = keys.filter(key => {
     const index = SECTIONS.findIndex(section => section.key === key);
