@@ -2,27 +2,16 @@ import Link from 'next/link';
 import { Brand } from '@athari/shared/brand';
 import { ThemeToggle } from '@athari/shared/theme-toggle';
 import { identity, identityArt } from '../lib/identity';
-import { DEVELOPER } from '@athari/shared';
+import { DEVELOPER, resolveNavigation } from '@athari/shared';
+import { archive } from '../lib/archive';
 import { supabase } from '../lib/supabase';
 import { SiteMenu } from './site-menu';
 
-const primaryLinks = [
-  { href: '/', label: 'الرئيسية' },
-  { href: '/books', label: 'الكتب' },
-  { href: '/transcripts', label: 'التفريغات' },
-  { href: '/audio', label: 'الصوتيات' },
-  { href: '/video', label: 'المرئيات' },
-  { href: '/series', label: 'السلاسل' },
-  { href: '/clips', label: 'المقاطع' },
-  { href: '/fatwas', label: 'الفتاوى' },
-  { href: '/live', label: 'البث المباشر' },
-  { href: '/library', label: 'مكتبتي' },
-  { href: '/about', label: 'عن المنصة' },
-  { href: '/contact', label: 'التواصل' },
-];
+
 
 export async function Header() {
-  const [client, branding] = await Promise.all([supabase(), identityArt()]);
+  const [client, branding, navigation] = await Promise.all([supabase(), identityArt(), archive().from('site_settings').select('value').eq('key','navigation_settings').eq('is_public',true).maybeSingle()]);
+  const primaryLinks = resolveNavigation(navigation.error ? null : navigation.data?.value);
   const { data: { user } } = await client.auth.getUser();
   const profile = user
     ? (await client.from('profiles').select('display_name').eq('id', user.id).maybeSingle()).data
