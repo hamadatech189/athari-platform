@@ -79,6 +79,7 @@ export async function Footer() {
         <h3>معلومات</h3>
         <Link href="/about">عن المنصة</Link>
         <Link href="/contact">التواصل</Link>
+        <Link href="/help">المساعدة</Link>
         <Link href="/privacy">سياسة الخصوصية</Link>
         <Link href="/terms">شروط الاستخدام</Link>
         <Link href="/copyright">حقوق المحتوى</Link>
