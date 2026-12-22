@@ -2,6 +2,7 @@ import {supabase} from '../../../lib/supabase';
 
 export const dynamic='force-dynamic';
 const headers={'Cache-Control':'private, no-store','Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff'};
+const maxRows=1000;
 
 /** Self-service export of the student's own account data; no admin key or cross-user reads. */
 export async function GET(){
@@ -21,6 +22,10 @@ export async function GET(){
  ]);
  if([profile,favorites,reading,media,notifications,preferences,lists,notes,closure].some(result=>result.error))
   return Response.json({error:'تعذر استخراج جميع بيانات الحساب. لم يُنشأ ملف جزئي.'},{status:503,headers});
+ // Refuse a misleading 'complete' export when a collection may be truncated.
+ const collections=[favorites,reading,media,notifications,lists,notes,closure];
+ if(collections.some(result=>(result.data?.length??0)>=maxRows))
+  return Response.json({error:'بيانات حسابك تتجاوز حد التصدير الحالي. اطلب نسخة شاملة من إدارة المنصة بدل تنزيل ملف ناقص.'},{status:409,headers});
  const data={
   exported_at:new Date().toISOString(),
   account:{id:user.id,email:user.email??null,email_confirmed_at:user.email_confirmed_at??null,created_at:user.created_at,last_sign_in_at:user.last_sign_in_at??null},
