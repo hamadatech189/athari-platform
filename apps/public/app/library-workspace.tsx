@@ -7,7 +7,7 @@ type ListItem=Saved&{position:number};
 type LibraryList={id:string;name:string;description:string;created_at:string;items:ListItem[]};
 type MediaItem={content_id:string;position_seconds:number;duration_seconds:number|null;updated_at:string;content:Saved};
 const section=(kind:string)=>({book:'books',transcript:'transcripts',clip:'clips',fatwa:'fatwas'} as Record<string,string>)[kind]??kind;
-const href=(item:Saved)=>`/${section(item.kind)}/~${item.id}`;
+const href=(item:Saved)=>`/${section(item.kind)}/${encodeURIComponent(item.slug)}`;
 const time=(value:number)=>`${Math.floor(value/60)}:${String(Math.floor(value%60)).padStart(2,'0')}`;
 
 export function LibraryWorkspace({favorites}:{favorites:Saved[]}){
