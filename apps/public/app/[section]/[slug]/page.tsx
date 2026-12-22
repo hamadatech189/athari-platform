@@ -35,9 +35,9 @@ export async function generateMetadata({params}:{params:Promise<{section:string;
   if(section==='fatwas'){
     const f=await readFatwa(data.id);
     if(f.error||!f.data)return noIndex;
-    return publicMetadata(`/fatwas/~${data.id}`,f.data.question.slice(0,160),data.summary?.trim()||f.data.answer);
+    return publicMetadata(`/fatwas/${encodeURIComponent(data.slug)}`,f.data.question.slice(0,160),data.summary?.trim()||f.data.answer);
   }
-  return publicMetadata(`/${section}/~${data.id}`,data.title,data.summary||data.description);
+  return publicMetadata(`/${section}/${encodeURIComponent(data.slug)}`,data.title,data.summary||data.description);
 }
 
 export default async function Page({params}:{params:Promise<{section:string;slug:string}>}){
