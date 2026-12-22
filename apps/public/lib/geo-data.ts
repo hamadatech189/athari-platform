@@ -15,12 +15,12 @@ export const regionsByCountry:Record<string,string[]>={
 /** Basic international-format normalization; not proof of phone ownership. */
 export function normalizePhone(value:string,country:string):string|null {
  const raw=value.trim().replace(/[\s().-]/g,'');
- if(!/^\+?[0-9]{7,15}$/.test(raw))return null;
+ if(!/^\+?[0-9]{7,17}$/.test(raw))return null;
  const dial=countryDialCodes[country];
  if(raw.startsWith('+'))return /^\+[1-9][0-9]{7,14}$/.test(raw)?raw:null;
  if(raw.startsWith('00')){const international='+'+raw.slice(2);return /^\+[1-9][0-9]{7,14}$/.test(international)?international:null;}
  if(!dial)return null;
- if(raw.startsWith(dial.slice(1))&&raw.length>=dial.length+7)return '+'+raw;
+ if(raw.startsWith(dial.slice(1))&&raw.length>=dial.length+7){const international='+'+raw;return /^\+[1-9][0-9]{7,14}$/.test(international)?international:null;}
  const national=raw.replace(/^0+/,'');
  const result=dial+national;
  return /^\+[1-9][0-9]{7,14}$/.test(result)?result:null;
