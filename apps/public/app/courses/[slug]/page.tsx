@@ -19,7 +19,7 @@ export default async function Page({params}:{params:Promise<{slug:string}>}){
  const client=await supabase();const {data:{user}}=await client.auth.getUser();
  const enrollment=user?await client.from('learning_enrollments').select('id').eq('user_id',user.id).eq('course_id',course.id).maybeSingle():null;
  return <Frame><Link href="/courses">كل الدورات</Link><h1>{course.title}</h1><p className="archive-prose">{course.description}</p>
- {user?<form action={updateEnrollment}><input type="hidden" name="course_id" value={course.id}/><input type="hidden" name="intent" value={enrollment?.data?'leave':'join'}/><button type="submit">{enrollment?.data?'إلغاء الاشتراك':'الاشتراك في الدورة'}</button></form>:<p><Link href="/login">سجل الدخول للاشتراك</Link></p>}
+ {user&&!enrollment?.error?<form action={updateEnrollment}><input type="hidden" name="course_id" value={course.id}/><input type="hidden" name="intent" value={enrollment?.data?'leave':'join'}/><button type="submit">{enrollment?.data?'إلغاء الاشتراك':'الاشتراك في الدورة'}</button></form>:!user?<p><Link href="/login">سجل الدخول للاشتراك</Link></p>:<p role="alert">تعذر التحقق من حالة الاشتراك.</p>}
  <h2>دروس الدورة</h2>{lessons?.length?<ol className="archive-episodes">{lessons.flatMap(lesson=>{const item=byId.get(lesson.content_id);return item?[<li key={lesson.id}><Link href={href(item)}>{lesson.position}. {lesson.title}</Link></li>]:[];})}</ol>:<p className="notice">لم تُنشر دروس لهذه الدورة بعد.</p>}
  </Frame>;
 }
