@@ -72,10 +72,13 @@ export function Transcript({body,segments=[],audioSrc}:{body:string;segments?:Ti
  const audio=useRef<HTMLAudioElement>(null);
  const lines=segments.length?segments.map(segment=>({text:segment.text,time:segment.start_seconds})):body.split(/\n+/).map(text=>({text,time:null as number|null}));
  const formatTime=(seconds:number)=>`${Math.floor(seconds/60)}:${String(Math.floor(seconds%60)).padStart(2,'0')}`;
- const matches=(text:string)=>!q||text.toLocaleLowerCase('ar').includes(q.toLocaleLowerCase('ar'));
+ const term=q.trim().toLocaleLowerCase('ar');
+ const matches=(text:string)=>!term||text.toLocaleLowerCase('ar').includes(term);
+ const matchCount=lines.filter(line=>matches(line.text)).length;
  return <section><h2>التفريغ النصي</h2>
   {audioSrc&&<div className="archive-player"><audio ref={audio} controls preload="metadata" src={audioSrc}/></div>}
   <label>بحث داخل النص <input value={q} onChange={e=>setQ(e.target.value)} maxLength={100}/></label>
+  <p role="status" aria-live="polite">{term?`${matchCount} نتيجة مطابقة`:`${lines.length} فقرة نصية`}</p>
   <div className="archive-prose">{lines.map((line,i)=>matches(line.text)&&<p key={i} className="athari-transcript-line">{line.time!==null&&<>{audioSrc?<button type="button" className="athari-transcript-time" onClick={()=>{if(audio.current){audio.current.currentTime=line.time??0;void audio.current.play().catch(()=>{});}}}>{formatTime(line.time)}</button>:<span className="athari-transcript-time">{formatTime(line.time)}</span>} </>}{line.text}</p>)}</div>
  </section>;
 }
