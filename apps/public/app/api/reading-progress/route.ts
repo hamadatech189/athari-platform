@@ -1,4 +1,4 @@
-import {supabase} from '../../../lib/supabase';
+import {completedStudentForApi} from '../../../lib/student-access';
 import {archive} from '../../../lib/archive';
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -9,9 +9,7 @@ function sameOrigin(req:Request){return req.headers.get('origin')===new URL(req.
 export async function GET(request:Request){
   const contentId=new URL(request.url).searchParams.get('content_id')??'';
   if(!uuid.test(contentId))return Response.json({error:'معرف الكتاب غير صالح'},{status:400,headers});
-  const client=await supabase();
-  const {data:{user},error:userError}=await client.auth.getUser();
-  if(userError||!user)return Response.json({error:'يلزم تسجيل الدخول'},{status:401,headers});
+  const access=await completedStudentForApi();if(!access.ok)return access.response;const {client,user}=access;
   const {data,error}=await client.from('reading_progress')
     .select('page_number,updated_at')
     .eq('user_id',user.id)
@@ -34,9 +32,7 @@ export async function POST(request:Request){
   if(typeof body.content_id!=='string'||!uuid.test(body.content_id)||!Number.isSafeInteger(body.page_number)||Number(body.page_number)<1||Number(body.page_number)>100000){
     return Response.json({error:'بيانات تقدم القراءة غير صالحة'},{status:400,headers});
   }
-  const client=await supabase();
-  const {data:{user},error:userError}=await client.auth.getUser();
-  if(userError||!user)return Response.json({error:'يلزم تسجيل الدخول'},{status:401,headers});
+  const access=await completedStudentForApi();if(!access.ok)return access.response;const {client,user}=access;
   const visible=await archive().from('content_items').select('id')
     .eq('id',body.content_id).eq('kind','book').eq('status','Published').is('deleted_at',null)
     .or('published_at.is.null,published_at.lte.now').maybeSingle();
