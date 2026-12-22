@@ -10,7 +10,7 @@ export async function GET(){
  const {data:{user},error:authError}=await client.auth.getUser();
  if(authError||!user)return Response.json({error:'يلزم تسجيل الدخول'},{status:401,headers});
  const [profile,favorites,reading,media,notifications,preferences,lists,notes,closure]=await Promise.all([
-  client.from('profiles').select('display_name,phone,country,region,terms_accepted_at').eq('id',user.id).maybeSingle(),
+  client.from('profiles').select('display_name,phone,country,region,terms_accepted_at,avatar_path').eq('id',user.id).maybeSingle(),
   client.from('favorites').select('content_id,created_at').eq('user_id',user.id).limit(1000),
   client.from('reading_progress').select('content_id,page_number,updated_at').eq('user_id',user.id).limit(1000),
   client.from('media_progress').select('content_id,position_seconds,duration_seconds,updated_at').eq('user_id',user.id).limit(1000),
