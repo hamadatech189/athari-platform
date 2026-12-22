@@ -22,9 +22,9 @@ create table if not exists public.account_closure_requests (
  reason text check (reason is null or char_length(reason)<=1000),
  status text not null default 'pending' check (status in ('pending','reviewing','completed','rejected')),
  created_at timestamptz not null default now(),
- reviewed_at timestamptz,
- unique(user_id,status)
+ reviewed_at timestamptz
 );
+create unique index if not exists account_closure_one_open_request on public.account_closure_requests(user_id) where status in ('pending','reviewing');
 alter table public.account_closure_requests enable row level security;
 create policy "account_closure_read_own" on public.account_closure_requests for select to authenticated using ((select auth.uid())=user_id);
 create policy "account_closure_request_own" on public.account_closure_requests for insert to authenticated with check ((select auth.uid())=user_id and status='pending' and reviewed_at is null);
