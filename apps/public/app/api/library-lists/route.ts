@@ -1,12 +1,11 @@
+import {completedStudentForApi} from '../../../lib/student-access';
 import {supabase} from '../../../lib/supabase';
 import {archive} from '../../../lib/archive';
 const headers={'Cache-Control':'private, no-store'};
 function sameOrigin(req:Request){return req.headers.get('origin')===new URL(req.url).origin;}
 
 export async function GET(){
-  const client=await supabase();
-  const {data:{user},error:userError}=await client.auth.getUser();
-  if(userError||!user)return Response.json({error:'يلزم تسجيل الدخول'},{status:401,headers});
+  const access=await completedStudentForApi();if(!access.ok)return access.response;const {client,user}=access;
   const {data:lists,error}=await client.from('library_lists').select('id,name,description,created_at,updated_at').eq('user_id',user.id).order('updated_at',{ascending:false}).limit(50);
   if(error)return Response.json({error:'تعذر تحميل قوائمك'},{status:503,headers});
   const ids=(lists??[]).map(x=>x.id);
@@ -32,9 +31,7 @@ export async function POST(request:Request){
   const name=typeof value.name==='string'?value.name.trim():'';
   const description=typeof value.description==='string'?value.description.trim():'';
   if(name.length<1||name.length>80||description.length>300)return Response.json({error:'اسم القائمة أو وصفها غير صالح'},{status:400,headers});
-  const client=await supabase();
-  const {data:{user},error:userError}=await client.auth.getUser();
-  if(userError||!user)return Response.json({error:'يلزم تسجيل الدخول'},{status:401,headers});
+  const access=await completedStudentForApi();if(!access.ok)return access.response;const {client,user}=access;
   const {count,error:countError}=await client.from('library_lists').select('id',{count:'exact',head:true}).eq('user_id',user.id);
   if(countError)return Response.json({error:'تعذر التحقق من عدد القوائم'},{status:503,headers});
   if((count??0)>=50)return Response.json({error:'وصلت إلى الحد الأقصى وهو 50 قائمة'},{status:409,headers});
