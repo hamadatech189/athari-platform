@@ -1,7 +1,7 @@
 'use server';
 import {redirect} from 'next/navigation';
 import {requireCompletedStudentProfile} from '../../../../../lib/student-access';
-const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export async function submitExam(form:FormData){
  const {client}=await requireCompletedStudentProfile();
  const exam=String(form.get('exam')??''),slug=String(form.get('slug')??'');
