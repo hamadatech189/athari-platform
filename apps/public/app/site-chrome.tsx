@@ -10,10 +10,13 @@ import { SiteMenu } from './site-menu';
 
 
 export async function Header() {
-  const [client, branding, navigation, biography] = await Promise.all([supabase(), identityArt(), archive().from('site_settings').select('value').eq('key','navigation_settings').eq('is_public',true).maybeSingle(), archive().from('site_settings').select('value').eq('key','biography').eq('is_public',true).maybeSingle()]);
+  const [client, branding, navigation, biography, categoryResult] = await Promise.all([supabase(), identityArt(), archive().from('site_settings').select('value').eq('key','navigation_settings').eq('is_public',true).maybeSingle(), archive().from('site_settings').select('value').eq('key','biography').eq('is_public',true).maybeSingle(), archive().from('categories').select('id,name').order('name').limit(24)]);
   const bioValue=biography.data?.value;
-  const hasBiography=!biography.error&&bioValue&&typeof bioValue==='object'&&Object.values(bioValue).some(value=>typeof value==='string'&&value.trim());
+  const bioFields=['introduction','early_life','teachers','writings','credentials','activities'];
+  const bioRecord=bioValue&&typeof bioValue==='object'?bioValue as Record<string,unknown>:{};
+  const hasBiography=!biography.error&&bioFields.some(key=>typeof bioRecord[key]==='string'&&String(bioRecord[key]).trim());
   const primaryLinks = resolveNavigation(navigation.error ? null : navigation.data?.value).filter(link=>link.href!=='/biography'||hasBiography);
+  const menuCategories=categoryResult.error?[]:(categoryResult.data??[]).map(item=>({id:String(item.id),name:String(item.name)}));
   const { data: { user } } = await client.auth.getUser();
   const profile = user
     ? (await client.from('profiles').select('display_name').eq('id', user.id).maybeSingle()).data
@@ -29,7 +32,7 @@ export async function Header() {
     <a className="skip" href="#main">انتقل إلى المحتوى</a>
     <header className="site-header site-header--premium">
       <div className="shell site-header__inner">
-        <SiteMenu links={primaryLinks} />
+        <SiteMenu links={primaryLinks} categories={menuCategories} />
         <Link className="site-brand-link" href="/" aria-label="الصفحة الرئيسية">
           {branding.logo
             ? <span className="brand brand--premium"><span className="p11-logo" style={{ backgroundImage: `url(${JSON.stringify(branding.logo)})` }} aria-hidden="true"/><span>{branding.name}</span></span>

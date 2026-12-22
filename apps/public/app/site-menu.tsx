@@ -4,8 +4,9 @@ import Link from 'next/link';
 import {useRef, useState} from 'react';
 
 type MenuLink = {href: string; label: string};
+type MenuCategory = {id:string;name:string};
 
-export function SiteMenu({links}: {links: MenuLink[]}) {
+export function SiteMenu({links,categories}: {links: MenuLink[];categories:MenuCategory[]}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
 
@@ -30,6 +31,9 @@ export function SiteMenu({links}: {links: MenuLink[]}) {
       </div>
       <nav aria-label="أقسام المنصة" className="site-menu__links">
         {links.map(link => <Link key={link.href} href={link.href} onClick={closeMenu}>{link.label}</Link>)}
+        {categories.length>0&&<details className="site-menu__group"><summary>التصنيفات العلمية</summary>
+          <div className="site-menu__children">{categories.map(category=><Link key={category.id} href={`/search?category=${encodeURIComponent(category.id)}`} onClick={closeMenu}>{category.name}</Link>)}</div>
+        </details>}
       </nav>
     </dialog>
   </>;

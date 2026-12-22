@@ -161,6 +161,9 @@ body { background: var(--ivory); color: var(--text); font-family: "IBM Plex Sans
 .site-menu__links { display: grid; gap: 4px; }
 .site-menu__links a { display: block; padding: 12px; border-radius: 10px; color: var(--text); text-decoration: none; }
 .site-menu__links a:hover, .site-menu__links a:focus-visible { background: var(--ivory); color: var(--accent-text); }
+.site-menu__group summary { padding: 12px; border-radius: 10px; cursor: pointer; font-weight: 700; }
+.site-menu__group summary:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 3px; }
+.site-menu__children { padding-inline-start: 18px; border-inline-start: 2px solid var(--line); }
 .biography-page__image { width: min(100%, 420px); aspect-ratio: 4 / 3; margin-block: 20px; border-radius: 18px; background-size: contain; background-repeat: no-repeat; background-position: center; }
 .biography-page__text { white-space: pre-wrap; overflow-wrap: anywhere; }
 
