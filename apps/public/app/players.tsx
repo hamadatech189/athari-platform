@@ -4,6 +4,7 @@ import {useEffect,useRef,useState} from 'react';
 export function AudioPlayer({src,id}:{src:string;id?:string}){
  const ref=useRef<HTMLAudioElement>(null);
  const lastSaved=useRef(0);
+ const remoteResume=useRef<number|null>(null);
  const [message,setMessage]=useState('');
  useEffect(()=>{
   if(!id)return;
@@ -14,7 +15,7 @@ export function AudioPlayer({src,id}:{src:string;id?:string}){
   void fetch(`/api/media-progress?content_id=${encodeURIComponent(id)}`,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{
    if(!active)return;
    const remote=Number(data?.position_seconds);
-   if(Number.isFinite(remote)&&remote>local&&ref.current&&ref.current.readyState>=1&&remote<ref.current.duration-2)ref.current.currentTime=remote;
+   if(Number.isFinite(remote)&&remote>local){remoteResume.current=remote;if(ref.current&&ref.current.readyState>=1&&remote<ref.current.duration-2)ref.current.currentTime=remote;}
   }).catch(()=>{});
   return()=>{active=false;};
  },[id]);
@@ -28,7 +29,7 @@ export function AudioPlayer({src,id}:{src:string;id?:string}){
   try{localStorage.setItem(`athari-audio-${id}`,String(position));}catch{}
   void fetch('/api/media-progress',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content_id:id,position_seconds:position,duration_seconds:audio.duration})}).then(r=>{if(r.ok)setMessage('تم حفظ موضع الاستماع في حسابك.');}).catch(()=>{});
  }
- return <div className="archive-player"><audio ref={ref} controls preload="metadata" src={src} onLoadedMetadata={()=>{if(!id||!ref.current)return;try{const t=Number(localStorage.getItem(`athari-audio-${id}`));if(Number.isFinite(t)&&t>0&&t<ref.current.duration-2)ref.current.currentTime=t;}catch{}}} onTimeUpdate={()=>save()} onPause={()=>save(true)} onEnded={()=>save(true,true)}/><div className="archive-pages"><button type="button" onClick={()=>{if(ref.current)ref.current.currentTime=Math.max(0,ref.current.currentTime-15);}}>رجوع 15 ثانية</button><button type="button" onClick={()=>{if(ref.current&&Number.isFinite(ref.current.duration))ref.current.currentTime=Math.min(ref.current.duration,ref.current.currentTime+15);}}>تقديم 15 ثانية</button><label>السرعة <select defaultValue="1" onChange={e=>{if(ref.current)ref.current.playbackRate=Number(e.target.value);}}>{[.75,1,1.25,1.5,2].map(n=><option key={n}>{n}</option>)}</select></label></div>{message&&<p role="status">{message}</p>}</div>;
+ return <div className="archive-player"><audio ref={ref} controls preload="metadata" src={src} onLoadedMetadata={()=>{if(!id||!ref.current)return;try{const t=Math.max(Number(localStorage.getItem(`athari-audio-${id}`))||0,remoteResume.current??0);if(Number.isFinite(t)&&t>0&&t<ref.current.duration-2)ref.current.currentTime=t;}catch{}}} onTimeUpdate={()=>save()} onPause={()=>save(true)} onEnded={()=>save(true,true)}/><div className="archive-pages"><button type="button" onClick={()=>{if(ref.current)ref.current.currentTime=Math.max(0,ref.current.currentTime-15);}}>رجوع 15 ثانية</button><button type="button" onClick={()=>{if(ref.current&&Number.isFinite(ref.current.duration))ref.current.currentTime=Math.min(ref.current.duration,ref.current.currentTime+15);}}>تقديم 15 ثانية</button><label>السرعة <select defaultValue="1" onChange={e=>{if(ref.current)ref.current.playbackRate=Number(e.target.value);}}>{[.75,1,1.25,1.5,2].map(n=><option key={n}>{n}</option>)}</select></label></div>{message&&<p role="status">{message}</p>}</div>;
 }
 export function VideoPlayer({src,id,poster,originalSrc,optimized=false}:{src:string;id:string;poster?:string;originalSrc?:string;optimized?:boolean}){
  const ref=useRef<HTMLVideoElement>(null),last=useRef(0),lastSaved=useRef(0),lastRemote=useRef(0),resume=useRef<number|null>(null),autoplay=useRef(false);
