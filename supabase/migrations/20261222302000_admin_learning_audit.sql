@@ -66,3 +66,7 @@ end $$;
 drop trigger if exists learning_exam_status_guard on public.learning_exams;
 create trigger learning_exam_status_guard before update on public.learning_exams
 for each row execute function public.learning_guard_exam_status();
+
+-- The owner needs visibility into exam attempt existence for safe authoring decisions.
+create policy "learning_attempts_owner_audit_read" on public.learning_attempts
+for select to authenticated using(public.learning_is_owner());
