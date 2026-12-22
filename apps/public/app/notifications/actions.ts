@@ -1,5 +1,5 @@
-import {requireCompletedStudentProfile} from '../../lib/student-access';
 'use server';
+import {requireCompletedStudentProfile} from '../../lib/student-access';
 import {redirect} from 'next/navigation';
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
