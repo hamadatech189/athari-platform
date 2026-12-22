@@ -2,11 +2,11 @@
 import {useId,useState} from 'react';
 import {countries,countryDialCodes,regionsByCountry} from '../lib/geo-data';
 
-export function LocationFields({country:initialCountry='',region:initialRegion=''}:{country?:string;region?:string}) {
+export function LocationFields({country:initialCountry='',region:initialRegion='',regions=regionsByCountry}:{country?:string;region?:string;regions?:Record<string,string[]>}) {
  const [country,setCountry]=useState(initialCountry);
  const [region,setRegion]=useState(initialRegion);
  const id=useId().replace(/:/g,'');
- const subdivisions=regionsByCountry[country.trim()]??[];
+ const subdivisions=regions[country.trim()]??[];
  const knownCountry=Boolean(countryDialCodes[country.trim()]);
  return <>
   <label>الدولة<input name="country" list={id+'-countries'} value={country} onChange={event=>{setCountry(event.target.value);setRegion('');}} autoComplete="country-name" required minLength={2} maxLength={80}/></label>
@@ -19,12 +19,12 @@ export function LocationFields({country:initialCountry='',region:initialRegion='
 }
 
 /** Phone and geography form fields share country state so the dialing code follows selection. */
-export function StudentContactFields({country:initialCountry='',region:initialRegion='',phone:initialPhone=''}:{country?:string;region?:string;phone?:string}) {
+export function StudentContactFields({country:initialCountry='',region:initialRegion='',phone:initialPhone='',regions=regionsByCountry}:{country?:string;region?:string;phone?:string;regions?:Record<string,string[]>}) {
  const [country,setCountry]=useState(initialCountry);
  const [region,setRegion]=useState(initialRegion);
  const [phone,setPhone]=useState(initialPhone);
  const id=useId().replace(/:/g,'');
- const subdivisions=regionsByCountry[country.trim()]??[];
+ const subdivisions=regions[country.trim()]??[];
  function selectCountry(value:string) {
   const previous=countryDialCodes[country.trim()];
   const next=countryDialCodes[value.trim()];
