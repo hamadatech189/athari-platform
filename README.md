@@ -1,56 +1,84 @@
-# تراث الشيخ إمام بن علي الأثري
+# منصة تراث الشيخ إمام بن علي الأثري
+
+تطبيق Monorepo يتكون من موقع عام ولوحة إدارة مستقلة، مع Supabase للمصادقة وقاعدة البيانات والتخزين، وخيارات تخزين ملفات Supabase Storage أو Cloudflare R2.
+
 **تطوير حماده عبدالفتاح**
 
-## حالة التسليم
-المرحلة 1 — ملفات التأسيس فقط، قبل اجتياز بناء Next.js. ليست منصة إنتاجية مكتملة. لا يوجد اتصال بقاعدة البيانات أو تسجيل دخول أو رفع ملفات حتى الآن. التطبيق الإداري مغلق عمدًا. لا توجد بيانات محتوى أو إحصائيات مصطنعة. لا تنشر هذه النسخة على نطاق الإنتاج.
+## التطبيقات
 
-## التشغيل على Windows أو Linux
-1. تثبيت Node.js 22 LTS وGit. افتح الطرفية داخل المجلد الذي يحتوي على `package.json`.
-2. تنفيذ:
+- `apps/public`: الموقع العام على المنفذ 3000.
+- `apps/admin`: لوحة الإدارة على المنفذ 3001.
+- `packages/shared`: الهوية والمكونات والأنماط المشتركة.
+- `supabase/migrations`: تغييرات قاعدة البيانات بالترتيب الزمني.
+- `supabase/checks`: اختبارات قبول SQL لكل مرحلة.
+- `tests`: اختبارات Node.js وHTTP.
+- `docs/PRODUCTION-READINESS.md`: دليل الإعداد والنسخ الاحتياطي والإطلاق.
 
-```bash
-npm install
+## المتطلبات
+
+- Node.js 22 أو أحدث.
+- npm 10 أو أحدث.
+- متغيرات Supabase الصحيحة لكل تطبيق في ملف `.env.local` الخاص به.
+
+## التشغيل المحلي
+
+من جذر المشروع:
+
+```powershell
+npm ci
 npm test
 npm run lint
 npm run typecheck
 npm run build
 ```
 
-تأكد من نجاح الأوامر كلها. لم يُنشأ package-lock.json بسبب عدم اتصال بيئة إعداد الملفات بسجل npm؛ يجب حفظ الملف الناتج من أول تثبيت ناجح ثم اعتماد `npm ci` في CI بدل `npm install`.
+شغّل الموقع العام ولوحة الإدارة في نافذتين منفصلتين:
 
-3. في طرفية أولى: `npm run dev:public` ثم افتح http://localhost:3000
-4. في طرفية ثانية: `npm run dev:admin` ثم افتح http://localhost:3001
-
-تأكد من العرض على الموبايل، واختبر الوضع الليلي وتذكره بعد إعادة التحميل، والتنقل إلى عن المنصة والأقسام. اختبر أن `/login` و`/dashboard` على المنفذ 3001 يعيدان HTTP 503 وأن الموقع العام لا يشير للوحة الإدارة.
-
-## الملفات
-```
-apps/
-  public/           # Next.js للموقع العام
-  admin/            # Next.js للإدارة المستقلة (مغلقة)
-packages/
-  shared/           # الهوية، المكونات والأنواع المشتركة
-    src/
-docs/
-  PROJECT-SPECIFICATION.md
-  ARCHITECTURE.md
-  VERIFICATION.md
-tests/              # اختبارات بنيوية باستخدام Node.js
-.github/workflows/   # تحقق آلي بعد رفع المستودع
+```powershell
+npm run dev:public
+npm run dev:admin
 ```
 
-ملفات `.env.example` داخل كل تطبيق توثق أسماء متغيرات الربط المستقبلية فقط؛ لا تحتاج النسخة الحالية لمفاتيح. لا تضع مفاتيح حقيقية في Git ولا تستخدم بيئة الإنتاج للاختبار.
+- الموقع العام: `http://localhost:3000`
+- لوحة الإدارة: `http://localhost:3001`
 
-## Git وVercel — عند اجتياز مرحلة البناء
-يمكن إنشاء مستودع خاص وإرسال الكود من جهازك:
-```bash
-git init
-git add .
-git commit -m "Initialize Athari monorepo"
-git branch -M main
+## فحص الإعدادات
+
+```powershell
+npm run preflight
 ```
-أنشئ مستودع GitHub خاصًا ثم نفذ أوامر الربط التي يعطيها GitHub. لم يُنشأ مستودع خارجي من هذه الجلسة.
-للنشر التجريبي فقط، اربط المستودع بمشروعين منفصلين على Vercel، Root Directory الأول `apps/public` والثاني `apps/admin`. فعّل تضمين ملفات خارج Root Directory للوصول إلى الـ workspace المشترك. استخدم اكتشاف Next.js الافتراضي وتحقق من أمر البناء لكل تطبيق. لا تضف نطاق الإنتاج أو تزيل منع الفهرسة قبل مرحلة النشر. يجب التحقق من ملاءمة شروط Hobby للاستخدام الفعلي.
 
-## الخطوط والشعار
-تم اعتماد لوحة الألوان المشتركة واختيار علامة كتاب هندسية مؤقتة غير معتمدة؛ الخط الحالي Tahoma مع بدائل النظام لعدم توفر ملف الخط العربي المطلوب محليًا. عند توفير الشعار والخط المرخص (IBM Plex Sans Arabic أو Alexandria) يستبدلان من طبقة الهوية المشتركة.
+يفحص وجود أسماء متغيرات البيئة الأساسية، تطابق مشروع Supabase بين التطبيقين، عدم وضع مفاتيح خادمة في تطبيق الواجهة العامة، وقواعد تجاهل ملفات البيئة في Git. لا يطبع قيم الأسرار.
+
+## النسخ الاحتياطي
+
+راجع `docs/PRODUCTION-READINESS.md` قبل أي Migration أو نشر. على Windows:
+
+```powershell
+npm run backup:db
+npm run verify:db-backup -- -Path "backups\اسم-النسخة.dump"
+```
+
+يتطلب ذلك PostgreSQL Command Line Tools ومتغير جلسة مؤقتًا اسمه `SUPABASE_DB_URL`. نسخة قاعدة البيانات لا تشمل ملفات Supabase Storage أو R2؛ يجب نسخها بشكل مستقل.
+
+## اختبارات HTTP
+
+بعد تشغيل التطبيقين محليًا:
+
+```powershell
+$env:ATHARI_HTTP_TEST = "1"
+npm test
+Remove-Item Env:ATHARI_HTTP_TEST
+```
+
+الاختبارات التي تظهر `SKIP` لا تعني أنها اجتازت؛ معناها أن اختبار HTTP لم يتم تشغيله.
+
+## GitHub Actions
+
+ملف `.github/workflows/quality.yml` يشغل `npm ci` والاختبارات وESLint وTypeScript على Push وPull Request. بناء Next.js في CI اختياري؛ لتفعيله أنشئ Repository Variable باسم `ATHARI_CI_BUILD=true` وSecrets باسم `ATHARI_CI_SUPABASE_URL` و`ATHARI_CI_SUPABASE_PUBLISHABLE_KEY` لمشروع اختبار منفصل، وليس بيانات الإنتاج.
+
+## النشر
+
+يتم نشر التطبيقين في مشروعي Vercel منفصلين، Root Directory للموقع العام `apps/public` وللإدارة `apps/admin`. يجب تفعيل تضمين ملفات Monorepo خارج Root Directory. راجع دليل الإنتاج قبل إضافة النطاقات أو تفعيل الفهرسة أو إيقاف الصيانة.
+
+لا يحتوي هذا المستودع على ملفات `.env.local` أو أسرار حقيقية. لا تضفها إلى GitHub.

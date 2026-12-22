@@ -9,7 +9,7 @@ test('independent applications and scripts', () => {
 });
 test('admin entry points route to guarded panel', () => {
  assert.match(read('apps/admin/app/dashboard/route.ts'), /secure-panel/);
- assert.match(read('apps/admin/app/secure-panel/page.tsx'), /await requireAdmin/);
+ assert.match(read('apps/admin/app/secure-panel/page.tsx'), /await requirePermission\('dashboard\.view'\)/);
  assert.match(read('apps/admin/lib/access.ts'), /getUser/);
  assert.match(read('apps/admin/lib/access.ts'), /aal2/);
  assert.match(read('apps/admin/next.config.ts'), /noindex, nofollow/);

@@ -1,0 +1,32 @@
+Athari final quality fixes
+
+Purpose
+- Fix the final TypeScript errors reported in the admin and public workspaces.
+- Fix the ESLint errors and image/link warnings reported in the admin and public workspaces.
+- No database migration is included or required.
+- No environment files or secret values are included.
+
+Files to replace
+1) apps/admin/app/(manage)/[section]/page.tsx
+2) apps/public/app/book-reader.tsx
+3) apps/public/app/library-workspace.tsx
+
+Installation
+1. Stop both local Next.js development servers.
+2. Make a copy of the three existing files as a rollback backup.
+3. Extract this ZIP into the project root (the folder containing package.json).
+4. Allow replacing the three files.
+5. From the project root run:
+   npm test
+   npm run lint
+   npm run typecheck
+   npm run build
+
+Environment note
+The release preflight is separate from these code fixes. It requires these exact variable names in the app-local environment files:
+- apps/public/.env.local: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, NEXT_PUBLIC_SITE_URL
+- apps/admin/.env.local: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+
+Use the actual existing values from your Supabase/Vercel configuration. If your current key variable is named NEXT_PUBLIC_SUPABASE_ANON_KEY, rename only the variable name to NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY while keeping its existing value unchanged. Do not send the values in chat. Never put a service-role key in the public app or under a NEXT_PUBLIC_ name.
+
+No SQL, Supabase dashboard change, Git push, or Vercel deployment is needed for this patch. Keep maintenance mode enabled.

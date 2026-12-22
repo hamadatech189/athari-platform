@@ -1,0 +1,44 @@
+ATHARI PLATFORM — PHASE 09 RBAC PATCH
+
+IMPORTANT: Keep maintenance mode enabled. Do not deploy until the SQL migration has passed its acceptance check.
+
+1) BACK UP
+   - Make a Git commit or a full copy of the current project folder.
+   - Take a Supabase database backup/export before changing the schema.
+   - Do not share .env.local or any Supabase secret keys.
+
+2) APPLY THE DATABASE MIGRATION FIRST
+   - Open Supabase Dashboard > SQL Editor.
+   - Open and run: supabase/migrations/20261214001300_admin_rbac.sql
+   - Run it once only. Do not rerun it after a successful commit.
+   - Then run: supabase/checks/phase9_rbac_acceptance.sql
+   - Continue only if the result includes PHASE_9_RBAC_CHECKS_PASSED.
+   - If either SQL script reports an error, stop and send the exact error text. Do not deploy the app patch yet.
+
+3) APPLY THE ZIP PATCH
+   - Extract this ZIP into the project root (the folder containing package.json).
+   - Keep the folder paths exactly as they appear in the ZIP.
+   - Approve replacement of the listed files only. No .env files, lockfiles, or existing content records are included.
+
+4) LOCAL CHECKS
+   From the project root:
+       npm test
+       npm run typecheck
+       npm run lint
+       npm run build
+   Resolve any local errors before pushing.
+
+5) DEPLOY
+   - Push to the connected GitHub branch and inspect the Vercel Preview deployment.
+   - Keep maintenance mode enabled while checking the admin panel.
+   - Sign in with the existing owner account and complete MFA.
+   - Check /administrators and /roles.
+   - Test assigning a non-owner role to a separate confirmed test account if available.
+   - Test invitation creation and acceptance using an account whose confirmed email matches the invitation.
+   - Do not remove the maintenance page until the owner confirms the checks.
+
+INVITATIONS
+No email provider is configured by this patch. The owner creates a one-time invitation link and shares it manually through a secure channel. The invitee must already have a Supabase account with a confirmed email matching the invitation, sign in, reopen the link, and accept it. The invitation expires after 7 days and can only be accepted once.
+
+ROLLBACK
+If the app patch causes a problem, revert the application files to the previous Git commit and redeploy that version. Leave the additive RBAC migration and its data in Supabase; do not drop its tables or remove user_roles.role_id manually. The old app version does not depend on the new RBAC tables. Do not reverse the database migration without a separately reviewed data-preserving rollback plan.

@@ -10,3 +10,8 @@ test('anonymous admin access redirects to login',{skip:!enabled},async()=>{for(c
 test('anonymous favorite access and cross-origin mutation rejection',{skip:!enabled},async()=>{const r=await get(pub,'/api/favorite');assert.equal(r.status,200);assert.deepEqual(await r.json(),{signedIn:false,ids:[]});noStore(r);const denied=await get(pub,'/api/favorite',{method:'POST',headers:{origin:'https://example.invalid','content-type':'application/json'},body:'{}'});assert.equal(denied.status,403);});
 test('invalid media and series identifiers rejected',{skip:!enabled},async()=>{for(const p of ['/api/listen?id=bad','/api/series-queue?id=bad']){assert.equal((await get(pub,p)).status,400);}});
 test('development indexing disabled and PWA shell available',{skip:!enabled},async()=>{const r=await get(pub,'/robots.txt');assert.equal(r.status,200);assert.match(await r.text(),/Disallow:\s*\//i);for(const p of ['/sitemap.xml','/manifest.webmanifest','/offline.html','/athari-sw.js'])assert.equal((await get(pub,p)).status,200,p);});
+test('reading progress rejects cross-origin writes before authentication',{skip:!enabled},async()=>{
+ const denied=await get(pub,'/api/reading-progress',{method:'POST',headers:{origin:'https://example.invalid','content-type':'application/json'},body:'{}'});
+ assert.equal(denied.status,403);
+ noStore(denied);
+});

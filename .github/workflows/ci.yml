@@ -10,8 +10,63 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install
+      - run: npm ci
       - run: npm test
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm run build
+      - name: Smoke build with a local empty Supabase fixture
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54329
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: fixture-only
+          NEXT_PUBLIC_SITE_URL: https://example.test
+          SEO_INDEXING: 'false'
+          VERCEL_ENV: preview
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          node tests/fixtures/supabase-stub.mjs &
+          fixture_pid=$!
+          trap 'kill "$fixture_pid" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:54329/health > /dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:54329/health > /dev/null
+          npm run build
+      - name: HTTP smoke tests with a local empty Supabase fixture
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54329
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: fixture-only
+          NEXT_PUBLIC_SITE_URL: http://localhost:3000
+          SEO_INDEXING: 'false'
+          NEXT_TELEMETRY_DISABLED: '1'
+          ATHARI_HTTP_TEST: '1'
+        run: |
+          node tests/fixtures/supabase-stub.mjs > "$RUNNER_TEMP/athari-fixture.log" 2>&1 &
+          fixture_pid=$!
+          npm run dev -w @athari/public -- --hostname 127.0.0.1 > "$RUNNER_TEMP/athari-public.log" 2>&1 &
+          public_pid=$!
+          npm run dev -w @athari/admin -- --hostname 127.0.0.1 > "$RUNNER_TEMP/athari-admin.log" 2>&1 &
+          admin_pid=$!
+          trap 'kill "$fixture_pid" "$public_pid" "$admin_pid" 2>/dev/null || true' EXIT
+          for i in {1..60}; do
+            if curl --fail --silent http://127.0.0.1:3000/robots.txt > /dev/null && curl --fail --silent http://127.0.0.1:3001/robots.txt > /dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:3000/robots.txt > /dev/null
+          curl --fail --silent http://127.0.0.1:3001/robots.txt > /dev/null
+          node --test tests/phase8-http.test.mjs tests/phase81-http.test.mjs
+      - name: Build against the isolated CI Supabase project
+        if: ${{ vars.ATHARI_CI_BUILD == 'true' }}
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.ATHARI_CI_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.ATHARI_CI_SUPABASE_PUBLISHABLE_KEY }}
+          NEXT_PUBLIC_SITE_URL: https://ci.example.invalid
+          SEO_INDEXING: 'false'
+          STORAGE_PROVIDER: supabase
+          VERCEL_ENV: preview
+        run: |
+          test -n "$NEXT_PUBLIC_SUPABASE_URL" && test -n "$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" || { echo '::error::CI Supabase configuration is missing'; exit 1; }
+          npm run build
+      - name: Report unavailable build check
+        if: ${{ vars.ATHARI_CI_BUILD != 'true' }}
+        run: echo '::warning::Build was not run. Configure an isolated CI Supabase project and set ATHARI_CI_BUILD=true.'
