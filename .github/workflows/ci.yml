@@ -14,6 +14,24 @@ jobs:
       - run: npm test
       - run: npm run lint
       - run: npm run typecheck
+      - name: Smoke build with a local empty Supabase fixture
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54329
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: fixture-only
+          NEXT_PUBLIC_SITE_URL: https://example.test
+          SEO_INDEXING: 'false'
+          VERCEL_ENV: preview
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          node tests/fixtures/supabase-stub.mjs &
+          fixture_pid=$!
+          trap 'kill "$fixture_pid" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:54329/health > /dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:54329/health > /dev/null
+          npm run build
       - name: Build against the isolated CI Supabase project
         if: ${{ vars.ATHARI_CI_BUILD == 'true' }}
         env:
