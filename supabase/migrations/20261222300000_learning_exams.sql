@@ -77,7 +77,15 @@ begin
  into v_total,v_correct from public.learning_questions q where q.exam_id=p_exam;
  if v_total=0 then raise exception 'No questions';end if;
  if (select count(*) from jsonb_object_keys(p_answers))<>v_total then raise exception 'Answer every question';end if;
- if exists(select 1 from jsonb_object_keys(p_answers) as k(key) where not exists(select 1 from public.learning_questions q where q.exam_id=p_exam and q.id::text=k.key and p_answers->>k.key~'^[0-9]+$' and (p_answers->>k.key)::int>=0 and (p_answers->>k.key)::int<jsonb_array_length(q.options))) then raise exception 'Invalid answer';end if;
+ if exists(select 1 from jsonb_object_keys(p_answers) as k(key) where not exists(select 1 from public.learning_questions q where q.exam_id=p_exam and q.id::text=k.key and (p_answers->>k.key) ~ '^[0-9]+ and (p_answers->>k.key)::int>=0 and (p_answers->>k.key)::int<jsonb_array_length(q.options))) then raise exception 'Invalid answer';end if;
+ v_score:=pg_catalog.round(100.0*v_correct/v_total);
+ insert into public.learning_attempts(user_id,exam_id,attempt_number,score,passed)
+ values(v_uid,p_exam,v_attempt,v_score,v_score>=v_exam.passing_percent) returning id into v_id;
+ return query select v_id,v_score,v_score>=v_exam.passing_percent,v_attempt;
+end $$;
+revoke all on function public.learning_submit_exam(uuid,jsonb) from public,anon;
+grant execute on function public.learning_submit_exam(uuid,jsonb) to authenticated;
+ and (p_answers->>k.key)::int>=0 and (p_answers->>k.key)::int<jsonb_array_length(q.options))) then raise exception 'Invalid answer';end if;
  v_score:=round(100.0*v_correct/v_total);
  insert into public.learning_attempts(user_id,exam_id,attempt_number,score,passed)
  values(v_uid,p_exam,v_attempt,v_score,v_score>=v_exam.passing_percent) returning id into v_id;
