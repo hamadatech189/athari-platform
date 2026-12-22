@@ -55,6 +55,6 @@ export async function publishLearning(form:FormData){
   if(error||!count)redirect('/learning?error=empty');
  }
  const payload=kind==='course'?{status,published_at:status==='Published'?new Date().toISOString():null}:{status};
- const {error}=await c.from(table).update(payload).eq('id',id);
- redirect(error?'/learning?error=save':'/learning?saved=status');
+ const {data:updated,error}=await c.from(table).update(payload).eq('id',id).select('id').maybeSingle();
+ redirect(error||!updated?'/learning?error=save':'/learning?saved=status');
 }
