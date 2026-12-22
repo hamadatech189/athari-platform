@@ -1,4 +1,4 @@
-import {supabase} from '../../../lib/supabase';
+import {completedStudentForApi} from '../../../lib/student-access';
 import {archive} from '../../../lib/archive';
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -6,9 +6,7 @@ const headers={'Cache-Control':'private, no-store'};
 function sameOrigin(req:Request){return req.headers.get('origin')===new URL(req.url).origin;}
 
 export async function GET(request:Request){
-  const client=await supabase();
-  const {data:{user},error:userError}=await client.auth.getUser();
-  if(userError||!user)return Response.json({error:'يلزم تسجيل الدخول'},{status:401,headers});
+  const access=await completedStudentForApi();if(!access.ok)return access.response;const {client,user}=access;
   const contentId=new URL(request.url).searchParams.get('content_id');
   if(contentId){
     if(!uuid.test(contentId))return Response.json({error:'معرف المادة غير صالح'},{status:400,headers});
@@ -40,9 +38,7 @@ export async function POST(request:Request){
     (duration!==null&&(typeof duration!=='number'||!Number.isFinite(duration)||duration<0||duration>86400))){
     return Response.json({error:'بيانات تقدم الوسائط غير صالحة'},{status:400,headers});
   }
-  const client=await supabase();
-  const {data:{user},error:userError}=await client.auth.getUser();
-  if(userError||!user)return Response.json({error:'يلزم تسجيل الدخول'},{status:401,headers});
+  const access=await completedStudentForApi();if(!access.ok)return access.response;const {client,user}=access;
   const visible=await archive().from('content_items').select('kind').eq('id',value.content_id).in('kind',['audio','video','clip']).eq('status','Published').is('deleted_at',null).or('published_at.is.null,published_at.lte.now').maybeSingle();
   if(visible.error||!visible.data)return Response.json({error:'المادة غير متاحة'},{status:404,headers});
   const {error}=await client.from('media_progress').upsert({
