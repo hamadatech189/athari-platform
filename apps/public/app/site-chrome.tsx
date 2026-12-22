@@ -4,6 +4,7 @@ import { ThemeToggle } from '@athari/shared/theme-toggle';
 import { identity, identityArt } from '../lib/identity';
 import { DEVELOPER } from '@athari/shared';
 import { supabase } from '../lib/supabase';
+import { SiteMenu } from './site-menu';
 
 const primaryLinks = [
   { href: '/', label: 'الرئيسية' },
@@ -11,9 +12,14 @@ const primaryLinks = [
   { href: '/books', label: 'الكتب' },
   { href: '/transcripts', label: 'التفريغات' },
   { href: '/audio', label: 'الصوتيات' },
+  { href: '/video', label: 'المرئيات' },
   { href: '/series', label: 'السلاسل' },
+  { href: '/clips', label: 'المقاطع' },
   { href: '/fatwas', label: 'الفتاوى' },
   { href: '/live', label: 'البث المباشر' },
+  { href: '/library', label: 'مكتبتي' },
+  { href: '/about', label: 'عن المنصة' },
+  { href: '/contact', label: 'التواصل' },
 ];
 
 export async function Header() {
@@ -33,6 +39,7 @@ export async function Header() {
     <a className="skip" href="#main">انتقل إلى المحتوى</a>
     <header className="site-header site-header--premium">
       <div className="shell site-header__inner">
+        <SiteMenu links={primaryLinks} />
         <Link className="site-brand-link" href="/" aria-label="الصفحة الرئيسية">
           {branding.logo
             ? <span className="brand brand--premium"><span className="p11-logo" style={{ backgroundImage: `url(${JSON.stringify(branding.logo)})` }} aria-hidden="true"/><span>{branding.name}</span></span>
@@ -40,13 +47,15 @@ export async function Header() {
               ? <Brand />
               : <span className="brand brand--premium"><span className="brand-mark" aria-hidden="true">✦</span><span>{branding.name}</span></span>}
         </Link>
-        <nav className="site-nav" aria-label="التنقل الرئيسي">
-          {primaryLinks.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}
+        <div className="site-header__tools">
+          <nav className="site-header__quick" aria-label="روابط سريعة">
+          <Link href="/search">البحث</Link>
           {user
-            ? <><Link className="site-nav__account" href="/account">{name ? `مرحبًا، ${name}` : 'حسابي'}</Link><Link href="/notifications">إشعاراتي{unreadCount>0?` (${unreadCount})`:``}</Link></>
-            : <Link className="site-nav__account" href="/login">تسجيل الدخول</Link>}
-        </nav>
-        <div className="site-header__tools"><ThemeToggle /></div>
+            ? <><Link href="/notifications">إشعاراتي{unreadCount>0?` (${unreadCount})`:``}</Link><Link href="/account">{name ? `مرحبًا، ${name}` : 'حسابي'}</Link></>
+            : <Link href="/login">تسجيل الدخول</Link>}
+          </nav>
+          <ThemeToggle />
+        </div>
       </div>
     </header>
   </>;

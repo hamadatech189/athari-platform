@@ -147,10 +147,25 @@ body { background: var(--ivory); color: var(--text); font-family: "IBM Plex Sans
 .site-footer__bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-top: 17px; border-top: 1px solid rgb(255 255 255 / 14%); color: #a9a49d; font-size: 11px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
+/* Main navigation drawer */
+.site-header__inner { grid-template-columns: auto minmax(0, 1fr) auto; }
+.site-header__tools { gap: 12px; }
+.site-header__quick { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.site-header__quick a { color: var(--text); font-size: 13px; font-weight: 700; }
+.site-menu__trigger, .site-menu__close { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); cursor: pointer; font-size: 22px; }
+.site-menu__trigger:focus-visible, .site-menu__close:focus-visible, .site-menu__links a:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 3px; }
+.site-menu__dialog { position: fixed; inset: 0 0 0 auto; width: min(360px, 90vw); height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 22px; border: 0; background: var(--surface); color: var(--text); overflow-y: auto; box-shadow: 0 0 40px rgb(0 0 0 / 22%); }
+.site-menu__dialog::backdrop { background: rgb(10 16 28 / 65%); }
+.site-menu__heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.site-menu__heading h2 { margin: 0; font-size: 18px; }
+.site-menu__links { display: grid; gap: 4px; }
+.site-menu__links a { display: block; padding: 12px; border-radius: 10px; color: var(--text); text-decoration: none; }
+.site-menu__links a:hover, .site-menu__links a:focus-visible { background: var(--ivory); color: var(--accent-text); }
+
 @media (max-width: 1050px) {
-  .site-header__inner { grid-template-columns: 1fr auto; gap: 8px 16px; padding-block: 12px; }
+  .site-header__inner { grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 16px; padding-block: 12px; }
   .site-nav { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; overflow-x: auto; padding-bottom: 3px; scrollbar-width: thin; }
-  .site-header__tools { grid-column: 2; grid-row: 1; }
+  .site-header__tools { grid-column: 3; grid-row: 1; }
   .home-hero { grid-template-columns: minmax(0, 1fr) minmax(220px, .7fr); }
   .home-shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .site-footer__grid { grid-template-columns: 1.4fr 1fr 1fr; }
@@ -158,6 +173,7 @@ body { background: var(--ivory); color: var(--text); font-family: "IBM Plex Sans
 }
 @media (max-width: 700px) {
   .site-header__inner { width: min(100% - 28px, 1280px); }
+  .site-header__tools { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; }
   .brand--premium > span:last-child { max-width: 220px; font-size: 13px; }
   .site-nav { gap: 17px; }
   .site-nav a { font-size: 12px; }
