@@ -1,5 +1,4 @@
 import {completedStudentForApi} from '../../../lib/student-access';
-import {supabase} from '../../../lib/supabase';
 import {archive} from '../../../lib/archive';
 const headers={'Cache-Control':'private, no-store'};
 function sameOrigin(req:Request){return req.headers.get('origin')===new URL(req.url).origin;}
