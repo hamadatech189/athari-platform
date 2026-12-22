@@ -8,7 +8,7 @@ export const metadata=noIndex;
 export const dynamic='force-dynamic';
 export default async function Page({searchParams}:{searchParams:Promise<{content_id?:string}>}){
  const query=await searchParams;
- const requestedId=typeof query.content_id==='string'&&/^[0-9a-f]{8}-[0-9a-f-]{27,36}$/i.test(query.content_id)?query.content_id:null;
+ const requestedId=typeof query.content_id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(query.content_id)?query.content_id:null;
  const {client,user}=await requireCompletedStudentProfile();
  const result=await client.from('student_notes').select('id,content_id,body,updated_at').eq('user_id',user.id).order('updated_at',{ascending:false}).limit(100);
  const notes=result.data??[];
