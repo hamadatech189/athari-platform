@@ -8,7 +8,7 @@ export type Entry={id:string;kind:string;title:string;slug:string;summary:string
 export function sectionOf(kind:string):string{return ({book:'books',transcript:'transcripts',clip:'clips',fatwa:'fatwas'} as Record<string,string>)[kind]??kind;}
 export function href(e:Entry){return `/${sectionOf(e.kind)}/${encodeURIComponent(e.slug)}`;}
 export function validSection(s:string):s is Section{return Object.hasOwn(sections,s);}
-export type Query={q?:string;category?:string;sort?:string;page?:string};
+export type Query={q?:string;category?:string;sort?:string;page?:string;type?:string};
 export async function list(section:string|null,query:Query={},size=12){const page=Math.max(1,Math.min(1000,Number.parseInt(query.page??'1',10)||1));const q=typeof query.q==='string'?query.q.slice(0,200):'';const category=typeof query.category==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(query.category)?query.category:null;const c=archive();const {data,error}=section==='fatwa'?await c.rpc('fatwa_search',{p_q:q,p_category:category,p_newest:query.sort==='newest'||!q,p_offset:(page-1)*size,p_size:size+1}):await c.rpc('archive_search',{q,section,category,newest:query.sort!=='relevance',page_offset:(page-1)*size,page_size:size+1});if(error)throw new Error('تعذر قراءة الأرشيف');const rows=(data??[]) as Entry[];return {rows:rows.slice(0,size),more:rows.length>size,page};}
 type AssetRow={provider:string;bucket:string;object_path:string;mime_type:string;duration_seconds:number|null;size_bytes:number|null};
 type PlaybackRow={object_path:string;poster_path:string|null;mime_type:string;duration_seconds:number;size_bytes:number};
