@@ -6,12 +6,14 @@ declare v_exam uuid;v_status text;
 begin
  v_exam:=case when tg_op='DELETE' then old.exam_id else new.exam_id end;
  select status into v_status from public.learning_exams where id=v_exam;
- if v_status is distinct from 'Draft' then
-  raise exception 'Only draft exam questions can be changed';
+ if v_status is distinct from 'Draft' or exists(
+  select 1 from public.learning_attempts a where a.exam_id=v_exam
+ ) then
+  raise exception 'Questions are locked after publication or first attempt';
  end if;
  if tg_op='UPDATE' and new.exam_id<>old.exam_id then
   select status into v_status from public.learning_exams where id=new.exam_id;
-  if v_status is distinct from 'Draft' then raise exception 'Target exam must be a draft';end if;
+  if v_status is distinct from 'Draft' or exists(select 1 from public.learning_attempts a where a.exam_id=new.exam_id) then raise exception 'Target exam must be an unused draft';end if;
  end if;
  if tg_op='DELETE' then return old;end if;
  return new;
@@ -50,3 +52,17 @@ drop trigger if exists learning_exams_audit on public.learning_exams;
 create trigger learning_exams_audit after insert or update or delete on public.learning_exams for each row execute function public.learning_record_admin_audit();
 drop trigger if exists learning_questions_audit on public.learning_questions;
 create trigger learning_questions_audit after insert or update or delete on public.learning_questions for each row execute function public.learning_record_admin_audit();
+
+-- An exam with submitted attempts may not be reset to Draft to bypass question locks.
+create or replace function public.learning_guard_exam_status()
+returns trigger language plpgsql security invoker set search_path='' as $$
+begin
+ if tg_op='UPDATE' and new.status='Draft' and old.status<>'Draft'
+ and exists(select 1 from public.learning_attempts a where a.exam_id=old.id) then
+  raise exception 'Cannot reopen an exam with submitted attempts as draft';
+ end if;
+ return new;
+end $$;
+drop trigger if exists learning_exam_status_guard on public.learning_exams;
+create trigger learning_exam_status_guard before update on public.learning_exams
+for each row execute function public.learning_guard_exam_status();
