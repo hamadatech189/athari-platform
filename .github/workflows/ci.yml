@@ -32,6 +32,29 @@ jobs:
           done
           curl --fail --silent http://127.0.0.1:54329/health > /dev/null
           npm run build
+      - name: HTTP smoke tests with a local empty Supabase fixture
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54329
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: fixture-only
+          NEXT_PUBLIC_SITE_URL: http://localhost:3000
+          SEO_INDEXING: 'false'
+          NEXT_TELEMETRY_DISABLED: '1'
+          ATHARI_HTTP_TEST: '1'
+        run: |
+          node tests/fixtures/supabase-stub.mjs > "$RUNNER_TEMP/athari-fixture.log" 2>&1 &
+          fixture_pid=$!
+          npm run dev -w @athari/public -- --hostname 127.0.0.1 > "$RUNNER_TEMP/athari-public.log" 2>&1 &
+          public_pid=$!
+          npm run dev -w @athari/admin -- --hostname 127.0.0.1 > "$RUNNER_TEMP/athari-admin.log" 2>&1 &
+          admin_pid=$!
+          trap 'kill "$fixture_pid" "$public_pid" "$admin_pid" 2>/dev/null || true' EXIT
+          for i in {1..60}; do
+            if curl --fail --silent http://127.0.0.1:3000/robots.txt > /dev/null && curl --fail --silent http://127.0.0.1:3001/robots.txt > /dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:3000/robots.txt > /dev/null
+          curl --fail --silent http://127.0.0.1:3001/robots.txt > /dev/null
+          node --test tests/phase8-http.test.mjs tests/phase81-http.test.mjs
       - name: Build against the isolated CI Supabase project
         if: ${{ vars.ATHARI_CI_BUILD == 'true' }}
         env:
