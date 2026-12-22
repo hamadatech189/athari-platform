@@ -19,3 +19,17 @@ export async function saveNavigation(form:FormData){
  const result=await c.from('site_settings').upsert({key:'navigation_settings',value:{order,hidden},is_public:true,updated_at:new Date().toISOString()});
  redirect(result.error?'/operations?error=database':'/operations?ok=1');
 }
+export async function saveBiography(form:FormData){
+ const {c}=await requireOwner();
+ const keys=['introduction','early_life','teachers','writings','credentials','activities'] as const;
+ const biography:Record<string,string>={};
+ for(const key of keys){
+  const value=z.string().trim().max(4000).safeParse(v(form,key));
+  if(!value.success)redirect('/operations?error=fields');
+  biography[key]=value.data;
+ }
+ const publish=form.has('biography_public');
+ if(publish&&!Object.values(biography).some(Boolean))redirect('/operations?error=fields');
+ const result=await c.from('site_settings').upsert({key:'biography',value:biography,is_public:publish,updated_at:new Date().toISOString()});
+ redirect(result.error?'/operations?error=database':'/operations?ok=1');
+}

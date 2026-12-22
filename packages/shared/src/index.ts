@@ -12,6 +12,7 @@ export const NAVIGATION_LINKS = [
   {href:'/live',label:'البث المباشر',required:false},
   {href:'/library',label:'مكتبتي',required:false},
   {href:'/about',label:'عن المنصة',required:false},
+  {href:'/biography',label:'السيرة الذاتية',required:false},
   {href:'/help',label:'المساعدة',required:false},
   {href:'/contact',label:'التواصل',required:false},
 ] as const;

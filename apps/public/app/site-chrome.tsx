@@ -10,8 +10,10 @@ import { SiteMenu } from './site-menu';
 
 
 export async function Header() {
-  const [client, branding, navigation] = await Promise.all([supabase(), identityArt(), archive().from('site_settings').select('value').eq('key','navigation_settings').eq('is_public',true).maybeSingle()]);
-  const primaryLinks = resolveNavigation(navigation.error ? null : navigation.data?.value);
+  const [client, branding, navigation, biography] = await Promise.all([supabase(), identityArt(), archive().from('site_settings').select('value').eq('key','navigation_settings').eq('is_public',true).maybeSingle(), archive().from('site_settings').select('value').eq('key','biography').eq('is_public',true).maybeSingle()]);
+  const bioValue=biography.data?.value;
+  const hasBiography=!biography.error&&bioValue&&typeof bioValue==='object'&&Object.values(bioValue).some(value=>typeof value==='string'&&value.trim());
+  const primaryLinks = resolveNavigation(navigation.error ? null : navigation.data?.value).filter(link=>link.href!=='/biography'||hasBiography);
   const { data: { user } } = await client.auth.getUser();
   const profile = user
     ? (await client.from('profiles').select('display_name').eq('id', user.id).maybeSingle()).data
