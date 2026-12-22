@@ -53,7 +53,11 @@ export default async function Home() {
     })
     .filter(Boolean) as Entry[];
 
-  const visibleRows = keys.flatMap(key => {
+  const visibleKeys = keys.filter(key => {
+    const index = SECTIONS.findIndex(section => section.key === key);
+    return index >= 0 && groups[index].rows.length > 0;
+  });
+  const visibleRows = visibleKeys.flatMap(key => {
     const index = SECTIONS.findIndex(section => section.key === key);
     return index >= 0 ? groups[index].rows : [];
   });
@@ -137,13 +141,13 @@ export default async function Home() {
         </div>
       </section>
 
-      <section id="sections" className="section-block home-sections" aria-labelledby="home-sections-title">
+      {visibleKeys.length > 0 && <section id="sections" className="section-block home-sections" aria-labelledby="home-sections-title">
         <div className="home-section-heading">
           <div><span className="home-section-kicker">تصفح حسب نوع المادة</span><h2 id="home-sections-title">أقسام التراث</h2></div>
           <span>اختر القسم للوصول إلى مواده</span>
         </div>
         <div className="section-grid">
-          {SECTIONS.map(section => <Link className="section-card home-section-card" key={section.key} href={`/${section.key}`}>
+          {visibleKeys.map(key => SECTIONS.find(section => section.key === key)!).map(section => <Link className="section-card home-section-card" key={section.key} href={`/${section.key}`}>
             <Art kind={section.key === 'books' ? 'book' : section.key === 'clips' ? 'clip' : section.key === 'fatwas' ? 'fatwa' : section.key} />
             <div className="c6-card-body">
               <h3>{section.title}</h3>
@@ -152,7 +156,7 @@ export default async function Home() {
             </div>
           </Link>)}
         </div>
-      </section>
+      </section>}
 
       {cats.length > 0 && <section className="section-block home-categories" aria-labelledby="home-categories-title">
         <div className="home-section-heading">
@@ -168,16 +172,16 @@ export default async function Home() {
       </section>}
 
       {transcripts.rows.length > 0 && <section className="section-block home-content-section">
-        <div className="home-section-heading"><div><span className="home-section-kicker">النصوص العلمية</span><h2>أحدث التفريغات</h2></div><Link href="/transcripts">عرض كل التفريغات <span aria-hidden="true">←</span></Link></div>
+        <div className="home-section-heading"><div><span className="home-section-kicker">النصوص العلمية</span><h2>التفريغات العلمية</h2></div><Link href="/transcripts">عرض كل التفريغات <span aria-hidden="true">←</span></Link></div>
         <Cards rows={transcripts.rows} media={visuals} />
       </section>}
 
-      {keys.map(key => {
+      {visibleKeys.map(key => {
         const index = SECTIONS.findIndex(section => section.key === key);
         const section = SECTIONS[index];
         return <section className="section-block home-content-section" key={key}>
           <div className="home-section-heading">
-            <div><span className="home-section-kicker">من الأرشيف</span><h2>{section.key === 'series' ? 'السلاسل العلمية' : section.key === 'books' ? 'أحدث الكتب' : `أحدث ${section.title}`}</h2></div>
+            <div><span className="home-section-kicker">من الأرشيف</span><h2>{section.title}</h2></div>
             <Link href={`/${key}`}>عرض الكل <span aria-hidden="true">←</span></Link>
           </div>
           <Cards rows={groups[index].rows} media={visuals} />

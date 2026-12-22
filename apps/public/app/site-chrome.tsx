@@ -8,7 +8,6 @@ import { SiteMenu } from './site-menu';
 
 const primaryLinks = [
   { href: '/', label: 'الرئيسية' },
-  { href: '/#sections', label: 'أقسام التراث' },
   { href: '/books', label: 'الكتب' },
   { href: '/transcripts', label: 'التفريغات' },
   { href: '/audio', label: 'الصوتيات' },

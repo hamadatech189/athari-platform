@@ -27,7 +27,7 @@ test('homepage keeps live archive data and uses the redesigned editorial section
   assert.match(home, /home-fatwa/);
   assert.match(home, /home-sections/);
   assert.match(home, /list\('transcript', \{\}, 3\)/);
-  assert.match(home, /أحدث التفريغات/);
+  assert.match(home, /التفريغات العلمية/);
   assert.doesNotMatch(home, /fake|demo data|بيانات تجريبية/i);
 });
 
