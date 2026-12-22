@@ -88,7 +88,7 @@ export default async function Page({params}:{params:Promise<{section:string;slug
   if(fatwaRelated)relatedRows=fatwaRelated.rows.filter(x=>x.id!==item.id).slice(0,3);
 
   const category=kind==='book'&&item.category_id?await c.from('categories').select('id,name,parent_id').eq('id',item.category_id).maybeSingle():null;
-  const relatedLesson=kind==='transcript'&&d?.related_content_id?await c.from('content_items').select('id,kind,title,slug,summary,published_at').eq('id',d.related_content_id).eq('status','Published').is('deleted_at',null).maybeSingle():null;
+  const relatedLesson=kind==='transcript'&&d?.related_content_id?await c.from('content_items').select('id,kind,title,slug,summary,published_at').eq('id',d.related_content_id).eq('status','Published').is('deleted_at',null).or('published_at.is.null,published_at.lte.now').maybeSingle():null;
   const relatedSeries=kind==='transcript'&&d?.related_series_id?await c.from('scientific_series').select('id,title,slug').eq('id',d.related_series_id).eq('status','Published').is('deleted_at',null).maybeSingle():null;
   const relatedEpisode=kind==='transcript'&&d?.related_episode_id?await c.from('series_episodes').select('position,title').eq('id',d.related_episode_id).maybeSingle():null;
   const timedSegments=Array.isArray(d?.timed_segments)?d.timed_segments as TimedSegment[]:[];
@@ -132,7 +132,7 @@ export default async function Page({params}:{params:Promise<{section:string;slug
           (kind==='video'||kind==='clip')&&media.provider==='youtube'?<YouTubePlayer id={media.object_path} title={item.title}/>:
           (kind==='video'||kind==='clip')&&media.mime_type.startsWith('video/')?<VideoPlayer src={media.url} id={item.id} poster={cover?.url??media.posterUrl} originalSrc={media.originalUrl} optimized={media.optimized}/>:
           kind==='fatwa'&&media.provider==='youtube'?<YouTubePlayer id={media.object_path} title={item.title}/>:
-          kind==='fatwa'&&media.mime_type.startsWith('audio/')?<AudioPlayer src={media.url}/>:
+          kind==='fatwa'&&media.mime_type.startsWith('audio/')?<AudioPlayer src={media.url} id={item.id}/>:
           kind==='fatwa'&&media.mime_type.startsWith('video/')?<VideoPlayer src={media.url} id={item.id}/>:
           kind==='fatwa'&&media.mime_type.startsWith('image/')?<a href={media.url} target="_blank" rel="noreferrer">عرض صورة المصدر</a>:null}
           {item.allow_download&&media.provider!=='youtube'&&<a className="archive-link" href={media.originalUrl} download>فتح الملف للتحميل</a>}
