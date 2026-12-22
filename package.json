@@ -14,7 +14,7 @@
     "dev:admin": "npm run dev -w @athari/admin",
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "node --test tests/*.test.mjs",
+    "test": "node --test tests/*.test.mjs tests/*.test.cjs",
     "lint": "npm run lint --workspaces --if-present",
     "preflight": "node scripts/release-preflight.mjs",
     "backup:db": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/backup-database.ps1",
