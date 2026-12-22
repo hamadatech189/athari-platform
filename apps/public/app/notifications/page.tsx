@@ -1,8 +1,7 @@
+import {requireCompletedStudentProfile} from '../../lib/student-access';
 import {noIndex} from '../../lib/seo';
 export const metadata=noIndex;
 import Link from 'next/link';
-import {redirect} from 'next/navigation';
-import {supabase} from '../../lib/supabase';
 import {AuthFrame} from '../auth-frame';
 import {markAllNotificationsRead,markNotificationRead,saveNotificationPreferences} from './actions';
 export const dynamic='force-dynamic';
@@ -15,7 +14,7 @@ const preferenceLabels:[keyof Preferences,string][]=[
  ['new_series','سلاسل علمية جديدة'],['live_stream','بدء البث المباشر']
 ];
 export default async function Page({searchParams}:{searchParams:Promise<Record<string,string|undefined>>}){
- const query=await searchParams;const client=await supabase();const {data:{user},error:userError}=await client.auth.getUser();if(userError||!user)redirect('/login');
+ const query=await searchParams;const {client,user}=await requireCompletedStudentProfile();
  const [prefResult,notificationResult]=await Promise.all([
   client.from('notification_preferences').select('new_books,new_transcripts,new_audio,new_video,new_fatwas,new_clips,new_series,live_stream').eq('user_id',user.id).maybeSingle(),
   client.from('user_notifications').select('id,notification_type,title,body,href,created_at,read_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(100)
