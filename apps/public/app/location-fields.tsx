@@ -25,6 +25,7 @@ export function StudentContactFields({country:initialCountry='',region:initialRe
  const [phone,setPhone]=useState(initialPhone);
  const id=useId().replace(/:/g,'');
  const subdivisions=regions[country.trim()]??[];
+ const knownCountry=Boolean(countryDialCodes[country.trim()]);
  function selectCountry(value:string) {
   const previous=countryDialCodes[country.trim()];
   const next=countryDialCodes[value.trim()];
