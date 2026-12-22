@@ -9,8 +9,9 @@ export async function saveGeoRegions(form:FormData){
  const {data,error}=await c.from('site_settings').select('value').eq('key','geo_regions').maybeSingle();
  if(error)redirect('/geography?error=storage');
  const current=data?.value&&typeof data.value==='object'&&!Array.isArray(data.value)?data.value as Record<string,unknown>:{};
+ if(country==='__proto__'||country==='constructor'||country==='prototype')redirect('/geography?error=validation');
  const value={...current,[country]:[...new Set(lines)]};
  const saved=await c.from('site_settings').upsert({key:'geo_regions',value,is_public:true},{onConflict:'key'}).select('key').single();
- if(saved.error)redirect('/geography?error=storage');
+ if(saved.error||!saved.data)redirect('/geography?error=storage');
  redirect('/geography?saved=1');
 }
