@@ -96,6 +96,7 @@ export async function Footer() {
       </nav>
       <div className="site-footer__links">
         <h3>تابع المنصة</h3>
+        <a href={`tel:${branding.support_phone.replace(/[^+0-9]/g, '')}`}>الدعم الفني: <span dir="ltr">{branding.support_phone}</span></a>
         <div className="site-footer__social">
           {Object.entries(branding.links).map(([key, url]) => socialLabels[key] && url
             ? <a key={key} href={url} target="_blank" rel="noopener noreferrer">{socialLabels[key]}</a>
