@@ -10,8 +10,8 @@ const chrome = read('../apps/public/app/site-chrome.tsx');
 const css = read('../apps/public/app/globals.css');
 const layout = read('../apps/public/app/layout.tsx');
 
-test('Phase 11 uses the approved navy, ivory, bronze and burgundy palette in both themes', () => {
-  for (const value of ['#101827', '#f3eee5', '#b58b58', '#633d4a']) assert.ok(tokens.toLowerCase().includes(value));
+test('identity uses the specified navy, indigo and violet palette in both themes', () => {
+  for (const value of ['#111827', '#312e81', '#4f46e5', '#8b5cf6', '#c4b5fd', '#f8fafc', '#cbd5e1']) assert.ok(tokens.toLowerCase().includes(value));
   assert.match(tokens, /:root\[data-theme='dark'\]/);
   assert.match(layout, /<html lang="ar" dir="rtl"/);
 });
