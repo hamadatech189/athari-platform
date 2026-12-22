@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import {requireOwner} from '../../lib/access';
 import {createCourse,createLesson,createExam,createQuestion,publishLearning} from './actions';
 export const dynamic='force-dynamic';
@@ -5,7 +6,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{error?:
  const {c}=await requireOwner();const q=await searchParams;
  const [courses,exams]=await Promise.all([c.from('learning_courses').select('id,title,status,slug').order('created_at',{ascending:false}).limit(100),c.from('learning_exams').select('id,title,course_id,status').order('created_at',{ascending:false}).limit(200)]);
  const courseRows=courses.data??[],examRows=exams.data??[];
- return <main className="admin-shell"><section className="panel admin-panel"><h1>إدارة الدورات والاختبارات</h1><p>للمالك فقط مع التحقق الثنائي. ابدأ بمسودة دورة، ثم أضف الدروس والاختبارات وأسئلتها، وانشر بعد المراجعة.</p>
+ return <main className="admin-shell"><section className="panel admin-panel"><h1>إدارة الدورات والاختبارات</h1><p><Link href="/learning/audit">سجل عمليات إدارة التعلم</Link></p><p>للمالك فقط مع التحقق الثنائي. ابدأ بمسودة دورة، ثم أضف الدروس والاختبارات وأسئلتها، وانشر بعد المراجعة.</p>
  {q.saved&&<p role="status">تم حفظ التعديل.</p>}{q.error&&<p role="alert">تعذر الحفظ. تحقق من البيانات أو صلاحيات قاعدة البيانات. لا يمكن نشر اختبار دون أسئلة.</p>}
  {(courses.error||exams.error)&&<p role="alert">تعذر تحميل البيانات. تأكد من تطبيق ترحيلات المرحلة الرابعة.</p>}
  <h2>إنشاء دورة</h2><form action={createCourse} className="auth-form"><label>عنوان الدورة<input name="title" required minLength={3} maxLength={200}/></label><label>الرابط المختصر (حروف إنجليزية وأرقام وشرطة)<input name="slug" pattern="[a-z0-9-]{2,150}" required/></label><label>وصف الدورة<textarea name="description" maxLength={10000}/></label><button type="submit">إنشاء مسودة</button></form>
