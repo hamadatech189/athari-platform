@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {parseEnv,validateReleaseEnvironment} from '../scripts/release-preflight.mjs';
 
 const read=path=>readFileSync(new URL(`../${path}`,import.meta.url),'utf8');
@@ -8,6 +10,18 @@ const read=path=>readFileSync(new URL(`../${path}`,import.meta.url),'utf8');
 test('release preflight parses dotenv assignments without printing values',()=>{
   const parsed=parseEnv('# comment\nexport A=plain\nB="quoted value"\nC=\'another value\'\nINVALID LINE');
   assert.deepEqual(parsed,{A:'plain',B:'quoted value',C:'another value'});
+});
+
+test('release preflight fails when Git cannot inspect tracked files',()=>{
+  const script=fileURLToPath(new URL('../scripts/release-preflight.mjs',import.meta.url));
+  const result=spawnSync(process.execPath,[script],{encoding:'utf8',env:{
+    ...process.env,PATH:'',Path:'',
+    NEXT_PUBLIC_SUPABASE_URL:'https://example.supabase.co',
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_test',
+    NEXT_PUBLIC_SITE_URL:'https://example.test',STORAGE_PROVIDER:'supabase'
+  }});
+  assert.equal(result.status,1);
+  assert.match(result.stderr,/Could not inspect tracked files with Git/);
 });
 
 test('release preflight accepts matching HTTPS Supabase origins and rejects public secrets',()=>{

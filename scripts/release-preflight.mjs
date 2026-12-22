@@ -29,7 +29,7 @@ function validOrigin(raw,httpsOnly=false){
   }catch{return false;}
 }
 
-export function validateReleaseEnvironment({publicEnv={},adminEnv={},processEnv=process.env,gitTracked=[]}={}){
+export function validateReleaseEnvironment({publicEnv={},adminEnv={},processEnv=process.env,gitTracked=[],gitCheckSucceeded=true}={}){
   const errors=[];
   const warnings=[];
   const get=(env,key)=>processEnv[key]??env[key]??'';
@@ -71,6 +71,7 @@ export function validateReleaseEnvironment({publicEnv={},adminEnv={},processEnv=
   const gitignorePath=resolve(root,'.gitignore');
   const gitignore=existsSync(gitignorePath)?readFileSync(gitignorePath,'utf8'):'';
   if(!/^\.env\*$/m.test(gitignore)||!/^!\.env\.example$/m.test(gitignore))errors.push('.gitignore must ignore .env* while allowing .env.example');
+  if(!gitCheckSucceeded)errors.push('Could not inspect tracked files with Git; run preflight inside a Git checkout with Git available');
   const trackedEnv=gitTracked.filter(path=>/(^|\/)\.env(?:\..+)?$/.test(path)&&!path.endsWith('.env.example'));
   if(trackedEnv.length)errors.push(`Git tracks private environment files: ${trackedEnv.join(', ')}`);
 
@@ -79,11 +80,13 @@ export function validateReleaseEnvironment({publicEnv={},adminEnv={},processEnv=
 }
 
 function main(){
+  const gitResult=spawnSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8'});
   const result=validateReleaseEnvironment({
     publicEnv:readAppEnv('public'),
     adminEnv:readAppEnv('admin'),
     processEnv:process.env,
-    gitTracked:(()=>{const r=spawnSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8'});return r.status===0?r.stdout.split('\0').filter(Boolean):[];})(),
+    gitTracked:gitResult.status===0?gitResult.stdout.split('\0').filter(Boolean):[],
+    gitCheckSucceeded:gitResult.status===0,
   });
   for(const warning of result.warnings)console.warn(`WARNING: ${warning}`);
   if(result.errors.length){
