@@ -11,7 +11,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{page?:s
  const sp=await searchParams;const page=Math.max(1,Math.min(1000,Number.parseInt(sp.page??'1',10)||1));const size=24;
  const c=await supabase();const {data:{user}}=await c.auth.getUser();
  const profileResult=user?await c.from('profiles').select('display_name,phone,country,region,terms_accepted_at').eq('id',user.id).maybeSingle():null;
- const p=profileResult?.data;const workspaceEnabled=Boolean(user?.email_confirmed_at&&p?.terms_accepted_at&&p?.display_name?.trim()&&p?.phone?.trim()&&p?.country?.trim()&&p?.region?.trim());
+ const p=profileResult?.data;const workspaceEnabled=Boolean(!profileResult?.error&&user?.email_confirmed_at&&p?.terms_accepted_at&&p?.display_name?.trim()&&p?.phone?.trim()&&p?.country?.trim()&&p?.region?.trim());
  const saved=workspaceEnabled?await c.from('favorites').select('content_id').eq('user_id',user.id).order('created_at',{ascending:false}).range((page-1)*size,page*size):null;
  const more=(saved?.data?.length??0)>size;const ids=saved?.data?.slice(0,size).map(x=>x.content_id)??[];
  const r=ids.length?await archive().from('content_items').select('id,kind,title,slug,summary,published_at').in('id',ids).eq('status','Published').is('deleted_at',null).or('published_at.is.null,published_at.lte.now'):null;
