@@ -1,11 +1,10 @@
+import {requireCompletedStudentProfile} from '../../lib/student-access';
 'use server';
 import {redirect} from 'next/navigation';
-import {supabase} from '../../lib/supabase';
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export async function saveNotificationPreferences(form:FormData){
- const client=await supabase();const {data:{user},error:userError}=await client.auth.getUser();
- if(userError||!user)redirect('/login');
+ const {client,user}=await requireCompletedStudentProfile();
  const preferences={
   new_books:form.has('new_books'),new_transcripts:form.has('new_transcripts'),
   new_audio:form.has('new_audio'),new_video:form.has('new_video'),
@@ -18,14 +17,12 @@ export async function saveNotificationPreferences(form:FormData){
 }
 export async function markNotificationRead(form:FormData){
  const id=String(form.get('id')??'');if(!uuid.test(id))redirect('/notifications?error=invalid');
- const client=await supabase();const {data:{user},error:userError}=await client.auth.getUser();
- if(userError||!user)redirect('/login');
+ const {client,user}=await requireCompletedStudentProfile();
  const {error}=await client.from('user_notifications').update({read_at:new Date().toISOString()}).eq('id',id).eq('user_id',user.id);
  redirect(error?'/notifications?error=read':'/notifications');
 }
 export async function markAllNotificationsRead(){
- const client=await supabase();const {data:{user},error:userError}=await client.auth.getUser();
- if(userError||!user)redirect('/login');
+ const {client,user}=await requireCompletedStudentProfile();
  const {error}=await client.from('user_notifications').update({read_at:new Date().toISOString()}).eq('user_id',user.id).is('read_at',null);
  redirect(error?'/notifications?error=read':'/notifications?saved=1');
 }
