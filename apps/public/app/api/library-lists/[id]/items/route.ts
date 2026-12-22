@@ -1,3 +1,4 @@
+import {completedStudentForApi} from '../../../../../lib/student-access';
 import {supabase} from '../../../../../lib/supabase';
 import {archive} from '../../../../../lib/archive';
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -7,8 +8,7 @@ export async function POST(request:Request,{params}:{params:Promise<{id:string}>
   if(request.headers.get('origin')!==new URL(request.url).origin)return Response.json({error:'طلب غير مسموح'},{status:403,headers});
   const {id}=await params;const body=await parse(request);
   if(!uuid.test(id)||!body||typeof body.content_id!=='string'||!uuid.test(body.content_id))return Response.json({error:'بيانات غير صالحة'},{status:400,headers});
-  const client=await supabase();const {data:{user},error:userError}=await client.auth.getUser();
-  if(userError||!user)return Response.json({error:'يلزم تسجيل الدخول'},{status:401,headers});
+  const access=await completedStudentForApi();if(!access.ok)return access.response;const {client,user}=access;
   const list=await client.from('library_lists').select('id').eq('id',id).eq('user_id',user.id).maybeSingle();
   if(list.error||!list.data)return Response.json({error:'القائمة غير موجودة'},{status:404,headers});
   const visible=await archive().from('content_items').select('id').eq('id',body.content_id).eq('status','Published').is('deleted_at',null).or('published_at.is.null,published_at.lte.now').maybeSingle();
@@ -28,8 +28,7 @@ export async function DELETE(request:Request,{params}:{params:Promise<{id:string
   if(request.headers.get('origin')!==new URL(request.url).origin)return Response.json({error:'طلب غير مسموح'},{status:403,headers});
   const {id}=await params;const body=await parse(request);
   if(!uuid.test(id)||!body||typeof body.content_id!=='string'||!uuid.test(body.content_id))return Response.json({error:'بيانات غير صالحة'},{status:400,headers});
-  const client=await supabase();const {data:{user},error:userError}=await client.auth.getUser();
-  if(userError||!user)return Response.json({error:'يلزم تسجيل الدخول'},{status:401,headers});
+  const access=await completedStudentForApi();if(!access.ok)return access.response;const {client,user}=access;
   const {error}=await client.from('library_list_items').delete().eq('list_id',id).eq('content_id',body.content_id);
   if(error)return Response.json({error:'تعذر إزالة المادة من القائمة'},{status:403,headers});
   await client.from('library_lists').update({updated_at:new Date().toISOString()}).eq('id',id).eq('user_id',user.id);
