@@ -63,6 +63,20 @@ export function LibraryWorkspace({favorites}:{favorites:Saved[]}){
   try{const r=await fetch(`/api/library-lists/${listId}/items`,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({content_id:contentId})});if(!r.ok)throw new Error('تعذر إزالة المادة');await refresh();setMessage('تمت إزالة المادة من القائمة.');}
   catch(e){setMessage(e instanceof Error?e.message:'تعذر إزالة المادة.');}finally{setBusy(false);}
  }
+ async function editList(list:LibraryList){
+  if(busy)return;
+  const nextName=window.prompt('اسم القائمة الجديد',list.name);
+  if(nextName===null)return;
+  const nextDescription=window.prompt('وصف القائمة الجديد',list.description);
+  if(nextDescription===null)return;
+  if(!nextName.trim()||nextName.trim().length>80||nextDescription.trim().length>300){setMessage('اسم القائمة أو الوصف غير صالح.');return;}
+  setBusy(true);setMessage('');
+  try{
+   const r=await fetch(`/api/library-lists/${list.id}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:nextName.trim(),description:nextDescription.trim()})});
+   const data=await r.json();if(!r.ok)throw new Error(data.error||'تعذر تعديل القائمة');
+   await refresh();setMessage('تم تحديث بيانات القائمة.');
+  }catch(e){setMessage(e instanceof Error?e.message:'تعذر تعديل القائمة.');}finally{setBusy(false);}
+ }
  async function removeList(id:string){
   if(busy||!window.confirm('هل تريد حذف هذه القائمة وكل العناصر المحفوظة داخلها؟'))return;setBusy(true);setMessage('');
   try{const r=await fetch(`/api/library-lists/${id}`,{method:'DELETE'});if(!r.ok)throw new Error('تعذر حذف القائمة');await refresh();setMessage('تم حذف القائمة.');}
@@ -84,7 +98,7 @@ export function LibraryWorkspace({favorites}:{favorites:Saved[]}){
    {!favorites.length&&lists.length>0&&<p className="muted">أضف مواد إلى المفضلة أولًا حتى تتمكن من إدراجها في قوائمك.</p>}
    {lists.length===0&&<p className="muted">لم تنشئ قوائم بعد.</p>}
    <div className="athari-library-lists">{lists.map(list=><article className="athari-library-list" key={list.id}>
-    <div className="athari-library-list-head"><div><h3>{list.name}</h3>{list.description&&<p>{list.description}</p>}<small>{list.items.length} مادة</small></div><button type="button" className="athari-library-danger" disabled={busy} onClick={()=>void removeList(list.id)}>حذف القائمة</button></div>
+    <div className="athari-library-list-head"><div><h3>{list.name}</h3>{list.description&&<p>{list.description}</p>}<small>{list.items.length} مادة</small></div><div><button type="button" disabled={busy} onClick={()=>void editList(list)}>تعديل القائمة</button> <button type="button" className="athari-library-danger" disabled={busy} onClick={()=>void removeList(list.id)}>حذف القائمة</button></div></div>
     {list.items.length>0?<ul>{list.items.map(item=><li key={item.id}><Link href={href(item)}>{item.title}</Link><button type="button" aria-label={`إزالة ${item.title}`} disabled={busy} onClick={()=>void removeItem(list.id,item.id)}>إزالة</button></li>)}</ul>:<p className="muted">القائمة فارغة حاليًا.</p>}
    </article>)}</div>
   </section>
