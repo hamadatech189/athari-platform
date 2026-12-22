@@ -17,7 +17,10 @@ export function normalizePhone(value:string,country:string):string|null {
  const raw=value.trim().replace(/[\s().-]/g,'');
  if(!/^\+?[0-9]{7,17}$/.test(raw))return null;
  const dial=countryDialCodes[country];
- if(raw.startsWith('+'))return /^\+[1-9][0-9]{7,14}$/.test(raw)?raw:null;
+ if(raw.startsWith('+')){
+  if(dial&&raw.startsWith(dial+'0')){const corrected=dial+raw.slice(dial.length).replace(/^0+/,'');return /^\+[1-9][0-9]{7,14}$/.test(corrected)?corrected:null;}
+  return /^\+[1-9][0-9]{7,14}$/.test(raw)?raw:null;
+ }
  if(raw.startsWith('00')){const international='+'+raw.slice(2);return /^\+[1-9][0-9]{7,14}$/.test(international)?international:null;}
  if(!dial)return null;
  if(raw.startsWith(dial.slice(1))&&raw.length>=dial.length+7){const international='+'+raw;return /^\+[1-9][0-9]{7,14}$/.test(international)?international:null;}
