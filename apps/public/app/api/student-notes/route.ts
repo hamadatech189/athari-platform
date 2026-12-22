@@ -24,8 +24,10 @@ export async function POST(request:Request){
  if(typeof content_id!=='string'||!uuid.test(content_id)||typeof body!=='string'||!body.trim()||body.trim().length>4000)return Response.json({error:'الملاحظة غير صالحة'},{status:400,headers});
  const access=await completedStudentForApi();if(!access.ok)return access.response;
  const {client,user}=access;
- const visible=await archive().from('content_items').select('id').eq('id',content_id).eq('status','Published').is('deleted_at',null).or('published_at.is.null,published_at.lte.now').maybeSingle();
+ const visible=await archive().from('content_items').select('id,kind').eq('id',content_id).eq('status','Published').is('deleted_at',null).or('published_at.is.null,published_at.lte.now').maybeSingle();
  if(visible.error||!visible.data)return Response.json({error:'المادة غير متاحة'},{status:404,headers});
+ const detail=await archive().rpc('archive_detail_lookup',{p_kind:visible.data.kind,p_key:'~'+content_id}).maybeSingle();
+ if(detail.error||!detail.data)return Response.json({error:'المادة غير متاحة للنشر'},{status:404,headers});
  const {data,error}=await client.from('student_notes').upsert({user_id:user.id,content_id,body:body.trim(),updated_at:new Date().toISOString()},{onConflict:'user_id,content_id'}).select('id,content_id,body,updated_at').single();
  if(error)return Response.json({error:'تعذر حفظ الملاحظة'},{status:503,headers});
  return Response.json({note:data},{headers});
