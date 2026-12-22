@@ -38,6 +38,8 @@ export default async function Home() {
     ? [...new Set(configured.filter((key): key is string => typeof key === 'string' && SECTIONS.some(section => section.key === key)))]
     : SECTIONS.map(section => section.key);
 
+  const hasFatwas = groups.some((group,index)=>SECTIONS[index]?.key==='fatwas'&&group.rows.length>0);
+
   const views = await archive()
     .from('content_views')
     .select('view_count,content_items!inner(id,kind,title,slug,summary,published_at)')
@@ -71,11 +73,11 @@ export default async function Home() {
         <div className="home-hero__copy">
           <span className="home-kicker"><span /> أرشيف علمي ودعوي موثّق</span>
           <h1 id="home-title">{branding.name}</h1>
-          <p>{branding.description}</p>
+          <p>{branding.description}</p><p>رسالتنا حفظ التراث العلمي وتيسير الوصول إلى الكتب والدروس والمواد المنشورة للباحثين وطلاب العلم.</p>
           <div className="home-hero__search"><SearchBox /></div>
           <div className="home-hero__actions">
             <Link className="home-button home-button--bronze" href="/books">تصفح المكتبة العلمية</Link>
-            <Link className="home-button home-button--outline" href="/audio">استمع إلى الدروس</Link>
+            <Link className="home-button home-button--outline" href="/series">استكشف السلاسل العلمية</Link>
           </div>
         </div>
         <div className="home-hero__visual" aria-label="هوية المكتبة العلمية">
@@ -109,7 +111,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="home-fatwa" aria-labelledby="home-fatwa-title">
+      {hasFatwas&&<section className="home-fatwa" aria-labelledby="home-fatwa-title">
         <div>
           <span className="home-section-kicker">بحث موثّق في الأجوبة</span>
           <h2 id="home-fatwa-title">تبحث عن فتوى منشورة؟</h2>
@@ -121,7 +123,7 @@ export default async function Home() {
           <input type="hidden" name="sort" value="relevance" />
           <button type="submit">بحث في الفتاوى</button>
         </form>
-      </section>
+      </section>}
 
       <RecentList />
 
