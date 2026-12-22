@@ -12,11 +12,11 @@ export default async function Page({searchParams}:{searchParams:Promise<{page?:s
  const c=await supabase();const {data:{user}}=await c.auth.getUser();
  const profileResult=user?await c.from('profiles').select('display_name,phone,country,region,terms_accepted_at').eq('id',user.id).maybeSingle():null;
  const p=profileResult?.data;const workspaceEnabled=Boolean(user?.email_confirmed_at&&p?.terms_accepted_at&&p?.display_name?.trim()&&p?.phone?.trim()&&p?.country?.trim()&&p?.region?.trim());
- const saved=user?await c.from('favorites').select('content_id').eq('user_id',user.id).order('created_at',{ascending:false}).range((page-1)*size,page*size):null;
+ const saved=workspaceEnabled?await c.from('favorites').select('content_id').eq('user_id',user.id).order('created_at',{ascending:false}).range((page-1)*size,page*size):null;
  const more=(saved?.data?.length??0)>size;const ids=saved?.data?.slice(0,size).map(x=>x.content_id)??[];
  const r=ids.length?await archive().from('content_items').select('id,kind,title,slug,summary,published_at').in('id',ids).eq('status','Published').is('deleted_at',null).or('published_at.is.null,published_at.lte.now'):null;
  const rows=(r?.data??[]) as Entry[];const ordered=ids.flatMap(id=>rows.filter(x=>x.id===id));
- const progress=user?await c.from('reading_progress').select('content_id,page_number,updated_at').eq('user_id',user.id).order('updated_at',{ascending:false}).limit(20):null;
+ const progress=workspaceEnabled?await c.from('reading_progress').select('content_id,page_number,updated_at').eq('user_id',user.id).order('updated_at',{ascending:false}).limit(20):null;
  const bookIds=(progress?.data??[]).map(x=>x.content_id);
  const books=bookIds.length?await archive().from('content_items').select('id,kind,title,slug,summary,published_at').in('id',bookIds).eq('kind','book').eq('status','Published').is('deleted_at',null).or('published_at.is.null,published_at.lte.now'):null;
  const bookRows=(books?.data??[]) as Entry[];
@@ -24,10 +24,10 @@ export default async function Page({searchParams}:{searchParams:Promise<{page?:s
  return <Frame><span className="eyebrow">مساحتك الشخصية</span><h1>مكتبتي</h1>
   <div className="c6-library-nav"><a className="c6-button" href="/offline.html">الدروس المحفوظة دون إنترنت</a><InstallButton/></div>
   <RecentList/>
-  <section className="athari-library-reading"><h2>استكمال القراءة</h2>{!user?<p className="notice"><Link href="/login">سجل الدخول</Link> لمزامنة تقدم القراءة بين أجهزتك.</p>:reading.length?<div>{reading.map(item=><article key={item.id}><div><Link href={href(item)}>{item.title}</Link><small>آخر موضع محفوظ: الصفحة {item.page_number}</small></div><Link className="c6-button" href={href(item)}>استكمال القراءة</Link></article>)}</div>:<p className="muted">ستظهر هنا الكتب التي بدأت قراءتها.</p>}</section>
-  <h2>المفضلة</h2>{!user?<p className="notice"><Link href="/login">سجل الدخول</Link> لحفظ المواد في حسابك.</p>:saved?.error||r?.error?<p role="alert">تعذر تحميل المفضلة.</p>:<Cards rows={ordered}/>}
+  <section className="athari-library-reading"><h2>استكمال القراءة</h2>{!user?<p className="notice"><Link href="/login">سجل الدخول</Link> لمزامنة تقدم القراءة بين أجهزتك.</p>:!workspaceEnabled?<p className="notice"><Link href="/account?complete=1">استكمل بيانات حسابك</Link> لإظهار تقدم القراءة.</p>:reading.length?<div>{reading.map(item=><article key={item.id}><div><Link href={href(item)}>{item.title}</Link><small>آخر موضع محفوظ: الصفحة {item.page_number}</small></div><Link className="c6-button" href={href(item)}>استكمال القراءة</Link></article>)}</div>:<p className="muted">ستظهر هنا الكتب التي بدأت قراءتها.</p>}</section>
+  <h2>المفضلة</h2>{!user?<p className="notice"><Link href="/login">سجل الدخول</Link> لحفظ المواد في حسابك.</p>:!workspaceEnabled?<p className="notice"><Link href="/account?complete=1">استكمل بيانات حسابك</Link> لإظهار المفضلة.</p>:saved?.error||r?.error?<p role="alert">تعذر تحميل المفضلة.</p>:<Cards rows={ordered}/>}
   {user&&!workspaceEnabled&&<p className="notice">لإنشاء قوائمك الخاصة ومتابعة الاستماع، <Link href="/account?complete=1">استكمل بيانات حسابك</Link> أولًا.</p>}
   {workspaceEnabled&&<LibraryWorkspace favorites={ordered.map(x=>({id:x.id,kind:x.kind,title:x.title,slug:x.slug,summary:x.summary}))}/>}
-  {user&&<nav className="archive-pages" aria-label="صفحات المفضلة">{page>1&&<Link href={`/library?page=${page-1}`}>السابق</Link>}<span>صفحة {page}</span>{more&&<Link href={`/library?page=${page+1}`}>التالي</Link>}</nav>}
+  {workspaceEnabled&&<nav className="archive-pages" aria-label="صفحات المفضلة">{page>1&&<Link href={`/library?page=${page-1}`}>السابق</Link>}<span>صفحة {page}</span>{more&&<Link href={`/library?page=${page+1}`}>التالي</Link>}</nav>}
  </Frame>;
 }
