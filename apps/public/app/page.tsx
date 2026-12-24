@@ -59,6 +59,7 @@ export default async function Home(){const db=await archive();const [branding,ca
         <Link href="/video"><span aria-hidden="true">▷</span><span>الدروس المرئية</span></Link>
         <Link href="/series"><span aria-hidden="true">۞</span><span>السلاسل العلمية</span></Link>
         <Link href="/fatwas"><span aria-hidden="true">؟</span><span>الفتاوى</span></Link>
+        <Link href="/ask-fatwa"><span aria-hidden="true">✉</span><span>أرسل سؤالًا شرعيًا</span></Link>
       </nav>
 
       {(scholar.short_bio||scholar.biography||scholar.portrait) && (
@@ -82,7 +83,7 @@ export default async function Home(){const db=await archive();const [branding,ca
         <div>
           <span>مساحتك العلمية الخاصة</span>
           <h2>اجعل رحلتك العلمية أكثر تنظيمًا</h2>
-          <p>أنشئ حسابًا مجانيًا لتحفظ المواد في مكتبتك، وتتابع الدورات وتقدمك، وتعود إلى ما يهمك بسهولة. تصفح المحتوى العام متاح دون تسجيل.</p>
+          <p>أنشئ حسابًا مجانيًا لتحفظ المواد في مكتبتك، وتتابع قراءتك واستماعك، وتعود إلى ما يهمك بسهولة. تصفح المحتوى العام متاح دون تسجيل.</p>
         </div>
         <div className="ath-register-actions">
           <Link href="/register">إنشاء حساب مجاني</Link>
@@ -119,7 +120,8 @@ export default async function Home(){const db=await archive();const [branding,ca
         <div>
           <span className="eyebrow"><T ar="اسأل وابحث في التراث" en="Ask and explore the archive" /></span>
           <h2><T ar="تبحث عن إجابة شرعية موثقة؟" en="Looking for a documented scholarly answer?" /></h2>
-          <p><T ar="ابحث في فتاوى الشيخ المنشورة بالنص الكامل." en="Search the published fatwas in their full text." /></p>
+          <p><T ar="ابحث في فتاوى الشيخ المنشورة أو أرسل سؤالك للمراجعة." en="Search published fatwas or submit your question for review." /></p>
+          <Link href="/ask-fatwa" className="ath-home-secondary">أرسل سؤالك الشرعي ←</Link>
         </div>
         <form action="/fatwas" className="p81-fatwa-search">
           <input name="q" aria-label="سؤال الفتوى" placeholder="اكتب موضوع السؤال هنا" maxLength={200} required />
