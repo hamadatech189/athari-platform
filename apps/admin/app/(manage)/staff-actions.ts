@@ -2,8 +2,8 @@
 
 import {redirect} from 'next/navigation';
 import {z} from 'zod';
-import {requireOwner} from '../../../lib/access';
-import {staffService,staffAuthEmail} from '../../../lib/staff-service';
+import {requireOwner} from '../../lib/access';
+import {staffService,staffAuthEmail} from '../../lib/staff-service';
 
 const schema=z.object({
  name:z.string().trim().min(2).max(160),
