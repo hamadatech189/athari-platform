@@ -51,9 +51,27 @@ export async function createStaffAccount(form:FormData){
   });
   if(audit.error)throw audit.error;
  }catch(e){
-  // A failed create is reverted; never leave a half-provisioned staff login.
-  const {error:rollbackError}=await admin.auth.admin.deleteUser(uid);
-  if(rollbackError)console.error('STAFF_ROLLBACK_FAILED',uid,rollbackError.message);
+  // Roll back dependent rows before deleting the auth identity. Some deployments
+  // use restrictive foreign keys instead of ON DELETE CASCADE.
+  const cleanup=[
+   {table:'admin_staff_accounts',column:'user_id'},
+   {table:'user_roles',column:'user_id'},
+   {table:'profiles',column:'id'}
+  ] as const;
+  let cleanupFailed=false;
+  for(const item of cleanup){
+   const {error}=await admin.from(item.table).delete().eq(item.column,uid);
+   if(error){
+    cleanupFailed=true;
+    console.error('STAFF_CLEANUP_FAILED',item.table,uid,error.message);
+   }
+  }
+  // If cleanup failed, preserve the identity for investigation rather than
+  // accidentally orphaning records with unknown foreign-key semantics.
+  if(!cleanupFailed){
+   const {error:rollbackError}=await admin.auth.admin.deleteUser(uid);
+   if(rollbackError)console.error('STAFF_ROLLBACK_FAILED',uid,rollbackError.message);
+  }
   console.error('STAFF_PROVISION_FAILED',e instanceof Error?e.message:'Database failure');
   redirect('/administrators?error=database');
  }
