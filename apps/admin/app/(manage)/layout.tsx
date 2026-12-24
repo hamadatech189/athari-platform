@@ -35,6 +35,7 @@ export default async function Layout({children}:{children:ReactNode}){
    ['/announcements','إعلانات ورسائل المنصة','announcements.manage'],
    ['/push-broadcast','إشعارات المتصفح','notifications.manage'],
    ['/fatwa-inbox','صندوق أسئلة الفتاوى','fatwa_inbox.manage'],
+   ['/community','التعليقات والبلاغات','community.manage'],
    ['/live-events','جدولة البث المباشر','live.manage'],
   ]],
   ['إدارة النظام',[
