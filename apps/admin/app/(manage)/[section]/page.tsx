@@ -4,8 +4,9 @@ import Image from 'next/image';
 import {requireOwner,requirePermission,can} from '../../../lib/access';
 import {checked,routes,type Kind} from '../../../lib/manage';
 import {ContentList,Notice} from '../content-list';
-import {taxonomy,homepage,series,episode,linkEpisode,updateEpisode,unlinkEpisodeContent,deleteEpisode,saveLive,assignAdminRole,createAdminInvite,revokeAdminInvite,saveAdminRole,savePlatformSettings,saveScholarProfile} from '../actions';
+import {taxonomy,homepage,series,episode,linkEpisode,updateEpisode,unlinkEpisodeContent,deleteEpisode,saveLive,assignAdminRole,saveAdminRole,savePlatformSettings,saveScholarProfile} from '../actions';
 import {FilePicker} from '../file-picker';
+import {createStaffAccount} from '../staff-actions';
 import {MediaBulkUpload} from '../media-bulk-upload';
 import {r2Config,signR2} from '../../../lib/r2-sign.mjs';
 
@@ -13,10 +14,6 @@ type Params=Record<string,string|string[]|undefined>;
 type AdminAccountRow={
  id:string;email:string;display_name:string|null;role_slug:string|null;role_name:string|null;
  active:boolean;last_sign_in_at:string|null;created_at:string;
-};
-type AdminInvitationRow={
- id:string;email:string;role_name:string;created_at:string;expires_at:string;
- accepted_at:string|null;revoked_at:string|null;
 };
 const scalar=(v:string|string[]|undefined)=>typeof v==='string'?v:'';
 
@@ -166,15 +163,23 @@ async function AdministratorsPage({sp}:{sp:Params}){
  const isOwner=role==='OWNER';
  const accounts=(checked(await c.rpc('admin_team_accounts'))??[]) as AdminAccountRow[];
  const roles=isOwner?((checked(await c.rpc('admin_roles_catalog'))??[]) as AdminRoleRow[]):[];
- const invitations=(checked(await c.rpc('admin_invitation_list'))??[]) as AdminInvitationRow[];
- const inviteToken=scalar(sp.invite);
  const assignable=roles.filter(r=>r.assignable&&r.slug!=='owner');
- return <><h1>فريق إدارة المنصة</h1><Notice params={sp}/>
- {!isOwner&&<section className="m-card"><h2>صلاحية عرض فريق الإدارة</h2><p>يمكنك الاطلاع على أعضاء الفريق والدعوات، لكن إنشاء الدعوات وتغيير الأدوار وتفعيل أو تعطيل المسؤولين متاح لمالك المنصة فقط.</p></section>}
- {isOwner&&inviteToken&&<section className="m-card"><h2>رابط الدعوة جاهز</h2><p>انسخ الرابط وأرسله للشخص المقصود عبر قناة آمنة. لا يتم إرسال بريد تلقائي في هذه المرحلة.</p><code dir="ltr">{`/accept-invite?token=${inviteToken}`}</code><p><Link href={`/accept-invite?token=${inviteToken}`}>فتح صفحة قبول الدعوة</Link></p><p className="m-muted">الرابط صالح لمدة 7 أيام ويُستخدم مرة واحدة. لا تشارك الرابط إلا مع صاحب البريد المحدد.</p></section>}
- {isOwner&&<section className="m-card"><h2>دعوة مسؤول جديد</h2><form className="m-form" action={createAdminInvite}><label>البريد الإلكتروني<input type="email" name="email" required maxLength={254}/></label><label>الدور<select name="role_id" required><option value="">اختر الدور</option>{assignable.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label><button>إنشاء رابط دعوة</button></form><p className="m-muted">لا توجد خدمة بريد مرتبطة في المشروع حاليًا؛ لذلك ينشئ النظام رابط دعوة آمنًا لتشاركه يدويًا.</p></section>}
+ return <><h1>إدارة المشرفين والصلاحيات</h1><Notice params={sp}/>
+ {!isOwner&&<section className="m-card"><h2>فريق الإدارة</h2><p>إنشاء المشرفين وإسناد الأدوار متاح لمالك المنصة فقط.</p></section>}
+ {isOwner&&<section className="m-card"><h2>إضافة مشرف مباشرة</h2>
+  <p className="m-muted">لا يُرسل بريد إلكتروني ولا رابط دعوة. أدخل بيانات المشرف وكلمة المرور الأولية ثم شاركها معه عبر قناة آمنة. يُلزم بتغييرها بعد إعداد التحقق الثنائي.</p>
+  {sp.created&&<p role="status" className="m-ok">أُنشئ حساب المشرف بنجاح وأصبح جاهزًا لتسجيل الدخول.</p>}
+  {sp.error&&<p role="alert" className="m-error">تعذر إنشاء الحساب. تحقق من اسم المستخدم وكلمة المرور والدور، أو من إعدادات خدمة المصادقة.</p>}
+  <form action={createStaffAccount} className="m-form">
+   <label>اسم المشرف<input name="name" autoComplete="off" minLength={2} maxLength={160} required/></label>
+   <label>اسم المستخدم (حروف إنجليزية وأرقام)<input name="username" dir="ltr" autoCapitalize="none" pattern="[a-zA-Z][a-zA-Z0-9._-]{2,31}" minLength={3} maxLength={32} autoComplete="off" required/></label>
+   <label>كلمة المرور الأولية<input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={72} required/></label>
+   <label>الدور الإداري<select name="role_id" required defaultValue=""><option value="" disabled>اختر الدور</option>{assignable.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
+   <button type="submit">إضافة المشرف</button>
+  </form>
+ </section>}
  <section className="m-card"><h2>المسؤولون الحاليون</h2><div className="m-table"><table><thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الحالة</th><th>آخر دخول</th><th>تعديل الإسناد</th></tr></thead><tbody>{accounts.map(a=><tr key={a.id}><td>{a.display_name||'—'}</td><td>{a.email}</td><td>{a.role_name??a.role_slug??'—'}</td><td>{a.active?'نشط':'موقوف'}</td><td>{a.last_sign_in_at?new Date(a.last_sign_in_at).toLocaleString('ar-EG'):'—'}</td><td>{a.role_slug==='owner'?<strong>محمي</strong>:isOwner?<form action={assignAdminRole} className="m-form"><input type="hidden" name="user_id" value={a.id}/><select name="role_id" defaultValue={roles.find(r=>r.slug===a.role_slug)?.id??''} required>{assignable.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select><select name="active" defaultValue={a.active?'true':'false'}><option value="true">تفعيل</option><option value="false">تعطيل</option></select><button>حفظ</button></form>:<span>للقراءة فقط</span>}</td></tr>)}</tbody></table>{!accounts.length&&<p>لا يوجد مسؤولون مسجلون.</p>}</div></section>
- <section className="m-card"><h2>الدعوات</h2><div className="m-table"><table><thead><tr><th>البريد</th><th>الدور</th><th>تاريخ الإنشاء</th><th>الانتهاء</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>{invitations.map(i=><tr key={i.id}><td>{i.email}</td><td>{i.role_name}</td><td>{new Date(i.created_at).toLocaleString('ar-EG')}</td><td>{new Date(i.expires_at).toLocaleString('ar-EG')}</td><td>{i.accepted_at?'مقبولة':i.revoked_at?'ملغاة':new Date(i.expires_at)<new Date()?'منتهية':'معلقة'}</td><td>{isOwner&&!i.accepted_at&&!i.revoked_at&&new Date(i.expires_at)>new Date()&&<form action={revokeAdminInvite}><input type="hidden" name="id" value={i.id}/><button>إلغاء الدعوة</button></form>}{!isOwner?'للقراءة فقط':null}</td></tr>)}</tbody></table>{!invitations.length&&<p>لا توجد دعوات.</p>}</div></section></>;
+</>;
 }
 
 type AdminRoleRow={id:string;slug:string;name:string;description:string;is_system:boolean;assignable:boolean;permissions:string[]};
