@@ -23,7 +23,7 @@ export function AdminNavigation({groups}:{groups:NavigationGroup[]}){
  const normalized=query.trim().toLocaleLowerCase('ar');
  const visible=useMemo(()=>groups.map(group=>({
   ...group,
-  items:group.items.filter(([,label,href])=>!normalized||label.toLocaleLowerCase('ar').includes(normalized)||(href??'').includes(normalized))
+  items:group.items.filter(([href,label])=>!normalized||label.toLocaleLowerCase('ar').includes(normalized)||href.includes(normalized))
  })).filter(group=>group.items.length>0),[groups,normalized]);
  const close=()=>setMobileOpen(false);
  return <>
