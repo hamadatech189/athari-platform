@@ -234,3 +234,13 @@
 }
 @media(max-width:480px){.manage-group-list{grid-template-columns:1fr}.manage-user{flex:1 1 100%}}
 @media(prefers-reduced-motion:reduce){.manage-nav-group-links a{transition:none}}
+
+/* Accessibility and responsive hardening — 2026-12-24 */
+.manage-shell :is(a,button,input,select,textarea):focus-visible{outline:3px solid var(--accent-text,#b58b45);outline-offset:3px}
+.manage-nav :is(a,button,input):focus-visible{outline-color:#f0d9a7}
+.manage-main,.manage-main .m-card,.manage-main .m-table{min-width:0}
+.manage-main .m-table{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.manage-main :is(p,td,th,li){overflow-wrap:anywhere}
+.manage-shell :is(button,input,select,textarea){max-width:100%}
+@media(max-width:600px){.manage-main .m-grid{grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr))}.manage-main .m-page-heading{flex-wrap:wrap}.manage-main .m-actions>*{max-width:100%}.manage-main .m-table table{min-width:540px}}
+@media(forced-colors:active){.manage-nav a.is-active,.manage-nav-group-links a.is-active{outline:2px solid Highlight}.manage-shell :is(a,button,input):focus-visible{outline:2px solid Highlight}}
