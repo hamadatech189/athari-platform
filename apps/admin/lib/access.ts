@@ -51,6 +51,9 @@ export async function requireAdmin(){
   const a=await adminIdentity();
   const {data,error}=await a.c.auth.getClaims();
   if(error||data?.claims?.aal!=='aal2')redirect('/mfa');
+  const staff=await a.c.from('admin_staff_accounts').select('must_change_password').eq('user_id',a.user.id).maybeSingle();
+  if(staff.error)redirect('/denied');
+  if(staff.data?.must_change_password)redirect('/change-password');
   return a;
 }
 
