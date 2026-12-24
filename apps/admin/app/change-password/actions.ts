@@ -19,7 +19,11 @@ export async function changeInitialPassword(form:FormData){
  const privileged=staffService();
  const {error:clearError}=await privileged.from('admin_staff_accounts')
   .update({must_change_password:false}).eq('user_id',user.id);
- if(clearError)redirect('/change-password?error=save');
+ if(clearError){
+  // Password update succeeded. Retry only the flag update on next visit;
+  // do not report an invalid password or silently grant normal admin access.
+  redirect('/change-password?error=save');
+ }
  await privileged.from('audit_logs').insert({
   actor_id:user.id,action:'INITIAL_PASSWORD_CHANGED',table_name:'admin_staff_accounts',
   new_data:{user_id:user.id}
