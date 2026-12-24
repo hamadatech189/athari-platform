@@ -6,7 +6,7 @@ export const metadata=publicMetadata('/ask-fatwa','أرسل سؤالك الشر�
 export default async function Page({searchParams}:{searchParams:Promise<Record<string,string|undefined>>}){
  const q=await searchParams;
  return <Frame><article className="panel archive-detail"><span className="eyebrow">تواصل علمي</span><h1>أرسل سؤالك الشرعي</h1>
- <p>اكتب سؤالك واختر التصنيف المناسب. سيراجع فريق المنصة السؤال، وعند الإجابة والنشر يصلك إشعار إذا كان لديك حساب.</p>
+ <p>اكتب سؤالك واختر التصنيف المناسب. سيراجع فريق المنصة السؤال، وإذا أرسلت سؤالك بعد تسجيل الدخول، ستجد الرد الخاص في صفحة حسابك ويصلك إشعار داخل المنصة. أما الأسئلة المرسلة كزائر فلا نرسل ردودها الفردية بالبريد الإلكتروني حاليًا.</p>
  {q.sent&&<p className="notice" role="status">تم استلام سؤالك بنجاح، شكرًا لثقتك.</p>}
  {q.error&&<p className="auth-error" role="alert">تعذر إرسال السؤال. راجع البيانات وحاول مرة أخرى.</p>}
  <form className="auth-form" action={submitFatwaQuestion}>
