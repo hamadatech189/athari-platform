@@ -10,6 +10,7 @@ export async function reviewFatwa(f:FormData){
  const {c,user}=await requirePermission('fatwa_inbox.manage');
  const id=text(f,'id'),status=text(f,'status'),answer=text(f,'answer'),source=text(f,'source'),reference=text(f,'reference');
  if(!['pending','in_review','answered','published','rejected'].includes(status))fail('/fatwa-inbox');
+ if((status==='answered'||status==='published')&&answer.length<10)fail('/fatwa-inbox');
  if(status==='published'){
   if(answer.length<10||source.length<2)fail('/fatwa-inbox');
   const {error}=await c.from('fatwa_submissions').update({answer,answered_by:user.id,answered_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',id);
