@@ -81,24 +81,14 @@ type NoteItem = {
   created_at: string;
 };
 
-export function LessonNotesWidget({
-  contentId,
-  courseLessonId,
-}: {
-  contentId?: string;
-  courseLessonId?: string;
-}) {
+export function LessonNotesWidget({ contentId }: { contentId: string }) {
   const [notes, setNotes] = useState<NoteItem[]>([]);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
 
   const load = useCallback(async () => {
-    const qs = contentId
-      ? `content_id=${encodeURIComponent(contentId)}`
-      : courseLessonId
-        ? `lesson_id=${encodeURIComponent(courseLessonId)}`
-        : '';
+    const qs = `content_id=${encodeURIComponent(contentId)}`;
     if (!qs) return;
     try {
       const res = await fetch(`/api/notes?${qs}`, { cache: 'no-store' });
@@ -106,7 +96,7 @@ export function LessonNotesWidget({
       const data = (await res.json()) as { notes?: NoteItem[] };
       return Array.isArray(data.notes) ? data.notes : undefined;
     } catch { /* ignore */ }
-  }, [contentId, courseLessonId]);
+  }, [contentId]);
 
   useEffect(() => { void load().then((loaded) => { if (loaded) setNotes(loaded); }); }, [load]);
 
@@ -121,7 +111,6 @@ export function LessonNotesWidget({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           content_id: contentId ?? null,
-          course_lesson_id: courseLessonId ?? null,
           note_text: text.trim(),
         }),
       });
