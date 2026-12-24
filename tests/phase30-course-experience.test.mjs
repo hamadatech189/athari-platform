@@ -1,48 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
-const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
-
-test('course catalog supports bounded search and known level filters without changing publication rules',()=>{
- const page=read('apps/public/app/courses/page.tsx');
- assert.match(page,/searchParams/);
- assert.match(page,/slice\(0, 100\)/);
- assert.match(page,/beginner.*intermediate.*advanced.*all/);
- assert.match(page,/eq\('status', 'Published'\)/);
- assert.match(page,/is\('deleted_at', null\)/);
- assert.match(page,/filteredCourses\.map/);
+const root=new URL('../',import.meta.url);
+const read=p=>readFileSync(new URL(p,root),'utf8');
+test('legacy courses and certificates are absent from visitor app',()=>{
+ for(const p of ['apps/public/app/courses/page.tsx','apps/public/app/courses/[slug]/page.tsx','apps/public/app/certificates/page.tsx','apps/public/app/course-actions.ts']) assert.equal(existsSync(new URL(p,root)),false,p);
 });
-
-test('course catalog offers responsive discovery controls and useful empty search state',()=>{
- const page=read('apps/public/app/courses/page.tsx');
- assert.match(page,/ath-course-intro/);
- assert.match(page,/ath-course-filters/);
- assert.match(page,/name="q"/);
- assert.match(page,/name="level"/);
- assert.match(page,/مسح الفلاتر/);
- assert.match(page,/لا توجد دورات تطابق البحث الحالي/);
- const css=read('apps/public/app/globals.css');
- assert.match(css,/@media\(max-width:760px\)/);
- assert.match(css,/prefers-reduced-motion:reduce/);
+test('course-specific admin forms and mutations are removed',()=>{
+ assert.equal(existsSync(new URL('apps/admin/app/(manage)/courses/page.tsx',root)),false);
+ const actions=read('apps/admin/app/(manage)/module-actions.ts');
+ assert.doesNotMatch(actions,/saveCourse\(|saveCourseLesson\(|course_enrollments|course_lessons/);
 });
-
-test('course detail calculates per-unit completion from the learner own completed lesson set',()=>{
- const page=read('apps/public/app/courses/[slug]/page.tsx');
- assert.match(page,/const completed = new Set/);
- assert.match(page,/sectionDone = sectionLessons\.filter/);
- assert.match(page,/sectionPercent = sectionLessons\.length/);
- assert.match(page,/role="progressbar"/);
- assert.match(page,/aria-valuenow={sectionPercent}/);
+test('public and admin navigation avoid decommissioned education routes',()=>{
+ const publicNav=read('apps/public/app/sidebar-shell.tsx');
+ const adminNav=read('apps/admin/app/(manage)/layout.tsx');
+ for(const url of ['/courses','/certificates','/assessments']) assert.ok(!publicNav.includes(url),url);
+ for(const url of ['/courses','/assessments','/grading']) assert.ok(!adminNav.includes(url),url);
 });
-
-test('course enrollment, lesson access, assessment and certificate flows remain present',()=>{
- const page=read('apps/public/app/courses/[slug]/page.tsx');
- for(const feature of ['enrollCourse','markLessonComplete','requestCertificate','submitCourseEvaluation','finalExam','course-player','is_preview']) assert.ok(page.includes(feature),feature);
-});
-
-test('phase 07 uses existing course data and adds no migration',()=>{
- const page=read('apps/public/app/courses/page.tsx');
- assert.match(page,/course_lesson_progress/);
- assert.match(page,/course_enrollments/);
- assert.equal(existsSync(new URL('../supabase/migrations/20261217000500_course_discovery.sql',import.meta.url)),false);
+test('scientific books, lessons and published fatwas remain available',()=>{
+ const publicNav=read('apps/public/app/site-drawer.tsx');
+ for(const route of ['/books','/audio','/video','/fatwas','/ask-fatwa']) assert.ok(publicNav.includes(route),route);
 });
