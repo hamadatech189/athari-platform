@@ -23,7 +23,7 @@ export function AdminNavigation({groups}:{groups:NavigationGroup[]}){
  const normalized=query.trim().toLocaleLowerCase('ar');
  const visible=useMemo(()=>groups.map(group=>({
   ...group,
-  items:group.items.filter(([,label,href])=>!normalized||label.toLocaleLowerCase('ar').includes(normalized)||(href??'').includes(normalized))
+  items:group.items.filter(([href,label])=>!normalized||label.toLocaleLowerCase('ar').includes(normalized)||href.includes(normalized))
  })).filter(group=>group.items.length>0),[groups,normalized]);
  const close=()=>setMobileOpen(false);
  return <>
@@ -38,15 +38,15 @@ export function AdminNavigation({groups}:{groups:NavigationGroup[]}){
    </label>
    <nav aria-label="أقسام الإدارة" className="manage-group-list">
     {visible.map(group=>{
-     const isCollapsed=!normalized&&collapsed[group.title]===true;
+     const isCollapsed=!normalized&&collapsed[group.title]!==false;
      return <section className="manage-nav-group" key={group.title}>
-      <button type="button" className="manage-nav-group-title" aria-expanded={!isCollapsed} onClick={()=>setCollapsed(current=>({...current,[group.title]:!current[group.title]}))}>
+      <button type="button" className="manage-nav-group-title" aria-expanded={!isCollapsed} onClick={()=>setCollapsed(current=>({...current,[group.title]:current[group.title]!==false?false:true}))}>
        <span>{group.title}</span><span aria-hidden="true">{isCollapsed?'＋':'−'}</span>
       </button>
       {!isCollapsed&&<div className="manage-nav-group-links">
        {group.items.map(([href,label])=>{
         const active=pathname===href||(href!=='/secure-panel'&&pathname.startsWith(href+'/'));
-        return <Link key={href} href={href} aria-current={active?'page':undefined} className={active?'is-active':''} onClick={close}>
+        return <Link key={href} href={href} aria-current={active?'page':undefined} className={active?'is-active':''} onClick={()=>{close();setCollapsed({});}}>
          <span className="manage-nav-symbol" aria-hidden="true">{symbols[href]??'·'}</span><span>{label}</span>{active&&<span className="manage-nav-active-dot" aria-hidden="true"/>}
         </Link>;
        })}

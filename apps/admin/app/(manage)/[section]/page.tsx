@@ -4,8 +4,11 @@ import Image from 'next/image';
 import {requireOwner,requirePermission,can} from '../../../lib/access';
 import {checked,routes,type Kind} from '../../../lib/manage';
 import {ContentList,Notice} from '../content-list';
-import {taxonomy,homepage,series,episode,linkEpisode,updateEpisode,unlinkEpisodeContent,deleteEpisode,saveLive,assignAdminRole,createAdminInvite,revokeAdminInvite,saveAdminRole,savePlatformSettings,saveScholarProfile} from '../actions';
+import {taxonomy,homepage,series,episode,linkEpisode,updateEpisode,unlinkEpisodeContent,deleteEpisode,saveLive,assignAdminRole,saveAdminRole,savePlatformSettings,saveScholarProfile} from '../actions';
 import {FilePicker} from '../file-picker';
+import {PlatformReports} from '../platform-reports';
+import {PlatformUsers} from '../platform-users';
+import {createStaffAccount} from '../staff-actions';
 import {MediaBulkUpload} from '../media-bulk-upload';
 import {r2Config,signR2} from '../../../lib/r2-sign.mjs';
 
@@ -13,10 +16,6 @@ type Params=Record<string,string|string[]|undefined>;
 type AdminAccountRow={
  id:string;email:string;display_name:string|null;role_slug:string|null;role_name:string|null;
  active:boolean;last_sign_in_at:string|null;created_at:string;
-};
-type AdminInvitationRow={
- id:string;email:string;role_name:string;created_at:string;expires_at:string;
- accepted_at:string|null;revoked_at:string|null;
 };
 const scalar=(v:string|string[]|undefined)=>typeof v==='string'?v:'';
 
@@ -80,85 +79,8 @@ async function TaxonomyPage({section,sp}:{section:'categories'|'tags';sp:Params}
  return <><h1>{section==='categories'?'التصنيفات':'الكلمات المفتاحية'}</h1><Notice params={sp}/><form action={taxonomy} className="m-form m-card"><input type="hidden" name="table" value={section}/><label>الاسم<input name="name" required/></label>{section==='categories'&&<><label>التصنيف الأب (اختياري)<select name="parent_id" defaultValue=""><option value="">تصنيف رئيسي</option>{parentOptions.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label><label>الرابط المختصر<input name="slug"/></label><FilePicker field="cover_id" label="صورة التصنيف" current="" options={images} accept="image/jpeg,image/png,image/webp"/></>}<button>إضافة</button></form>{rows.map(x=><form key={x.id} className="m-form m-card" action={taxonomy}><input type="hidden" name="table" value={section}/><input type="hidden" name="id" value={x.id}/><label>الاسم<input name="name" defaultValue={x.name} required/></label>{section==='categories'&&<><label>التصنيف الأب<select name="parent_id" defaultValue={x.parent_id??''}><option value="">تصنيف رئيسي</option>{parentOptions.filter(p=>p.id!==x.id).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><label>الرابط المختصر<input name="slug" defaultValue={x.slug}/></label><FilePicker field="cover_id" label="صورة التصنيف" current={x.cover_id??''} options={images} accept="image/jpeg,image/png,image/webp"/></>}<button>حفظ التعديل</button></form>)}</>;
 }
 
-type LearningOverview={
- total_students:number;enrolled_students:number;active_enrollments:number;completed_enrollments:number;
- total_courses:number;published_courses:number;total_assessments:number;submitted_attempts:number;
- graded_attempts:number;average_assessment_score:number|null;students_with_activity_30d:number;
-};
-type CoursePerformanceRow={course_id:string;course_title:string;course_status:string;enrollment_count:number;active_enrollments:number;completed_enrollments:number;lessons_count:number;completed_lesson_records:number;average_progress:number;last_enrollment:string|null};
-type AssessmentPerformanceRow={assessment_id:string;assessment_title:string;assessment_type:string;assessment_status:string;attempt_count:number;submitted_count:number;graded_count:number;passed_count:number;average_score:number|null;pass_rate:number|null;latest_attempt:string|null};
-
-async function ReportsPage(){
- const {c}=await requirePermission('users.view');
- const [overviewResult,coursesResult,assessmentsResult]=await Promise.all([
-  c.rpc('admin_learning_overview'),
-  c.rpc('admin_course_performance_report'),
-  c.rpc('admin_assessment_performance_report')
- ]);
- const overview=((checked(overviewResult)??[]) as LearningOverview[])[0];
- const courses=(checked(coursesResult)??[]) as CoursePerformanceRow[];
- const assessments=(checked(assessmentsResult)??[]) as AssessmentPerformanceRow[];
- const n=(v:number|null|undefined)=>v===null||v===undefined?'—':Number(v).toLocaleString('ar-EG');
- const pct=(v:number|null|undefined)=>v===null||v===undefined?'—':`${Number(v).toLocaleString('ar-EG')}%`;
- const date=(v:string|null)=>v?new Date(v).toLocaleDateString('ar-EG'):'—';
- const cards: [string,string][] = overview?[
-  ['إجمالي الطلاب',n(overview.total_students)],['طلاب لديهم تسجيلات',n(overview.enrolled_students)],
-  ['نشاط خلال آخر 30 يومًا',n(overview.students_with_activity_30d)],['الدورات المنشورة',`${n(overview.published_courses)} / ${n(overview.total_courses)}`],
-  ['التسجيلات النشطة',n(overview.active_enrollments)],['التسجيلات المكتملة',n(overview.completed_enrollments)],
-  ['الاختبارات',n(overview.total_assessments)],['محاولات تم تسليمها',n(overview.submitted_attempts)],
-  ['محاولات تم تصحيحها',n(overview.graded_attempts)],['متوسط درجات الاختبارات',pct(overview.average_assessment_score)]
- ]:[];
- return <><h1>التقارير والتحليلات التعليمية</h1><p className="m-muted">مؤشرات متابعة الطلاب والدورات والاختبارات. البيانات تُقرأ من قاعدة البيانات مباشرة.</p>
- <section className="m-card"><div className="m-actions"><h2>تصدير التقارير</h2><Link href="/reports/export?type=students">تصدير الطلاب CSV</Link><Link href="/reports/export?type=courses">تصدير الدورات CSV</Link><Link href="/reports/export?type=assessments">تصدير الاختبارات CSV</Link></div><p className="m-muted">ملفات CSV بترميز UTF-8 مع BOM لفتحها في Excel. التصدير يقتصر على بيانات التقارير المسموح بعرضها.</p></section>
- <section className="m-card"><h2>مؤشرات عامة</h2>{overview?<div className="m-grid">{cards.map(([label,value])=><div className="m-card" key={label}><small className="m-muted">{label}</small><h2>{value}</h2></div>)}</div>:<p>تعذر تحميل المؤشرات. تأكد من تطبيق Migration التحليلات.</p>}</section>
- <section className="m-card m-table"><h2>أداء الدورات</h2><table><thead><tr><th>الدورة</th><th>الحالة</th><th>التسجيلات</th><th>نشطة</th><th>مكتملة</th><th>عدد الدروس</th><th>متوسط تقدم المسجلين</th><th>آخر تسجيل</th></tr></thead><tbody>{courses.map(x=><tr key={x.course_id}><td>{x.course_title}</td><td>{x.course_status}</td><td>{n(x.enrollment_count)}</td><td>{n(x.active_enrollments)}</td><td>{n(x.completed_enrollments)}</td><td>{n(x.lessons_count)}</td><td>{pct(x.average_progress)}</td><td>{date(x.last_enrollment)}</td></tr>)}</tbody></table>{!courses.length&&<p>لا توجد بيانات دورات.</p>}</section>
- <section className="m-card m-table"><h2>أداء الامتحانات والاختبارات</h2><table><thead><tr><th>الاختبار</th><th>النوع</th><th>الحالة</th><th>المحاولات</th><th>تم التسليم</th><th>تم التصحيح</th><th>ناجحون</th><th>متوسط الدرجات</th><th>نسبة النجاح</th><th>آخر محاولة</th></tr></thead><tbody>{assessments.map(x=><tr key={x.assessment_id}><td>{x.assessment_title}</td><td>{x.assessment_type}</td><td>{x.assessment_status}</td><td>{n(x.attempt_count)}</td><td>{n(x.submitted_count)}</td><td>{n(x.graded_count)}</td><td>{n(x.passed_count)}</td><td>{pct(x.average_score)}</td><td>{pct(x.pass_rate)}</td><td>{date(x.latest_attempt)}</td></tr>)}</tbody></table>{!assessments.length&&<p>لا توجد بيانات اختبارات.</p>}</section>
- </>;
-}
-
-type StudentReportRow={
- user_id:string;email:string;display_name:string;enrolled_courses:number;completed_courses:number;
- lessons_total:number;lessons_completed:number;progress_percent:number;assessment_attempts:number;
- graded_assessments:number;average_score:number|null;latest_activity:string|null;total_rows:number;
-};
-type StudentCourseRow={course_id:string;course_title:string;enrollment_status:string;enrolled_at:string;completed_at:string|null;lessons_total:number;lessons_completed:number;progress_percent:number};
-type StudentAssessmentRow={attempt_id:string;assessment_title:string;assessment_type:string;attempt_status:string;started_at:string;submitted_at:string|null;score:number|null;max_score:number|null;percentage:number|null;passed:boolean|null};
-
-async function UsersPage({sp}:{sp:Params}){
- const {c}=await requirePermission('users.view');
- const q=scalar(sp.q).trim().slice(0,120);
- const page=Math.max(1,Math.min(10000,Number.parseInt(scalar(sp.page)||'1',10)||1));
- const limit=50,offset=(page-1)*limit;
- const reportResult=await c.rpc('admin_student_learning_report',{p_query:q,p_limit:limit,p_offset:offset});
- const rows=(checked(reportResult)??[]) as StudentReportRow[];
- const total=Number(rows[0]?.total_rows??0);
- const pages=Math.max(1,Math.ceil(total/limit));
- const studentId=scalar(sp.student);
- const validStudent=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(studentId);
- let courses:StudentCourseRow[]=[],attempts:StudentAssessmentRow[]=[];
- if(validStudent){
-  const [courseResult,assessmentResult]=await Promise.all([
-   c.rpc('admin_student_course_detail',{p_user_id:studentId}),
-   c.rpc('admin_student_assessment_detail',{p_user_id:studentId})
-  ]);
-  courses=(checked(courseResult)??[]) as StudentCourseRow[];
-  attempts=(checked(assessmentResult)??[]) as StudentAssessmentRow[];
- }
- let selected=rows.find(x=>x.user_id===studentId);
- if(validStudent){
-  const selectedResult=await c.rpc('admin_student_learning_report',{p_query:studentId,p_limit:1,p_offset:0});
-  selected=((checked(selectedResult)??[]) as StudentReportRow[])[0]??selected;
- }
- const fmt=(v:string|null)=>v?new Date(v).toLocaleString('ar-EG'):'—';
- return <><h1>إدارة الطلاب ومتابعة التعلم</h1><Notice params={sp}/>
- <section className="m-card"><h2>البحث عن طالب</h2><form method="get" action="/users" className="m-form"><label>الاسم أو البريد الإلكتروني<input name="q" defaultValue={q} maxLength={120} placeholder="اكتب اسم الطالب أو بريده"/></label><button type="submit">بحث</button>{q&&<Link href="/users">إلغاء البحث</Link>}</form><p className="m-muted">يعرض التقرير أحدث {limit} طالبًا في كل صفحة، مع ملخص الدورات والتقدم والاختبارات.</p></section>
- <section className="m-card m-table"><h2>ملخص الطلاب</h2><p>عدد النتائج: {total.toLocaleString('ar-EG')}</p><table><thead><tr><th>الطالب</th><th>الدورات المسجل بها</th><th>دورات مكتملة</th><th>الدروس المكتملة</th><th>نسبة الإنجاز</th><th>محاولات الاختبارات</th><th>متوسط الدرجات</th><th>آخر نشاط</th><th>التفاصيل</th></tr></thead><tbody>{rows.map(x=><tr key={x.user_id}><td><strong>{x.display_name||'بدون اسم'}</strong><small dir="ltr">{x.email}</small></td><td>{x.enrolled_courses}</td><td>{x.completed_courses}</td><td>{x.lessons_completed} / {x.lessons_total}</td><td><strong>{Number(x.progress_percent).toLocaleString('ar-EG')}%</strong></td><td>{x.assessment_attempts}</td><td>{x.average_score===null?'—':`${Number(x.average_score).toLocaleString('ar-EG')}%`}</td><td>{fmt(x.latest_activity)}</td><td><Link href={`/users?student=${x.user_id}${q?`&q=${encodeURIComponent(q)}`:''}`}>عرض الملف</Link></td></tr>)}</tbody></table>{!rows.length&&<p>لا توجد نتائج مطابقة.</p>}
- <div className="m-actions"><span>الصفحة {page} من {pages}</span>{page>1&&<Link href={`/users?page=${page-1}${q?`&q=${encodeURIComponent(q)}`:''}`}>السابقة</Link>}{page<pages&&<Link href={`/users?page=${page+1}${q?`&q=${encodeURIComponent(q)}`:''}`}>التالية</Link>}</div></section>
- {validStudent&&<section className="m-card"><h2>ملف تعلم الطالب</h2>{selected?<p><strong>{selected.display_name||'بدون اسم'}</strong> — <span dir="ltr">{selected.email}</span></p>:<p className="m-muted">عرض تفاصيل التعلم للحساب المحدد.</p>}
- <h3>الدورات والتقدم</h3><div className="m-table"><table><thead><tr><th>الدورة</th><th>الحالة</th><th>الدروس المكتملة</th><th>نسبة الإنجاز</th><th>تاريخ التسجيل</th><th>تاريخ الإكمال</th></tr></thead><tbody>{courses.map(x=><tr key={x.course_id}><td>{x.course_title}</td><td>{x.enrollment_status}</td><td>{x.lessons_completed} / {x.lessons_total}</td><td>{Number(x.progress_percent).toLocaleString('ar-EG')}%</td><td>{fmt(x.enrolled_at)}</td><td>{fmt(x.completed_at)}</td></tr>)}</tbody></table>{!courses.length&&<p>لا توجد تسجيلات دورات لهذا الطالب.</p>}</div>
- <h3>سجل الامتحانات والاختبارات</h3><div className="m-table"><table><thead><tr><th>الاختبار</th><th>النوع</th><th>الحالة</th><th>الدرجة</th><th>النسبة</th><th>النجاح</th><th>تاريخ البدء</th><th>التسليم</th></tr></thead><tbody>{attempts.map(x=><tr key={x.attempt_id}><td>{x.assessment_title}</td><td>{x.assessment_type}</td><td>{x.attempt_status}</td><td>{x.score===null?'—':`${x.score} / ${x.max_score??'—'}`}</td><td>{x.percentage===null?'—':`${Number(x.percentage).toLocaleString('ar-EG')}%`}</td><td>{x.passed===null?'قيد المراجعة':x.passed?'ناجح':'لم يجتز'}</td><td>{fmt(x.started_at)}</td><td>{fmt(x.submitted_at)}</td></tr>)}</tbody></table>{!attempts.length&&<p>لا توجد محاولات امتحانات لهذا الطالب.</p>}</div><p><Link href={`/users${q?`?q=${encodeURIComponent(q)}`:''}`}>العودة لقائمة الطلاب</Link></p></section>}
- </>;
-}
+async function ReportsPage(){return <PlatformReports/>;}
+async function UsersPage({sp}:{sp:Params}){return <PlatformUsers sp={sp}/>;}
 
 async function AdministratorsPage({sp}:{sp:Params}){
  const identity=await requirePermission('admins.manage');
@@ -166,15 +88,23 @@ async function AdministratorsPage({sp}:{sp:Params}){
  const isOwner=role==='OWNER';
  const accounts=(checked(await c.rpc('admin_team_accounts'))??[]) as AdminAccountRow[];
  const roles=isOwner?((checked(await c.rpc('admin_roles_catalog'))??[]) as AdminRoleRow[]):[];
- const invitations=(checked(await c.rpc('admin_invitation_list'))??[]) as AdminInvitationRow[];
- const inviteToken=scalar(sp.invite);
  const assignable=roles.filter(r=>r.assignable&&r.slug!=='owner');
- return <><h1>فريق إدارة المنصة</h1><Notice params={sp}/>
- {!isOwner&&<section className="m-card"><h2>صلاحية عرض فريق الإدارة</h2><p>يمكنك الاطلاع على أعضاء الفريق والدعوات، لكن إنشاء الدعوات وتغيير الأدوار وتفعيل أو تعطيل المسؤولين متاح لمالك المنصة فقط.</p></section>}
- {isOwner&&inviteToken&&<section className="m-card"><h2>رابط الدعوة جاهز</h2><p>انسخ الرابط وأرسله للشخص المقصود عبر قناة آمنة. لا يتم إرسال بريد تلقائي في هذه المرحلة.</p><code dir="ltr">{`/accept-invite?token=${inviteToken}`}</code><p><Link href={`/accept-invite?token=${inviteToken}`}>فتح صفحة قبول الدعوة</Link></p><p className="m-muted">الرابط صالح لمدة 7 أيام ويُستخدم مرة واحدة. لا تشارك الرابط إلا مع صاحب البريد المحدد.</p></section>}
- {isOwner&&<section className="m-card"><h2>دعوة مسؤول جديد</h2><form className="m-form" action={createAdminInvite}><label>البريد الإلكتروني<input type="email" name="email" required maxLength={254}/></label><label>الدور<select name="role_id" required><option value="">اختر الدور</option>{assignable.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label><button>إنشاء رابط دعوة</button></form><p className="m-muted">لا توجد خدمة بريد مرتبطة في المشروع حاليًا؛ لذلك ينشئ النظام رابط دعوة آمنًا لتشاركه يدويًا.</p></section>}
+ return <><h1>إدارة المشرفين والصلاحيات</h1><Notice params={sp}/>
+ {!isOwner&&<section className="m-card"><h2>فريق الإدارة</h2><p>إنشاء المشرفين وإسناد الأدوار متاح لمالك المنصة فقط.</p></section>}
+ {isOwner&&<section className="m-card"><h2>إضافة مشرف مباشرة</h2>
+  <p className="m-muted">لا يُرسل بريد إلكتروني ولا رابط دعوة. أدخل بيانات المشرف وكلمة المرور الأولية ثم شاركها معه عبر قناة آمنة. يُلزم بتغييرها بعد إعداد التحقق الثنائي.</p>
+  {sp.created&&<p role="status" className="m-ok">أُنشئ حساب المشرف بنجاح وأصبح جاهزًا لتسجيل الدخول.</p>}
+  {sp.error&&<p role="alert" className="m-error">تعذر إنشاء الحساب. تحقق من اسم المستخدم وكلمة المرور والدور، أو من إعدادات خدمة المصادقة.</p>}
+  <form action={createStaffAccount} className="m-form">
+   <label>اسم المشرف<input name="name" autoComplete="off" minLength={2} maxLength={160} required/></label>
+   <label>اسم المستخدم (حروف إنجليزية وأرقام)<input name="username" dir="ltr" autoCapitalize="none" pattern="[a-zA-Z][a-zA-Z0-9._-]{2,31}" minLength={3} maxLength={32} autoComplete="off" required/></label>
+   <label>كلمة المرور الأولية<input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={72} required/></label>
+   <label>الدور الإداري<select name="role_id" required defaultValue=""><option value="" disabled>اختر الدور</option>{assignable.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
+   <button type="submit">إضافة المشرف</button>
+  </form>
+ </section>}
  <section className="m-card"><h2>المسؤولون الحاليون</h2><div className="m-table"><table><thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الحالة</th><th>آخر دخول</th><th>تعديل الإسناد</th></tr></thead><tbody>{accounts.map(a=><tr key={a.id}><td>{a.display_name||'—'}</td><td>{a.email}</td><td>{a.role_name??a.role_slug??'—'}</td><td>{a.active?'نشط':'موقوف'}</td><td>{a.last_sign_in_at?new Date(a.last_sign_in_at).toLocaleString('ar-EG'):'—'}</td><td>{a.role_slug==='owner'?<strong>محمي</strong>:isOwner?<form action={assignAdminRole} className="m-form"><input type="hidden" name="user_id" value={a.id}/><select name="role_id" defaultValue={roles.find(r=>r.slug===a.role_slug)?.id??''} required>{assignable.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select><select name="active" defaultValue={a.active?'true':'false'}><option value="true">تفعيل</option><option value="false">تعطيل</option></select><button>حفظ</button></form>:<span>للقراءة فقط</span>}</td></tr>)}</tbody></table>{!accounts.length&&<p>لا يوجد مسؤولون مسجلون.</p>}</div></section>
- <section className="m-card"><h2>الدعوات</h2><div className="m-table"><table><thead><tr><th>البريد</th><th>الدور</th><th>تاريخ الإنشاء</th><th>الانتهاء</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>{invitations.map(i=><tr key={i.id}><td>{i.email}</td><td>{i.role_name}</td><td>{new Date(i.created_at).toLocaleString('ar-EG')}</td><td>{new Date(i.expires_at).toLocaleString('ar-EG')}</td><td>{i.accepted_at?'مقبولة':i.revoked_at?'ملغاة':new Date(i.expires_at)<new Date()?'منتهية':'معلقة'}</td><td>{isOwner&&!i.accepted_at&&!i.revoked_at&&new Date(i.expires_at)>new Date()&&<form action={revokeAdminInvite}><input type="hidden" name="id" value={i.id}/><button>إلغاء الدعوة</button></form>}{!isOwner?'للقراءة فقط':null}</td></tr>)}</tbody></table>{!invitations.length&&<p>لا توجد دعوات.</p>}</div></section></>;
+</>;
 }
 
 type AdminRoleRow={id:string;slug:string;name:string;description:string;is_system:boolean;assignable:boolean;permissions:string[]};

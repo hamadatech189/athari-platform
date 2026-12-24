@@ -56,13 +56,13 @@ export async function saveRewardsSettings(f:FormData){
  const parsed=z.object({
   enabled:z.boolean(),
   show_progress:z.boolean(),
-  weekly_lessons:z.number().int().min(1).max(50),
-  weekly_assessments:z.number().int().min(1).max(30),
+  weekly_reading:z.number().int().min(1).max(50),
+  weekly_listening:z.number().int().min(1).max(50),
   weekly_library:z.number().int().min(1).max(30),
   welcome_message:z.string().max(300)
  }).safeParse({
   enabled:f.has('enabled'),show_progress:f.has('show_progress'),
-  weekly_lessons:Number(v(f,'weekly_lessons')),weekly_assessments:Number(v(f,'weekly_assessments')),
+  weekly_reading:Number(v(f,'weekly_reading')),weekly_listening:Number(v(f,'weekly_listening')),
   weekly_library:Number(v(f,'weekly_library')),welcome_message:v(f,'welcome_message')
  });
  if(!parsed.success)redirect('/rewards-settings?error=fields');

@@ -1,4 +1,4 @@
-import {seoOrigin} from '../lib/seo';
+import {seoOrigin,indexingEnabled} from '../lib/seo';
 import type { Metadata } from 'next';
 import type { ReactNode, CSSProperties } from 'react';
 import { SITE_NAME } from '@athari/shared';
@@ -6,7 +6,7 @@ import './globals.css';
 import {MotionPage} from './motion';
 import {ExperienceProvider} from './experience-client';
 import {visualTheme} from '../lib/identity';
-export const metadata: Metadata = { metadataBase: seoOrigin()??undefined, title: { default: SITE_NAME, template: '%s | ' + SITE_NAME }, manifest: '/manifest.webmanifest', description: 'منصة لحفظ ونشر التراث العلمي والدعوي', robots: { index: false, follow: false } };
+export const metadata: Metadata = { metadataBase: seoOrigin()??undefined, title: { default: SITE_NAME, template: '%s | ' + SITE_NAME }, manifest: '/manifest.webmanifest', description: 'منصة لحفظ ونشر التراث العلمي والدعوي', robots: { index: indexingEnabled(), follow: indexingEnabled() } };
 const themeScript = `try { var t=localStorage.getItem('athari-theme'); document.documentElement.dataset.theme=t==='dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark':'light'; var l=localStorage.getItem('athari-language'); document.documentElement.dataset.lang=l==='en'?'en':'ar'; document.documentElement.lang=l==='en'?'en':'ar'; document.documentElement.dir=l==='en'?'ltr':'rtl'; } catch(e) {}`;
 export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   const theme=await visualTheme();

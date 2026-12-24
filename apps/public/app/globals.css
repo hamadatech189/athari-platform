@@ -626,3 +626,8 @@ html[data-radius="rounded"] .section-card,html[data-radius="rounded"] .ath-home-
 .home-scholar p{white-space:pre-line;line-height:1.9}
 .home-scholar summary{cursor:pointer;color:var(--gold)}
 @media(max-width:640px){.home-scholar{flex-direction:column;gap:1rem}}
+
+/* Accessible, responsive real portrait; no image manipulation or facial changes. */
+.ath-home-portrait { overflow:hidden; isolation:isolate; }
+.ath-home-portrait-image { object-fit:cover; object-position:center 20%; border-radius:inherit; }
+@media(max-width:600px){.ath-home-portrait-image{object-position:center 17%;}}

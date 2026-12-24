@@ -16,22 +16,22 @@ export default async function Page({
       {q.error && (
         <p className="auth-alert auth-alert--error" role="alert">
           <AlertCircle size={18} aria-hidden="true" />
-          <span>تعذر تسجيل الدخول. تحقق من البريد الإلكتروني وكلمة المرور.</span>
+          <span>تعذر تسجيل الدخول. تحقق من اسم المستخدم أو البريد الإلكتروني وكلمة المرور.</span>
         </p>
       )}
       <form className="auth-form" action={login}>
         <div className="auth-field">
-          <label htmlFor="admin-email-input">البريد الإلكتروني</label>
+          <label htmlFor="admin-email-input">اسم المستخدم أو البريد الإلكتروني</label>
           <div className="auth-input-wrap">
             <Mail size={17} className="auth-input-icon" aria-hidden="true" />
             <input
               id="admin-email-input"
               name="email"
-              type="email"
+              type="text"
               required
-              autoComplete="email"
+              autoComplete="username"
               dir="ltr"
-              placeholder="admin@imam-alathri.cc"
+              placeholder="اسم المستخدم أو البريد الإلكتروني"
             />
           </div>
         </div>

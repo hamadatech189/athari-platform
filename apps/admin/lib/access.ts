@@ -11,12 +11,6 @@ export type AdminIdentity = {
   permissions: string[];
 };
 
-const legacyPublisherPermissions = [
-  'dashboard.view','content.view','content.create','content.edit_own','content.publish',
-  'content.manage.audio','content.manage.video','content.manage.book','content.manage.transcript',
-  'content.manage.clip','content.manage.fatwa','series.manage','media.manage'
-];
-
 export async function adminIdentity(): Promise<AdminIdentity> {
   const c=await supabase();
   const {data,error}=await c.auth.getUser();
@@ -37,11 +31,7 @@ export async function adminIdentity(): Promise<AdminIdentity> {
   const {data:permissionData,error:permissionError}=await c.rpc('admin_my_permissions');
   let permissions:string[]=[];
   if(!permissionError&&Array.isArray(permissionData)) permissions=permissionData.filter((x):x is string=>typeof x==='string');
-  else if(permissionError?.code==='PGRST202'||permissionError?.code==='42883') {
-    // Transitional fallback only while the new migration has not been applied.
-    // Once the RPC exists, any permission lookup failure is fail-closed.
-    permissions=assignment.role==='OWNER'?['*']:legacyPublisherPermissions;
-  } else redirect('/denied');
+  else redirect('/denied');
 
   if(assignment.role==='OWNER')permissions=['*'];
   return {c,user:data.user,role:assignment.role as 'OWNER'|'PUBLISHER',roleSlug,roleName,permissions};
@@ -51,6 +41,9 @@ export async function requireAdmin(){
   const a=await adminIdentity();
   const {data,error}=await a.c.auth.getClaims();
   if(error||data?.claims?.aal!=='aal2')redirect('/mfa');
+  const staff=await a.c.from('admin_staff_accounts').select('must_change_password').eq('user_id',a.user.id).maybeSingle();
+  if(staff.error)redirect('/denied');
+  if(staff.data?.must_change_password)redirect('/change-password');
   return a;
 }
 

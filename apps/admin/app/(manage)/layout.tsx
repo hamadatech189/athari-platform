@@ -25,10 +25,7 @@ export default async function Layout({children}:{children:ReactNode}){
    ['/categories','التصنيفات','taxonomy.manage'],
    ['/tags','الكلمات المفتاحية','taxonomy.manage'],
   ]],
-  ['التعليم والطلاب',[
-   ['/courses','الدورات التعليمية','courses.manage'],
-   ['/assessments','الامتحانات والاختبارات','assessments.manage'],
-   ['/grading','مركز تصحيح الإجابات','assessments.manage'],
+  ['المستخدمون والتقارير',[
    ['/users','إدارة الطلاب','users.view'],
    ['/member-settings','العضويات والتسجيل','users.view'],
    ['/rewards-settings','التحفيز والتحديات','users.view'],
@@ -38,10 +35,11 @@ export default async function Layout({children}:{children:ReactNode}){
    ['/announcements','إعلانات ورسائل المنصة','announcements.manage'],
    ['/push-broadcast','إشعارات المتصفح','notifications.manage'],
    ['/fatwa-inbox','صندوق أسئلة الفتاوى','fatwa_inbox.manage'],
+   ['/community','التعليقات والبلاغات','community.manage'],
    ['/live-events','جدولة البث المباشر','live.manage'],
   ]],
   ['إدارة النظام',[
-   ['/administrators','فريق الإدارة','admins.manage'],
+   ['/administrators','إدارة المشرفين والصلاحيات','admins.manage'],
    ['/roles','الأدوار والصلاحيات','roles.manage'],
    ['/audit-logs','سجل العمليات','audit.view'],
    ['/settings','إعدادات العرض','settings.manage'],

@@ -100,17 +100,6 @@ const GROUPS: NavGroup[] = [
     ],
   },
   {
-    id: 'education',
-    label: 'التعليم',
-    defaultOpen: true,
-    items: [
-      { href: '/courses', label: 'الدورات التعليمية', icon: 'courses' },
-      { href: '/assessments', label: 'الاختبارات والامتحانات', icon: 'exams' },
-      { href: '/certificates', label: 'شهاداتي وإنجازاتي', icon: 'award', authOnly: true },
-      { href: '/calendar', label: 'التقويم التعليمي', icon: 'calendar' },
-    ],
-  },
-  {
     id: 'interaction',
     label: 'التفاعل',
     defaultOpen: false,
@@ -129,7 +118,7 @@ const GROUPS: NavGroup[] = [
     authOnly: true,
     items: [
       { href: '/account', label: 'الملف الشخصي', icon: 'user', authOnly: true },
-      { href: '/student', label: 'متابعة التعلم', icon: 'progress', authOnly: true },
+      { href: '/account', label: 'مكتبتي ومتابعتي', icon: 'progress', authOnly: true },
       { href: '/account#settings', label: 'إعدادات الحساب', icon: 'settings', authOnly: true },
     ],
   },
@@ -354,7 +343,7 @@ export function PlatformSidebarShell({
               type="search"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              placeholder="ابحث في الكتب والدروس والفتاوى والدورات..."
+              placeholder="ابحث في الكتب والدروس والفتاوى والمؤلفات..."
               aria-label="البحث الشامل"
               maxLength={200}
             />
@@ -412,7 +401,7 @@ export function PlatformSidebarShell({
             )}
 
             {signedIn ? (
-              <Link className="edu-account-pill" href="/student" title="لوحة الطالب">
+              <Link className="edu-account-pill" href="/account" title="لوحة الطالب">
                 <User size={16} aria-hidden="true" />
                 <span>{userName ? `مرحبًا، ${userName}` : 'حسابي'}</span>
               </Link>
@@ -503,7 +492,7 @@ export function PlatformSidebarShell({
 
         <div className="athari-sidebar__foot">
           {signedIn ? (
-            <Link href="/student" className="athari-sidebar__profile-card">
+            <Link href="/account" className="athari-sidebar__profile-card">
               <User size={18} />
               <div className="athari-sidebar__profile-meta">
                 <strong>{userName || 'طالب علم'}</strong>
