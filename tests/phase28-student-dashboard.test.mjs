@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-test('member account reads authenticated user's scientific progress only',()=>{
+test('member account reads authenticated scientific progress only',()=>{
  const page=read('apps/public/app/account/page.tsx');
  assert.match(page,/c\.auth\.getUser\(\)/);
  for(const table of ['favorites','reading_progress','media_progress']){
