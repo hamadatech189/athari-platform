@@ -13,11 +13,12 @@ async function loadAccountContext(){const c=await supabase();const {data,error}=
 export default async function Page({searchParams}:{searchParams:Promise<Record<string,string|undefined>>}){
  const q=await searchParams;const {c,data,error,maxBirthDate}=await loadAccountContext();if(error||!data.user)redirect('/login');
  const userId=data.user.id;
- const [{data:profile,error:profileError},favorites,reading,media]=await Promise.all([
+ const [{data:profile,error:profileError},favorites,reading,media,fatwaRequests]=await Promise.all([
   c.from('profiles').select('display_name,first_name,middle_name,last_name,phone,country_code,country_name,administrative_area,locality,birth_date,gender').eq('id',userId).single(),
   c.from('favorites').select('content_id',{count:'exact',head:true}).eq('user_id',userId),
   c.from('reading_progress').select('content_id,page_number,updated_at').eq('user_id',userId).order('updated_at',{ascending:false}).limit(5),
-  c.from('media_progress').select('content_id,position_seconds,duration_seconds,updated_at').eq('user_id',userId).order('updated_at',{ascending:false}).limit(5)
+  c.from('media_progress').select('content_id,position_seconds,duration_seconds,updated_at').eq('user_id',userId).order('updated_at',{ascending:false}).limit(5),
+  c.from('fatwa_submissions').select('id,topic,question,answer,status,created_at,published_content_id').eq('user_id',userId).order('created_at',{ascending:false}).limit(10)
  ]);
  const name=profile?.display_name||'';
  type StudentContent={id:string;kind:string;title:string;slug:string;summary:string|null;published_at:string|null};
@@ -58,6 +59,16 @@ export default async function Page({searchParams}:{searchParams:Promise<Record<s
     </section>
    </div>
    <div className="ath-student-shortcuts"><Link href="/books">الكتب</Link><Link href="/audio">الدروس الصوتية</Link><Link href="/video">الدروس المرئية</Link><Link href="/notifications">الإشعارات</Link><Link href="/library">المكتبة الشخصية</Link><Link href="/achievements">إنجازاتي العلمية</Link></div>
+  </section>
+  <section className="ath-student-panel">
+   <div className="ath-student-panel-heading"><h3>أسئلتي الشرعية وردودها</h3><Link href="/ask-fatwa">إرسال سؤال جديد</Link></div>
+   {fatwaRequests.error?<p role="alert" className="auth-error">تعذر تحميل الأسئلة الشرعية الخاصة بك.</p>:(fatwaRequests.data??[]).length?
+    (fatwaRequests.data??[]).map(item=><article className="ath-student-reading" key={item.id}>
+     <strong>{item.topic}</strong>
+     <p>{item.question}</p>
+     <small>الحالة: {item.status==='answered'?'تم الرد عليك':item.status==='published'?'نُشرت الفتوى':item.status==='in_review'?'قيد المراجعة':item.status==='rejected'?'أُغلِق السؤال':'قيد الانتظار'} · {new Date(item.created_at).toLocaleDateString('ar-EG')}</small>
+     {item.answer&&(item.status==='answered'||item.status==='published')&&<div className="m-card"><strong>الإجابة:</strong><p style={{whiteSpace:'pre-wrap'}}>{item.answer}</p>{item.status==='published'&&<Link href="/fatwas">تصفح الأرشيف المنشور</Link>}</div>}
+    </article>):<p>لم تُرسل أسئلة من هذا الحساب حتى الآن. تُعرض الردود الخاصة هنا ولا يراها المستخدمون الآخرون.</p>}
   </section>
   {profileError?<p role="alert">تعذر تحميل بيانات الحساب. قد تحتاج إلى تطبيق تحديث قاعدة البيانات P2.</p>:<>
  {(q.complete||!profileComplete(profile))&&<p className="auth-error" role="status">أكمل بياناتك الشخصية المطلوبة لإتمام التسجيل قبل استخدام خدمات الحساب.</p>}
