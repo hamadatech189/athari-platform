@@ -1,6 +1,7 @@
 import {identityArt,identity,scholarProfileArt} from '../lib/identity';
 import {publicMetadata} from '../lib/seo';
 import Link from 'next/link';
+import Image from 'next/image';
 import {SECTIONS} from '@athari/shared';
 import {Header,Footer} from './site-chrome';
 import {Cards} from './archive-ui';
@@ -44,7 +45,11 @@ export default async function Home(){const db=await archive();const [branding,ca
           </div>
         </div>
         <div className="ath-home-portrait-wrap">
-          <div className="ath-home-portrait" role="img" aria-label="صورة الشيخ إمام بن علي الأثري" style={{ backgroundImage: 'url("/sheikh-imam-home.webp")' }} />
+          <div className="ath-home-portrait">
+            <Image src="/sheikh-imam-home.webp" alt="صورة الشيخ إمام بن علي الأثري" fill
+              sizes="(max-width: 600px) 260px, (max-width: 1024px) 350px, 390px"
+              priority className="ath-home-portrait-image"/>
+          </div>
           <div className="ath-home-portrait-caption">
             <span>التراث العلمي والدعوي</span>
             <strong>علمٌ يُحفظ، وأثرٌ يُنشر</strong>
