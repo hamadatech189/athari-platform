@@ -3,7 +3,19 @@ import {redirect} from 'next/navigation';
 import {z} from 'zod';
 import {supabase} from '../lib/supabase';
 import {adminIdentity} from '../lib/access';
-export async function login(form:FormData){const v=z.object({email:z.string().email().max(254),password:z.string().min(1).max(128)}).safeParse(Object.fromEntries(form));if(!v.success)redirect('/login?error=1');const c=await supabase();const {error}=await c.auth.signInWithPassword(v.data);if(error)redirect('/login?error=1');redirect('/dashboard');}
+import {staffAuthEmail} from '../lib/staff-service';
+export async function login(form:FormData){
+ const identifier=String(form.get('email')??'').trim().toLowerCase();
+ const password=String(form.get('password')??'');
+ const username=/^[a-z][a-z0-9._-]{2,31}$/.test(identifier);
+ const validEmail=z.string().email().max(254).safeParse(identifier).success;
+ if((!username&&!validEmail)||password.length<1||password.length>128)redirect('/login?error=1');
+ const email=username?staffAuthEmail(identifier):identifier;
+ const c=await supabase();
+ const {error}=await c.auth.signInWithPassword({email,password});
+ if(error)redirect('/login?error=1');
+ redirect('/dashboard');
+}
 export async function logout(){const c=await supabase();await c.auth.signOut({scope:'local'});redirect('/login');}
 export type Enrollment={id:string;secret:string;error:string};
 export async function enroll(_:Enrollment,form:FormData):Promise<Enrollment>{void form;const {c}=await adminIdentity();const {data:existing,error:listError}=await c.auth.mfa.listFactors();if(listError||existing.totp.length)return {id:'',secret:'',error:'يوجد عامل تحقق مسجل أو تعذر التحقق.'};for(const f of existing.all){if(f.factor_type==='totp'&&f.status==='unverified'){const {error}=await c.auth.mfa.unenroll({factorId:f.id});if(error)return {id:'',secret:'',error:'تعذر إعادة إعداد العامل.'};}}const {data,error}=await c.auth.mfa.enroll({factorType:'totp',friendlyName:'Athari Admin'});if(error||!data)return {id:'',secret:'',error:'تعذر إعداد التحقق الثنائي.'};return {id:data.id,secret:data.totp.secret,error:''};}
