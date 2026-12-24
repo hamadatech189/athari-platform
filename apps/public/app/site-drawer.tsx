@@ -22,6 +22,7 @@ const GROUPS = [
       { href: '/series', label: 'السلاسل العلمية' },
       { href: '/transcripts', label: 'التفريغات العلمية' },
       { href: '/fatwas', label: 'الفتاوى والاستشارات' },
+      { href: '/ask-fatwa', label: 'إرسال سؤال شرعي' },
     ],
   },
   {
