@@ -4,6 +4,7 @@ const headers={'Cache-Control':'private, no-store'};
 function sameOrigin(req:Request){return req.headers.get('origin')===new URL(req.url).origin;}
 
 export async function GET(){
+  const archiveClient=await archive();
   const client=await supabase();
   const {data:{user},error:userError}=await client.auth.getUser();
   if(userError||!user)return Response.json({error:'يلزم تسجيل الدخول'},{status:401,headers});
@@ -16,7 +17,7 @@ export async function GET(){
   if(itemError)return Response.json({error:'تعذر تحميل محتويات القوائم'},{status:503,headers});
   const items=pages.flatMap(page=>page.data??[]);
   const contentIds=[...new Set(items.map(x=>x.content_id))];
-  const content=contentIds.length?await archive().from('content_items').select('id,kind,title,slug,summary').in('id',contentIds).eq('status','Published').is('deleted_at',null).or('published_at.is.null,published_at.lte.now'):null;
+  const content=contentIds.length?await archiveClient.from('content_items').select('id,kind,title,slug,summary').in('id',contentIds).eq('status','Published').is('deleted_at',null).or('published_at.is.null,published_at.lte.now'):null;
   if(content?.error)return Response.json({error:'تعذر تحميل بيانات المواد'},{status:503,headers});
   const byId=new Map((content?.data??[]).map(x=>[x.id,x]));
   return Response.json({lists:(lists??[]).map(list=>({...list,items:items.filter(x=>x.list_id===list.id).flatMap(item=>{const entry=byId.get(item.content_id);return entry?[{...entry,position:item.position}]:[];})}))},{headers});

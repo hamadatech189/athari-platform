@@ -218,6 +218,31 @@ export async function acceptAdminInvite(f:FormData){
  redirect('/mfa');
 }
 
+
+export async function saveScholarProfile(f:FormData){
+ const {c}=await requireOwner();
+ const parsed=z.object({
+  name:z.string().trim().min(2).max(150),
+  title:z.string().trim().max(150),
+  short_bio:z.string().trim().max(600),
+  biography:z.string().trim().max(12000),
+  portrait_id:uuid.nullable()
+ }).safeParse({
+  name:val(f,'name'),title:val(f,'title'),short_bio:val(f,'short_bio'),
+  biography:val(f,'biography'),portrait_id:opt(f,'portrait_id')
+ });
+ if(!parsed.success)return fail('/settings','Invalid scholar profile');
+ if(parsed.data.portrait_id){
+  const {data,error}=await c.from('media_assets').select('mime_type,status,provider').eq('id',parsed.data.portrait_id).maybeSingle();
+  if(error||!data||!['image/jpeg','image/png','image/webp'].includes(data.mime_type)||data.status!=='Ready'||!['supabase','r2'].includes(data.provider))return fail('/settings','Invalid scholar portrait');
+ }
+ const {error}=await c.from('site_settings').upsert({
+  key:'scholar_profile',value:parsed.data,is_public:true,updated_at:new Date().toISOString()
+ });
+ if(error)return fail('/settings',error.message);
+ redirect('/settings?scholar=1');
+}
+
 export async function savePlatformSettings(f:FormData){
  const {c}=await requireOwner();
  const parsed=z.object({title:z.string().trim().min(2).max(120),description:z.string().trim().min(20).max(220)}).safeParse({title:val(f,'seo_title'),description:val(f,'seo_description')});

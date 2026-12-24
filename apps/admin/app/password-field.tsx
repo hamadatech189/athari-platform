@@ -1,3 +1,35 @@
-"use client";
-import {useState} from 'react';
-export function PasswordField({fresh=false}:{fresh?:boolean}) {const [show,setShow]=useState(false);return <div><label>كلمة المرور<input name="password" type={show?'text':'password'} autoComplete={fresh?'new-password':'current-password'} required minLength={fresh?12:1} maxLength={128}/></label><button type="button" onClick={()=>setShow(!show)}>{show?'إخفاء':'إظهار'} كلمة المرور</button></div>;}
+'use client';
+
+import { useState } from 'react';
+import { Eye, EyeOff, Lock } from 'lucide-react';
+
+export function PasswordField({ fresh = false }: { fresh?: boolean }) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="auth-field">
+      <label htmlFor="admin-password-input">كلمة المرور</label>
+      <div className="auth-input-wrap">
+        <Lock size={17} className="auth-input-icon" aria-hidden="true" />
+        <input
+          id="admin-password-input"
+          name="password"
+          type={show ? 'text' : 'password'}
+          autoComplete={fresh ? 'new-password' : 'current-password'}
+          required
+          minLength={fresh ? 12 : 1}
+          maxLength={128}
+          placeholder="••••••••"
+        />
+        <button
+          type="button"
+          className="auth-eye-btn"
+          onClick={() => setShow(s => !s)}
+          aria-label={show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
+          aria-pressed={show}
+        >
+          {show ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
+        </button>
+      </div>
+    </div>
+  );
+}

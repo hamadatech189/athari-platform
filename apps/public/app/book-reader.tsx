@@ -1,6 +1,8 @@
 'use client';
 
-import {useEffect,useMemo,useRef,useState} from 'react';
+import {useCallback,useEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
+const subscribeZoom=()=>()=>{};
+const getZoomSnapshot=()=>{try{return localStorage.getItem('athari-book-zoom')??'';}catch{return '';}};
 
 type Progress={page:number;updatedAt:string};
 const validPage=(value:unknown):value is number=>typeof value==='number'&&Number.isSafeInteger(value)&&value>0&&value<=100000;
@@ -8,12 +10,39 @@ const validPage=(value:unknown):value is number=>typeof value==='number'&&Number
 export function BookReader({contentId,src,title}:{contentId:string;src:string;title:string}){
   const [page,setPage]=useState(1);
   const [pageInput,setPageInput]=useState('1');
-  const [zoom,setZoom]=useState(100);
+  const savedZoom=useSyncExternalStore<string|undefined>(subscribeZoom,getZoomSnapshot,()=>undefined);
+  const [zoomOverride,setZoomOverride]=useState<number|null>(null);
+  const storedZoom=Number(savedZoom);
+  const initialZoom=Number.isFinite(storedZoom)&&storedZoom>=50&&storedZoom<=200?storedZoom:100;
+  const zoom=zoomOverride??initialZoom;
+  const zoomReady=savedZoom!==undefined;
+  const setZoom=useCallback((value:number|((n:number)=>number))=>{setZoomOverride(prev=>typeof value==='function'?value(prev??initialZoom):value);},[initialZoom]);
   const [search,setSearch]=useState('');
   const [searchInput,setSearchInput]=useState('');
   const [ready,setReady]=useState(false);
   const [message,setMessage]=useState('يتم حفظ آخر صفحة على هذا الجهاز.');
   const shell=useRef<HTMLDivElement>(null);
+  const changePage=useCallback((next:number)=>{const bounded=Math.max(1,Math.min(100000,next));setPage(bounded);setPageInput(String(bounded));},[]);
+
+
+  useEffect(()=>{
+    if(!zoomReady)return;
+    try{localStorage.setItem('athari-book-zoom',String(zoom));}catch{}
+  },[zoom,zoomReady]);
+
+  useEffect(()=>{
+    function onKeyDown(event:KeyboardEvent){
+      const target=event.target;
+      if(target instanceof HTMLElement && (target.isContentEditable || ['INPUT','TEXTAREA','SELECT','BUTTON'].includes(target.tagName)))return;
+      if(event.altKey||event.ctrlKey||event.metaKey)return;
+      if(event.key==='ArrowLeft'){event.preventDefault();changePage(page+1);}
+      else if(event.key==='ArrowRight'){event.preventDefault();changePage(page-1);}
+      else if(event.key==='+'||event.key==='='){event.preventDefault();setZoom(value=>Math.min(200,value+10));}
+      else if(event.key==='-'){event.preventDefault();setZoom(value=>Math.max(50,value-10));}
+    }
+    window.addEventListener('keydown',onKeyDown);
+    return()=>window.removeEventListener('keydown',onKeyDown);
+  },[page,setZoom,changePage]);
 
   useEffect(()=>{
     let active=true;
@@ -61,7 +90,6 @@ export function BookReader({contentId,src,title}:{contentId:string;src:string;ti
     return `${src}#${params.join('&')}`;
   },[src,page,zoom,search]);
 
-  function changePage(next:number){const bounded=Math.max(1,Math.min(100000,next));setPage(bounded);setPageInput(String(bounded));}
   function goToPage(){const next=Number.parseInt(pageInput,10);if(validPage(next))changePage(next);}
   function fullscreen(){const element=shell.current;if(element?.requestFullscreen)void element.requestFullscreen().catch(()=>setMessage('تعذر تفعيل ملء الشاشة في هذا المتصفح.'));}
 
@@ -77,7 +105,9 @@ export function BookReader({contentId,src,title}:{contentId:string;src:string;ti
         <button type="button" aria-label="تصغير" onClick={()=>setZoom(value=>Math.max(50,value-10))} disabled={zoom<=50}>−</button>
         <span>{zoom}%</span>
         <button type="button" aria-label="تكبير" onClick={()=>setZoom(value=>Math.min(200,value+10))} disabled={zoom>=200}>+</button>
+        <button type="button" onClick={()=>setZoom(100)}>الحجم الأصلي</button>
         <button type="button" onClick={fullscreen}>ملء الشاشة</button>
+        <a className="archive-link" href={src} target="_blank" rel="noopener noreferrer">فتح / تنزيل الملف</a>
       </div>
     </div>
     <form className="athari-reader-search" onSubmit={event=>{event.preventDefault();setSearch(searchInput);}}>
@@ -87,5 +117,6 @@ export function BookReader({contentId,src,title}:{contentId:string;src:string;ti
     </form>
     <iframe className="archive-pdf" src={frameSrc} title={`قارئ PDF: ${title}`} loading="lazy" allow="fullscreen"/>
     <p className="athari-reader-status" role="status" aria-live="polite">{message} أدوات البحث والصفحات والتكبير داخل عارض PDF قد تختلف حسب المتصفح، ولا يعمل البحث النصي إلا إذا كان نص الملف قابلًا للتحديد.</p>
+    <p className="athari-reader-status">اختصارات لوحة المفاتيح: ← الصفحة التالية، → الصفحة السابقة، + تكبير، − تصغير.</p>
   </section>;
 }

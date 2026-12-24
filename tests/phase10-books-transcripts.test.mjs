@@ -44,7 +44,7 @@ test('transcript editor supports lesson, series, PDF, audio and timestamped para
 test('public book and transcript pages use the separate content routes',()=>{
   assert.match(archive,/books:\{title:'الكتب',kind:'book'\}/);
   assert.match(publicDetail,/BookReader/);
-  assert.match(publicDetail,/Transcript body=/);
+  assert.match(publicDetail,/<Transcript\s+body=\{String\(d\.body \?\? ''\)\}/);
   assert.match(publicDetail,/content_relations/);
 });
 

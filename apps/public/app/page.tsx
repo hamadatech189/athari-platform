@@ -1,194 +1,217 @@
+import {identityArt,identity,scholarProfileArt} from '../lib/identity';
+import {publicMetadata} from '../lib/seo';
 import Link from 'next/link';
-import { SECTIONS } from '@athari/shared';
-import { identity, identityArt } from '../lib/identity';
-import { publicMetadata } from '../lib/seo';
-import { archive, list, type Entry } from '../lib/archive';
-import { categories, cardMedia, liveSetting } from '../lib/experience';
-import { Header, Footer } from './site-chrome';
-import { Cards } from './archive-ui';
-import { SearchBox } from './search-box';
-import { Art, SymbolArt } from './art';
-import { InstallButton, RecentList } from './experience-client';
-
-export const dynamic = 'force-dynamic';
-
-export async function generateMetadata() {
-  const branding = await identity();
-  return publicMetadata('/', branding.name, branding.description);
-}
-
-export default async function Home() {
-  const [branding, cats, live, settings, groups, transcripts] = await Promise.all([
-    identityArt(),
-    categories(),
-    liveSetting(),
-    archive().from('site_settings').select('value').eq('key', 'homepage_sections').eq('is_public', true).maybeSingle(),
-    Promise.all(SECTIONS.map(section => list(
-      ({ books: 'book', clips: 'clip', fatwas: 'fatwa' } as Record<string, string>)[section.key] ?? section.key,
-      {},
-      3,
-    ))),
-    list('transcript', {}, 3),
-  ]);
-
-  if (settings.error) throw new Error('تعذر قراءة إعدادات العرض');
-
-  const configured: unknown = settings.data?.value;
-  const keys = Array.isArray(configured)
-    ? [...new Set(configured.filter((key): key is string => typeof key === 'string' && SECTIONS.some(section => section.key === key)))]
-    : SECTIONS.map(section => section.key);
-
-  const views = await archive()
-    .from('content_views')
-    .select('view_count,content_items!inner(id,kind,title,slug,summary,published_at)')
-    .order('view_count', { ascending: false })
-    .gt('view_count', 0)
-    .limit(3);
-  if (views.error) throw new Error('تعذر قراءة المشاهدات');
-
-  const popular = (views.data ?? [])
-    .flatMap(view => {
-      const content = view.content_items;
-      return Array.isArray(content) ? content : [content];
-    })
-    .filter(Boolean) as Entry[];
-
-  const visibleRows = keys.flatMap(key => {
-    const index = SECTIONS.findIndex(section => section.key === key);
-    return index >= 0 ? groups[index].rows : [];
-  });
-  const visuals = await cardMedia([...visibleRows, ...transcripts.rows, ...popular]);
-
-  return <>
+import {SECTIONS} from '@athari/shared';
+import {Header,Footer} from './site-chrome';
+import {Cards} from './archive-ui';
+import {SearchBox} from './search-box';
+import {Art} from './art';
+import {RecentList,InstallButton} from './experience-client';
+import {categories,liveSetting,cardMedia} from '../lib/experience';
+import {archive,list,type Entry} from '../lib/archive';
+import {T} from './components/language-ui';
+export const dynamic="force-dynamic";
+export async function generateMetadata(){const b=await identity();return publicMetadata('/',b.name,b.description);}
+export default async function Home(){const db=await archive();const [branding,cats,live,settings,groups,scholar]=await Promise.all([identityArt(),categories(),liveSetting(),db.from('site_settings').select('value').eq('key','homepage_sections').eq('is_public',true).maybeSingle(),Promise.all(SECTIONS.map(s=>list(({books:'library',transcripts:'transcript',clips:'clip',fatwas:'fatwa'} as Record<string,string>)[s.key]??s.key,{},3))),scholarProfileArt()]);if(settings.error)throw new Error('تعذر قراءة إعدادات العرض');const configured:unknown=settings.data?.value;const keys=Array.isArray(configured)?[...new Set(configured.filter((k):k is string=>typeof k==='string'&&SECTIONS.some(s=>s.key===k)))]:SECTIONS.map(s=>s.key);const views=await db.from('content_views').select('view_count,content_items!inner(id,kind,title,slug,summary,published_at)').order('view_count',{ascending:false}).gt('view_count',0).limit(3);if(views.error)throw new Error('تعذر قراءة المشاهدات');const popular=(views.data??[]).flatMap((v:{content_items:Entry|Entry[]|null})=>{const c=v.content_items;return Array.isArray(c)?c:[c]}).filter(Boolean) as Entry[];const visuals=await cardMedia([...keys.flatMap(k=>groups[SECTIONS.findIndex(s=>s.key===k)].rows),...popular]);return (
+  <>
     <Header />
-    <main id="main" className="shell home-main">
-      <section className="home-hero" aria-labelledby="home-title">
-        <div className="home-hero__ornament" aria-hidden="true" />
-        <div className="home-hero__copy">
-          <span className="home-kicker"><span /> أرشيف علمي ودعوي موثّق</span>
-          <h1 id="home-title">{branding.name}</h1>
-          <p>{branding.description}</p>
-          <div className="home-hero__search"><SearchBox /></div>
-          <div className="home-hero__actions">
-            <Link className="home-button home-button--bronze" href="/books">تصفح المكتبة العلمية</Link>
-            <Link className="home-button home-button--outline" href="/audio">استمع إلى الدروس</Link>
+    <main id="main" className="shell ath-home">
+      <section className="hero ath-home-hero" aria-labelledby="ath-home-title">
+        <div className="ath-home-hero-copy">
+          <span className="eyebrow ath-home-eyebrow">
+            <T ar="منارة علمية لحفظ التراث ونشره" en="A scholarly home for preserving and sharing heritage" />
+          </span>
+          <h1 id="ath-home-title">{branding.name}</h1>
+          <p>
+            <T
+              ar={branding.description}
+              en="Explore lessons, books, scholarly series, and documented answers in one carefully organized archive."
+            />
+          </p>
+          <div className="ath-home-search"><SearchBox /></div>
+          <div className="ath-home-actions">
+            <Link className="ath-home-primary" href="/library">
+              <T ar="استكشف المكتبة العلمية" en="Explore the library" />
+            </Link>
+            <Link className="ath-home-secondary" href="/audio">
+              <T ar="استمع إلى الدروس" en="Listen to lessons" />
+            </Link>
+          </div>
+          <div className="ath-home-trustline" aria-label="مميزات المنصة">
+            <span><i aria-hidden="true">✦</i> محتوى علمي منظم</span>
+            <span><i aria-hidden="true">✦</i> وصول سهل للمواد</span>
+            <span><i aria-hidden="true">✦</i> مكتبة شخصية اختيارية</span>
           </div>
         </div>
-        <div className="home-hero__visual" aria-label="هوية المكتبة العلمية">
-          {branding.hero
-            ? <div className="home-hero__image" role="img" aria-label="الصورة الرئيسية للمنصة" style={{ backgroundImage: `url(${JSON.stringify(branding.hero)})` }} />
-            : <div className="home-hero__symbol"><SymbolArt kind="book" /></div>}
-          <div className="home-hero__seal"><span>تراث علمي</span><strong>قراءة · سماع · بحث</strong></div>
+        <div className="ath-home-portrait-wrap">
+          <div className="ath-home-portrait" role="img" aria-label="صورة الشيخ إمام بن علي الأثري" style={{ backgroundImage: 'url("/sheikh-imam-home.webp")' }} />
+          <div className="ath-home-portrait-caption">
+            <span>التراث العلمي والدعوي</span>
+            <strong>علمٌ يُحفظ، وأثرٌ يُنشر</strong>
+          </div>
+          <span className="ath-home-ornament" aria-hidden="true">۞</span>
         </div>
       </section>
 
-      <section className="home-shortcuts" aria-label="روابط سريعة">
-        <Link href="/library" className="home-shortcut">
-          <span className="home-shortcut__icon" aria-hidden="true">⌑</span>
-          <span><strong>مكتبتي الشخصية</strong><small>موادك المحفوظة وتقدمك</small></span>
-          <span className="home-shortcut__arrow" aria-hidden="true">←</span>
-        </Link>
-        <Link href="/series" className="home-shortcut">
-          <span className="home-shortcut__icon" aria-hidden="true">▤</span>
-          <span><strong>السلاسل العلمية</strong><small>دروس مرتبة في مسارات</small></span>
-          <span className="home-shortcut__arrow" aria-hidden="true">←</span>
-        </Link>
-        <Link href="/live" className="home-shortcut">
-          <span className="home-shortcut__icon" aria-hidden="true">◉</span>
-          <span><strong>البث المباشر</strong><small>تابع البث والأرشيف</small></span>
-          <span className="home-shortcut__arrow" aria-hidden="true">←</span>
-        </Link>
-        <div className="home-shortcut home-shortcut--install">
-          <span className="home-shortcut__icon" aria-hidden="true">＋</span>
-          <span><strong>استخدم المنصة بسهولة</strong><small>أضفها إلى جهازك</small></span>
-          <InstallButton />
-        </div>
-      </section>
+      <nav className="ath-home-shortcuts" aria-label="روابط سريعة">
+        <Link href="/books"><span aria-hidden="true">▤</span><span>الكتب والمؤلفات</span></Link>
+        <Link href="/audio"><span aria-hidden="true">♫</span><span>الدروس الصوتية</span></Link>
+        <Link href="/video"><span aria-hidden="true">▷</span><span>الدروس المرئية</span></Link>
+        <Link href="/series"><span aria-hidden="true">۞</span><span>السلاسل العلمية</span></Link>
+        <Link href="/fatwas"><span aria-hidden="true">؟</span><span>الفتاوى</span></Link>
+      </nav>
 
-      <section className="home-fatwa" aria-labelledby="home-fatwa-title">
+      {(scholar.short_bio||scholar.biography||scholar.portrait) && (
+        <section className="home-scholar section-block" aria-labelledby="home-scholar-title">
+          {scholar.portrait && <Art kind="scholar" src={scholar.portrait} />}
+          <div>
+            {scholar.title && <span className="eyebrow">{scholar.title}</span>}
+            <h2 id="home-scholar-title">{scholar.name}</h2>
+            {scholar.short_bio && <p>{scholar.short_bio}</p>}
+            {scholar.biography && (
+              <details>
+                <summary>نبذة تعريفية موسعة</summary>
+                <p>{scholar.biography}</p>
+              </details>
+            )}
+          </div>
+        </section>
+      )}
+
+      <section className="ath-register-invite ath-home-register">
         <div>
-          <span className="home-section-kicker">بحث موثّق في الأجوبة</span>
-          <h2 id="home-fatwa-title">تبحث عن فتوى منشورة؟</h2>
-          <p>ابحث في الأسئلة والأجوبة المتاحة داخل أرشيف المنصة.</p>
+          <span>مساحتك العلمية الخاصة</span>
+          <h2>اجعل رحلتك العلمية أكثر تنظيمًا</h2>
+          <p>أنشئ حسابًا مجانيًا لتحفظ المواد في مكتبتك، وتتابع الدورات وتقدمك، وتعود إلى ما يهمك بسهولة. تصفح المحتوى العام متاح دون تسجيل.</p>
         </div>
-        <form action="/fatwas" className="home-fatwa__form">
-          <label className="sr-only" htmlFor="home-fatwa-query">ابحث في الفتاوى</label>
-          <input id="home-fatwa-query" name="q" placeholder="اكتب كلمات من السؤال أو الإجابة" maxLength={200} required />
+        <div className="ath-register-actions">
+          <Link href="/register">إنشاء حساب مجاني</Link>
+          <Link href="/login">تسجيل الدخول</Link>
+        </div>
+      </section>
+
+      <section className="ath-home-discovery ath-home-sections section-block" aria-labelledby="ath-home-sections-title">
+        <div className="ath-home-section-heading">
+          <div>
+            <span className="eyebrow">تصفح حسب اهتمامك</span>
+            <h2 id="ath-home-sections-title">أبواب التراث العلمي</h2>
+            <p>اختر القسم الذي تبحث عنه وانتقل مباشرة إلى مواده المنشورة.</p>
+          </div>
+          <Link href="/search" className="ath-home-text-link">البحث في جميع المواد ←</Link>
+        </div>
+        <div className="ath-home-section-grid">
+          {SECTIONS.map((s) => (
+            <Link className="ath-home-section-card" key={s.key} href={`/${s.key}`}>
+              <span className="ath-home-section-symbol" aria-hidden="true">
+                {({ audio: '♫', video: '▷', books: '▤', series: '۞', clips: '◉', fatwas: '؟', transcripts: '≡' } as Record<string, string>)[s.key] ?? '✦'}
+              </span>
+              <span className="ath-home-section-copy">
+                <strong><T ar={s.title} en={({ audio: 'Audio lessons', video: 'Video lessons', books: 'Books & transcripts', series: 'Scholarly series', clips: 'Educational clips', fatwas: 'Fatwas' } as Record<string, string>)[s.key] || s.title} /></strong>
+                <small><T ar={s.description} en={({ audio: 'Recorded lessons and lectures.', video: 'Recorded scholarly video lessons.', books: 'The digital library and written materials.', series: 'Lessons arranged in connected series.', clips: 'Short educational and reminder videos.', fatwas: 'Documented questions and answers.' } as Record<string, string>)[s.key] || s.description} /></small>
+              </span>
+              <span className="ath-home-section-arrow" aria-hidden="true">←</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="ath-home-fatwa fatwa-feature p81-fatwa-home">
+        <div>
+          <span className="eyebrow"><T ar="اسأل وابحث في التراث" en="Ask and explore the archive" /></span>
+          <h2><T ar="تبحث عن إجابة شرعية موثقة؟" en="Looking for a documented scholarly answer?" /></h2>
+          <p><T ar="ابحث في فتاوى الشيخ المنشورة بالنص الكامل." en="Search the published fatwas in their full text." /></p>
+        </div>
+        <form action="/fatwas" className="p81-fatwa-search">
+          <input name="q" aria-label="سؤال الفتوى" placeholder="اكتب موضوع السؤال هنا" maxLength={200} required />
           <input type="hidden" name="sort" value="relevance" />
-          <button type="submit">بحث في الفتاوى</button>
+          <button className="archive-button"><T ar="ابحث في الفتاوى" en="Search fatwas" /></button>
         </form>
       </section>
 
-      <RecentList />
+      <RecentList/>
 
-      {live && <section className="home-live" aria-labelledby="home-live-title">
-        <div className="home-live__mark" aria-hidden="true">●</div>
-        <div><span className="home-section-kicker">نافذة البث</span><h2 id="home-live-title">{live.title}</h2><p>انتقل إلى صفحة البث لمعرفة الحالة ومتابعة الأرشيف.</p></div>
-        <Link href="/live">صفحة البث <span aria-hidden="true">←</span></Link>
-      </section>}
-
-      <section className="home-about" aria-labelledby="home-about-title">
-        <div className="home-about__ornament" aria-hidden="true"><SymbolArt kind="series" /></div>
-        <div>
-          <span className="home-section-kicker">حفظ العلم وتيسير الوصول إليه</span>
-          <h2 id="home-about-title">مساحة واحدة لمصادر متعددة</h2>
-          <p>تجمع المنصة المواد العلمية والدعوية المنشورة، وتربط الكتب بالدروس والسلاسل والتفريغات لتسهيل الوصول إلى المادة ومتابعتها.</p>
-          <Link href="/about" className="home-text-link">تعرف على المنصة <span aria-hidden="true">←</span></Link>
-        </div>
-      </section>
-
-      <section id="sections" className="section-block home-sections" aria-labelledby="home-sections-title">
-        <div className="home-section-heading">
-          <div><span className="home-section-kicker">تصفح حسب نوع المادة</span><h2 id="home-sections-title">أقسام التراث</h2></div>
-          <span>اختر القسم للوصول إلى مواده</span>
-        </div>
-        <div className="section-grid">
-          {SECTIONS.map(section => <Link className="section-card home-section-card" key={section.key} href={`/${section.key}`}>
-            <Art kind={section.key === 'books' ? 'book' : section.key === 'clips' ? 'clip' : section.key === 'fatwas' ? 'fatwa' : section.key} />
-            <div className="c6-card-body">
-              <h3>{section.title}</h3>
-              <p>{section.description}</p>
-              <span className="archive-link">تصفح القسم <span aria-hidden="true">←</span></span>
-            </div>
-          </Link>)}
-        </div>
-      </section>
-
-      {cats.length > 0 && <section className="section-block home-categories" aria-labelledby="home-categories-title">
-        <div className="home-section-heading">
-          <div><span className="home-section-kicker">موضوعات وتصنيفات</span><h2 id="home-categories-title">التصنيفات العلمية</h2></div>
-          <Link href="/search">البحث في جميع التصنيفات ←</Link>
-        </div>
-        <div className="c6-categories">
-          {cats.map(category => <Link className="section-card" key={category.id} href={`/search?category=${category.id}`}>
-            <Art kind="series" src={category.cover} />
-            <div className="c6-card-body">{category.name}</div>
-          </Link>)}
-        </div>
-      </section>}
-
-      {transcripts.rows.length > 0 && <section className="section-block home-content-section">
-        <div className="home-section-heading"><div><span className="home-section-kicker">النصوص العلمية</span><h2>أحدث التفريغات</h2></div><Link href="/transcripts">عرض كل التفريغات <span aria-hidden="true">←</span></Link></div>
-        <Cards rows={transcripts.rows} media={visuals} />
-      </section>}
-
-      {keys.map(key => {
-        const index = SECTIONS.findIndex(section => section.key === key);
-        const section = SECTIONS[index];
-        return <section className="section-block home-content-section" key={key}>
-          <div className="home-section-heading">
-            <div><span className="home-section-kicker">من الأرشيف</span><h2>{section.key === 'series' ? 'السلاسل العلمية' : section.key === 'books' ? 'أحدث الكتب' : `أحدث ${section.title}`}</h2></div>
-            <Link href={`/${key}`}>عرض الكل <span aria-hidden="true">←</span></Link>
+      {live && (
+        <section className="ath-home-live">
+          <div>
+            <span className="eyebrow"><T ar="البث المباشر" en="Live stream" /></span>
+            <h2>{live.title}</h2>
+            <p>تابع البث والمواد المرتبطة به من صفحة البث المباشر.</p>
           </div>
-          <Cards rows={groups[index].rows} media={visuals} />
-        </section>;
+          <Link href="/live">الانتقال إلى البث ←</Link>
+        </section>
+      )}
+
+      <section className="ath-home-about">
+        <div>
+          <span className="eyebrow">عن المنصة</span>
+          <h2>حفظ التراث العلمي وإتاحته للأجيال</h2>
+          <p><T ar="مكتبة رقمية تجمع المواد العلمية والدعوية المنشورة وتتيح الوصول إليها." en="A digital library bringing together published scholarly and educational materials." /></p>
+        </div>
+        <Link href="/about">تعرّف على المنصة ←</Link>
+      </section>
+
+      {cats.length > 0 && (
+        <section className="section-block ath-home-categories">
+          <div className="ath-home-section-heading">
+            <div><span className="eyebrow">مسارات معرفية</span><h2><T ar="التصنيفات العلمية" en="Scholarly categories" /></h2></div>
+            <Link href="/search">جميع التصنيفات ←</Link>
+          </div>
+          <div className="c6-categories">
+            {cats.map((c: { id: string; name: string; cover?: string | null }) => (
+              <Link className="section-card" key={c.id} href={`/search?category=${c.id}`}>
+                <Art kind="series" src={c.cover ?? undefined} />
+                <div className="c6-card-body">{c.name}</div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {keys.map((k) => {
+        const i = SECTIONS.findIndex((s) => s.key === k);
+        const s = SECTIONS[i];
+        if (!s || !groups[i]?.rows?.length) return null;
+        return (
+          <section className="section-block ath-home-content-section" key={k}>
+            <div className="archive-heading">
+              <div>
+                <span className="eyebrow">من أحدث الإضافات</span>
+                <h2>{s.key === 'series'
+                  ? <T ar="السلاسل العلمية" en="Scholarly series" />
+                  : <T ar={`أحدث ${s.title}`} en={({ audio: 'Latest audio lessons', video: 'Latest video lessons', books: 'Latest books and transcripts', series: 'Latest scholarly series', clips: 'Latest educational clips', fatwas: 'Latest fatwas' } as Record<string, string>)[s.key] || 'Latest materials'} />}
+                </h2>
+              </div>
+              <Link href={`/${k}`}><T ar="عرض جميع المواد ←" en="View all materials →" /></Link>
+            </div>
+            <Cards rows={groups[i].rows} media={visuals} />
+          </section>
+        );
       })}
 
-      {popular.length > 0 && <section className="section-block home-content-section">
-        <div className="home-section-heading"><div><span className="home-section-kicker">الأكثر تفاعلًا</span><h2>الأكثر مشاهدة</h2></div></div>
-        <Cards rows={popular} media={visuals} />
-      </section>}
+      {popular.length > 0 && (
+        <section className="section-block ath-home-content-section">
+          <div className="archive-heading"><div><span className="eyebrow">اختيارات الزوار</span><h2><T ar="الأكثر مشاهدة" en="Most viewed" /></h2></div></div>
+          <Cards rows={popular} media={visuals} />
+        </section>
+      )}
+
+      <section className="ath-quick-tools">
+        <div>
+          <span>أداة للزائر</span>
+          <h2>المسبحة الإلكترونية</h2>
+          <p>تابع وردك واحفظ عدّادك على جهازك دون الحاجة إلى تسجيل حساب.</p>
+          <Link href="/tasbeeh">افتح المسبحة ←</Link>
+        </div>
+        <span className="ath-quick-seal" aria-hidden="true">ذِكْر</span>
+      </section>
+
+      <div className="ath-home-bottom-actions">
+        <Link href="/library">مكتبتي العلمية</Link>
+        <Link href="/live">البث المباشر</Link>
+        <InstallButton />
+      </div>
     </main>
     <Footer />
-  </>;
+  </>
+);
 }

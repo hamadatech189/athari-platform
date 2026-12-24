@@ -1,12 +1,233 @@
 import Link from 'next/link';
-import {archive,href,list,sectionOf as sectionPath,type Entry,type Query} from '../lib/archive';
-import {Header,Footer} from './site-chrome';
-import {cardMedia,categories,type CardMedia} from '../lib/experience';
-import {Art} from './art';
-import {TrackButtons,FavoriteButton} from './experience-client';
-import {ArchiveFilter} from './archive-filter';
-import {Engagement} from './engagement';
-import type {ReactNode} from 'react';
-export function Frame({children}:{children:ReactNode}){return <><Header/><main id="main" className="shell section-block">{children}</main><Footer/></>;}
-export async function Cards({rows,media}:{rows:Entry[];media?:Record<string,CardMedia>}){const visuals=media??await cardMedia(rows);return rows.length?<div className="section-grid">{rows.map(e=>{const path=e.kind==='series'?href(e):`/${sectionPath(e.kind)}/~${e.id}`;return <article className="section-card" key={e.id}><Link href={path} aria-label={e.title}><Art kind={e.kind} src={visuals[e.id]?.cover}/></Link><div className="c6-card-body"><div className="c6-meta"><span className="eyebrow">{({audio:'صوتيات',video:'مرئيات',book:'كتاب',transcript:'تفريغ',series:'سلسلة',clip:'مقطع',fatwa:'فتوى'} as Record<string,string>)[e.kind]}</span>{e.published_at&&<span>{new Date(e.published_at).toLocaleDateString('ar-EG')}</span>}{(visuals[e.id]?.duration??0)>0&&<span>{Math.max(1,Math.round(visuals[e.id].duration!/60))} دقيقة</span>}</div><h3><Link href={path}>{e.title}</Link></h3><p>{(e.summary??'').slice(0,180)}</p><div className="c6-actions">{e.kind==='audio'&&<TrackButtons track={{id:e.id,title:e.title}}/>}{e.kind!=='series'&&<FavoriteButton id={e.id}/>}<Link className="c6-button" href={path}>التفاصيل</Link></div></div></article>;})}</div>:<p className="notice">لا توجد مواد منشورة مطابقة حاليًا.</p>;}
-export async function Listing({title,kind,query,path}:{title:string;kind:string|null;query:Query;path:string}){const [result,cats,visualCats,fatwas]=await Promise.all([list(kind,kind===null&&query.q&&!query.sort?{...query,sort:'relevance'}:query),archive().from('categories').select('id,name').order('name'),categories(),kind===null&&typeof query.q==='string'&&query.q.trim()?list('fatwa',{...query,page:'1',sort:'relevance'},3):Promise.resolve(null)]);if(cats.error)throw new Error('تعذر قراءة التصنيفات');const link=(page:number)=>`${path}?${new URLSearchParams({q:query.q??'',category:query.category??'',sort:query.sort??(kind==='fatwa'||(kind===null&&query.q)?'relevance':'newest'),page:String(page)})}`;return <Frame><div className="c6-intro"><div><span className="eyebrow">المكتبة العلمية</span><h1>{title}</h1><p>{kind==='fatwa'?'ابحث في الأسئلة والأجوبة الموثقة. النتائج ذات الصلة ليست بالضرورة جوابًا مطابقًا لحالتك.':'تصفح المواد حسب التخصص أو ابحث عن عنوان محدد.'}</p></div></div>{visualCats.length>0&&<div className="c6-categories">{visualCats.slice(0,8).map(x=><Link key={x.id} className="section-card" href={`${path}?${new URLSearchParams({q:query.q??'',category:x.id,sort:query.sort??(kind==='fatwa'||(kind===null&&query.q)?'relevance':'newest')})}`}><Art kind="series" src={x.cover}/><div className="c6-card-body">{x.name}</div></Link>)}</div>}<ArchiveFilter path={path} query={query} categories={cats.data.map(c=>({id:String(c.id),name:String(c.name)}))}/>{typeof query.q==='string'&&query.q.trim()&&<Engagement kind="search" target={kind??'all'}/>} {fatwas&&fatwas.rows.length>0&&<section className="fatwa-feature"><h2>فتاوى ذات صلة بسؤالك</h2><Cards rows={fatwas.rows}/><Link href={'/fatwas?'+new URLSearchParams({q:query.q??'',sort:'relevance'})}>كل نتائج الفتاوى</Link></section>}{kind==='fatwa'&&query.q&&!result.rows.length&&<p className="notice">لم نجد فتوى مطابقة. جرّب كلمات أقل أو تصنيفًا آخر. لا يتم توليد إجابات تلقائية.</p>}<Cards rows={result.rows}/><nav className="archive-pages" aria-label="صفحات النتائج">{result.page>1&&<Link href={link(result.page-1)}>السابق</Link>}<span>صفحة {result.page}</span>{result.more&&<Link href={link(result.page+1)}>التالي</Link>}</nav></Frame>;}
+import type { ReactNode } from 'react';
+import { Eye, PlayCircle } from 'lucide-react';
+import { archive, href, list, sectionOf as sectionPath, type Entry, type Query } from '../lib/archive';
+import { Header, Footer } from './site-chrome';
+import { cardMedia, categories, type CardMedia } from '../lib/experience';
+import { Art } from './art';
+import { TrackButtons, FavoriteButton } from './experience-client';
+import { ArchiveFilter } from './archive-filter';
+import { Engagement } from './engagement';
+
+export function Frame({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <Header />
+      <main id="main" className="shell section-block">
+        {children}
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+function formatDuration(seconds?: number): string | null {
+  if (!seconds || !Number.isFinite(seconds) || seconds <= 0) return null;
+  const total = Math.floor(seconds);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+const kindLabels: Record<string, string> = {
+  audio: 'صوتيات',
+  video: 'مرئيات',
+  book: 'كتاب',
+  transcript: 'تفريغ',
+  article: 'مقال علمي',
+  series: 'سلسلة',
+  clip: 'مقطع',
+  fatwa: 'فتوى',
+};
+
+export async function Cards({ rows, media }: { rows: Entry[]; media?: Record<string, CardMedia> }) {
+  const visuals = media ?? (await cardMedia(rows));
+  if (!rows.length) {
+    return <p className="notice">لا توجد مواد منشورة مطابقة حاليًا.</p>;
+  }
+
+  const allVideos = rows.every(r => r.kind === 'video' || r.kind === 'clip');
+
+  if (allVideos) {
+    return (
+      <div className="edu-video-grid">
+        {rows.map(e => {
+          const path = `/${sectionPath(e.kind)}/~${e.id}`;
+          const m = visuals[e.id];
+          const duration = formatDuration(m?.duration);
+          return (
+            <article className="edu-video-card" key={e.id}>
+              <Link href={path} aria-label={e.title} className="edu-video-card__thumb">
+                <Art kind={e.kind} src={m?.cover} />
+                {duration && <span className="edu-video-card__duration">{duration}</span>}
+              </Link>
+              <div className="edu-video-card__body">
+                <div className="edu-video-card__badges">
+                  <span className="edu-badge">{kindLabels[e.kind] ?? e.kind}</span>
+                  {m?.category && <span className="edu-badge">{m.category}</span>}
+                  {m?.series && <span className="edu-badge edu-badge--gold">{m.series}</span>}
+                </div>
+                <h3 className="edu-video-card__title">
+                  <Link href={path}>{e.title}</Link>
+                </h3>
+                {e.summary && <p className="edu-video-card__summary">{e.summary.slice(0, 180)}</p>}
+                <div className="edu-video-card__foot">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    {e.published_at && <span>{new Date(e.published_at).toLocaleDateString('ar-EG')}</span>}
+                    {typeof m?.views === 'number' && m.views > 0 && (
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                        <Eye size={13} aria-hidden="true" />
+                        {m.views.toLocaleString('ar-EG')}
+                      </span>
+                    )}
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <FavoriteButton id={e.id} />
+                    <Link className="edu-btn edu-btn--primary" href={path}>
+                      <PlayCircle size={15} aria-hidden="true" />
+                      <span>مشاهدة</span>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    );
+  }
+
+  return (
+    <div className="section-grid">
+      {rows.map(e => {
+        const path = e.kind === 'series' ? href(e) : `/${sectionPath(e.kind)}/~${e.id}`;
+        const m = visuals[e.id];
+        return (
+          <article className="section-card" key={e.id}>
+            <Link href={path} aria-label={e.title}>
+              <Art kind={e.kind} src={m?.cover} />
+            </Link>
+            <div className="c6-card-body">
+              <div className="c6-meta">
+                <span className="eyebrow">{kindLabels[e.kind] ?? e.kind}</span>
+                {m?.category && <span>{m.category}</span>}
+                {e.published_at && <span>{new Date(e.published_at).toLocaleDateString('ar-EG')}</span>}
+                {(m?.duration ?? 0) > 0 && <span>{Math.max(1, Math.round(m.duration! / 60))} دقيقة</span>}
+                {typeof m?.views === 'number' && m.views > 0 && <span>{m.views.toLocaleString('ar-EG')} مشاهدة</span>}
+              </div>
+              <h3><Link href={path}>{e.title}</Link></h3>
+              <p>{(e.summary ?? '').slice(0, 180)}</p>
+              <div className="c6-actions">
+                {e.kind === 'audio' && <TrackButtons track={{ id: e.id, title: e.title }} />}
+                {e.kind !== 'series' && <FavoriteButton id={e.id} />}
+                <Link className="c6-button" href={path}>
+                  {e.kind === 'video' || e.kind === 'clip' ? 'مشاهدة' : 'التفاصيل'}
+                </Link>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
+export async function Listing({
+  title,
+  kind,
+  query,
+  path,
+}: {
+  title: string;
+  kind: string | null;
+  query: Query;
+  path: string;
+}) {
+  const [result, cats, visualCats, fatwas] = await Promise.all([
+    list(kind, kind === null && query.q && !query.sort ? { ...query, sort: 'relevance' } : query),
+    (async () => {
+      const c = await archive();
+      return c.from('categories').select('id,name').order('name');
+    })(),
+    categories(),
+    kind === null && typeof query.q === 'string' && query.q.trim()
+      ? list('fatwa', { ...query, page: '1', sort: 'relevance' }, 3)
+      : Promise.resolve(null),
+  ]);
+
+  if (cats.error) throw new Error('تعذر قراءة التصنيفات');
+  const link = (page: number) =>
+    `${path}?${new URLSearchParams({
+      q: query.q ?? '',
+      category: query.category ?? '',
+      sort: query.sort ?? (kind === 'fatwa' || (kind === null && query.q) ? 'relevance' : 'newest'),
+      page: String(page),
+    })}`;
+
+  return (
+    <Frame>
+      <div className="c6-intro">
+        <div>
+          <span className="eyebrow">المكتبة العلمية</span>
+          <h1>{title}</h1>
+          <p>
+            {kind === 'fatwa'
+              ? 'ابحث في الأسئلة والأجوبة الموثقة. النتائج ذات الصلة ليست بالضرورة جوابًا مطابقًا لحالتك.'
+              : kind === 'video'
+                ? 'محاضرات ودروس مرئية مصنفة داخل سلاسل وأقسام واضحة.'
+                : 'تصفح المواد حسب التخصص أو ابحث عن عنوان محدد.'}
+          </p>
+        </div>
+      </div>
+
+      {visualCats.length > 0 && (
+        <div className="c6-categories">
+          {visualCats.slice(0, 8).map(x => (
+            <Link
+              key={x.id}
+              className="section-card"
+              href={`${path}?${new URLSearchParams({
+                q: query.q ?? '',
+                category: x.id,
+                sort: query.sort ?? (kind === 'fatwa' || (kind === null && query.q) ? 'relevance' : 'newest'),
+              })}`}
+            >
+              <Art kind="series" src={x.cover} />
+              <div className="c6-card-body">{x.name}</div>
+            </Link>
+          ))}
+        </div>
+      )}
+
+      <ArchiveFilter
+        path={path}
+        query={query}
+        categories={cats.data.map(c => ({ id: String(c.id), name: String(c.name) }))}
+      />
+
+      {typeof query.q === 'string' && query.q.trim() && <Engagement kind="search" target={kind ?? 'all'} />}
+
+      {fatwas && fatwas.rows.length > 0 && (
+        <section className="fatwa-feature">
+          <h2>فتاوى ذات صلة بسؤالك</h2>
+          <Cards rows={fatwas.rows} />
+          <Link href={'/fatwas?' + new URLSearchParams({ q: query.q ?? '', sort: 'relevance' })}>كل نتائج الفتاوى</Link>
+        </section>
+      )}
+
+      {kind === 'fatwa' && query.q && !result.rows.length && (
+        <p className="notice">لم نجد فتوى مطابقة. جرّب كلمات أقل أو تصنيفًا آخر. لا يتم توليد إجابات تلقائية.</p>
+      )}
+
+      <Cards rows={result.rows} />
+
+      <nav className="archive-pages" aria-label="صفحات النتائج">
+        {result.page > 1 && <Link href={link(result.page - 1)}>السابق</Link>}
+        <span>صفحة {result.page}</span>
+        {result.more && <Link href={link(result.page + 1)}>التالي</Link>}
+      </nav>
+    </Frame>
+  );
+}

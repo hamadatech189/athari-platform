@@ -1,1 +1,42 @@
-<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مكتبتي دون إنترنت</title><style>body{font-family:Tahoma,Arial,sans-serif;background:#101e36;color:#f2f6fb;max-width:740px;margin:auto;padding:24px;line-height:1.9}a{color:#e7b780}article{background:#1b304e;padding:18px;border-radius:16px;margin:12px 0}button{font:inherit;color:white;background:#285d89;border:1px solid #7790a8;border-radius:10px;padding:8px 15px;margin:4px}audio{width:100%}</style><h1>مكتبتي دون إنترنت</h1><p>الدروس التي اخترت حفظها على هذا الجهاز. لا تُحفظ الحسابات أو صفحات الإدارة.</p><a href="/">العودة إلى المنصة</a><p id="status" role="status"></p><main id="list"></main><audio id="player" controls preload="none"></audio><script src="/offline-library.js" defer></script></html>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10283d">
+  <title>أنت دون اتصال | تراث الشيخ إمام</title>
+  <style>
+    *{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;background:radial-gradient(circle at 12% 8%,#254b5e 0,transparent 34%),linear-gradient(135deg,#081724,#10283d 58%,#183d50);color:#f8f4e9;max-width:980px;margin:auto;padding:24px;line-height:1.9}.shell{max-width:850px;margin:auto}.hero,.panel{border:1px solid #c7a66a55;background:#ffffff09;border-radius:22px;padding:clamp(18px,4vw,30px);margin:14px 0;box-shadow:0 18px 48px #0003}.seal{width:54px;height:54px;border:1px solid #c7a66a;border-radius:18px;display:grid;place-items:center;color:#e4c98f;font-size:23px}.kicker{color:#e4c98f;font-size:12px;font-weight:bold}h1{font-size:clamp(25px,5vw,38px);margin:7px 0}h2{font-size:19px;color:#e4c98f;margin:0 0 10px}p{color:#d4e0e4;margin:5px 0 12px}a{color:#e4c98f}button{font:inherit;color:#10283d;background:#e4c98f;border:1px solid #c7a66a;border-radius:11px;padding:9px 15px;margin:4px;cursor:pointer;font-weight:bold}.counter{display:flex;align-items:center;justify-content:center;gap:12px}.number{font-size:36px;min-width:75px;text-align:center;font-variant-numeric:tabular-nums}.hint{font-size:12px;color:#b9c6cc}.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.panel{margin:0}.status{display:inline-block;border:1px solid #c7a66a66;color:#e4c98f;padding:4px 10px;border-radius:99px;font-size:12px}article{background:#ffffff0b;padding:18px;border-radius:16px;margin:12px 0;border:1px solid #ffffff18}audio{width:100%;margin-top:10px}#list{margin-top:12px}@media(max-width:650px){body{padding:14px}.row{grid-template-columns:1fr}.hero{border-radius:18px}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div class="seal" aria-hidden="true">✦</div>
+      <span class="kicker">تراث الشيخ إمام بن علي الأثري</span>
+      <h1>أنت الآن دون اتصال بالإنترنت</h1>
+      <p>يمكنك الاستماع إلى الدروس التي حفظتها على هذا الجهاز، أو متابعة وردك من الذكر حتى تعود الشبكة.</p>
+      <span class="status">وضع عدم الاتصال</span>
+    </section>
+    <div class="row">
+      <section class="panel">
+        <h2>مسبحتك الإلكترونية</h2>
+        <div class="counter"><button id="minus" type="button" aria-label="إنقاص العدد">−</button><strong id="count" class="number">0</strong><button id="plus" type="button">سبّح</button></div>
+        <p class="hint">يُحفظ تقدمك على هذا الجهاز تلقائيًا.</p>
+      </section>
+      <section class="panel">
+        <h2>مكتبتك المحفوظة</h2>
+        <p>الدروس التي اخترت حفظها على هذا الجهاز. لا تُحفظ الحسابات أو صفحات الإدارة دون اتصال.</p>
+        <a href="/">العودة إلى المنصة عند عودة الاتصال</a>
+      </section>
+    </div>
+    <p id="status" role="status" class="hint"></p>
+    <main id="list"></main>
+    <audio id="player" controls preload="none"></audio>
+  </main>
+  <script>
+    (()=>{const key='athari-maintenance-dhikr-v1';let n=0;try{n=Math.max(0,Number(localStorage.getItem(key)||0)||0)}catch{}const out=document.getElementById('count');const draw=()=>out.textContent=n.toLocaleString('ar-EG');draw();document.getElementById('plus').onclick=()=>{n++;draw();try{localStorage.setItem(key,String(n))}catch{}if(navigator.vibrate)navigator.vibrate(12)};document.getElementById('minus').onclick=()=>{n=Math.max(0,n-1);draw();try{localStorage.setItem(key,String(n))}catch{}}})();
+  </script>
+  <script src="/offline-library.js" defer></script>
+</body>
+</html>

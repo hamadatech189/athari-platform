@@ -13,4 +13,8 @@ next-env.d.ts
 *.dump
 *.backup
 backups/
+/backup/
 supabase/.temp/
+
+.vercel
+.env*

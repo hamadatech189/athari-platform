@@ -4,6 +4,7 @@ import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {supabase} from '../../lib/supabase';
 import {AuthFrame} from '../auth-frame';
+import {PushControl} from './push-control';
 import {markAllNotificationsRead,markNotificationRead,saveNotificationPreferences} from './actions';
 export const dynamic='force-dynamic';
 
@@ -25,7 +26,7 @@ export default async function Page({searchParams}:{searchParams:Promise<Record<s
   <p>إشعارات داخل المنصة فقط. لا تُرسل رسائل بريد إلكتروني أو رسائل هاتفية من هذه الميزة.</p>
   {query.saved&&<p role="status">تم حفظ تفضيلات الإشعارات.</p>}{query.error&&<p className="auth-error" role="alert">تعذر تنفيذ الطلب. حاول مرة أخرى.</p>}
   {prefResult.error||notificationResult.error?<p className="auth-error" role="alert">تعذر تحميل الإشعارات. قد تحتاج المنصة إلى تحديث قاعدة البيانات.</p>:<>
-   <section className="auth-form"><h2>اختيار ما تريد متابعته</h2><form action={saveNotificationPreferences} className="auth-form">{preferenceLabels.map(([key,label])=><label key={key} style={{display:'flex',alignItems:'center',gap:10}}><input type="checkbox" name={key} defaultChecked={preferences[key]===true} style={{width:18,height:18}}/> {label}</label>)}<button type="submit">حفظ التفضيلات</button></form></section>
+   <PushControl publicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY??''}/><section className="auth-form"><h2>اختيار ما تريد متابعته</h2><form action={saveNotificationPreferences} className="auth-form">{preferenceLabels.map(([key,label])=><label key={key} style={{display:'flex',alignItems:'center',gap:10}}><input type="checkbox" name={key} defaultChecked={preferences[key]===true} style={{width:18,height:18}}/> {label}</label>)}<button type="submit">حفظ التفضيلات</button></form></section>
    <section className="auth-form"><div style={{display:'flex',justifyContent:'space-between',gap:12,alignItems:'center',flexWrap:'wrap'}}><h2>آخر الإشعارات ({unread} غير مقروء)</h2>{unread>0&&<form action={markAllNotificationsRead}><button type="submit">تحديد الكل كمقروء</button></form>}</div>
     {notifications.length?<div>{notifications.map(item=><article key={item.id} style={{padding:'12px 0',borderTop:'1px solid var(--line, #ddd)',opacity:item.read_at?0.72:1}}><div style={{display:'flex',justifyContent:'space-between',gap:12,alignItems:'start'}}><div><strong>{item.title}</strong>{item.body&&<p>{item.body}</p>}<small>{new Date(item.created_at).toLocaleString('ar-EG')}</small></div>{!item.read_at&&<form action={markNotificationRead}><input type="hidden" name="id" value={item.id}/><button type="submit">مقروء</button></form>}</div><Link href={item.href}>فتح المادة</Link></article>)}</div>:<p>لا توجد إشعارات بعد. فعّل التفضيلات التي تهمك وستظهر هنا المواد الجديدة والبث المباشر.</p>}
    </section>

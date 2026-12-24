@@ -1,104 +1,111 @@
 import Link from 'next/link';
 import { Brand } from '@athari/shared/brand';
 import { ThemeToggle } from '@athari/shared/theme-toggle';
-import { identity, identityArt } from '../lib/identity';
+import { identity, identityArt, visualTheme } from '../lib/identity';
 import { DEVELOPER } from '@athari/shared';
 import { supabase } from '../lib/supabase';
-
-const primaryLinks = [
-  { href: '/', label: 'الرئيسية' },
-  { href: '/#sections', label: 'أقسام التراث' },
-  { href: '/books', label: 'الكتب' },
-  { href: '/transcripts', label: 'التفريغات' },
-  { href: '/audio', label: 'الصوتيات' },
-  { href: '/series', label: 'السلاسل' },
-  { href: '/fatwas', label: 'الفتاوى' },
-  { href: '/live', label: 'البث المباشر' },
-];
+import { SiteDrawer } from './site-drawer';
+import { AnnouncementSpotlight } from './announcement-spotlight';
 
 export async function Header() {
-  const [client, branding] = await Promise.all([supabase(), identityArt()]);
-  const { data: { user } } = await client.auth.getUser();
+  const [c, branding, theme] = await Promise.all([supabase(), identityArt(), visualTheme()]);
+  const { data: { user } } = await c.auth.getUser();
   const profile = user
-    ? (await client.from('profiles').select('display_name').eq('id', user.id).maybeSingle()).data
+    ? (await c.from('profiles').select('display_name').eq('id', user.id).maybeSingle()).data
     : null;
-  const unreadResult = user
-    ? await client.from('user_notifications').select('id',{count:'exact',head:true}).eq('user_id',user.id).is('read_at',null)
-    : null;
-  const unreadCount = unreadResult?.error ? 0 : (unreadResult?.count ?? 0);
-  const name = profile?.display_name?.trim()
-    || (typeof user?.user_metadata?.full_name === 'string' ? user.user_metadata.full_name.trim() : '');
+  const { data: announcements } = await c.rpc('active_announcements');
+  const name =
+    profile?.display_name?.trim() ||
+    (typeof user?.user_metadata?.full_name === 'string' ? user.user_metadata.full_name.trim() : '');
 
-  return <>
-    <a className="skip" href="#main">انتقل إلى المحتوى</a>
-    <header className="site-header site-header--premium">
-      <div className="shell site-header__inner">
-        <Link className="site-brand-link" href="/" aria-label="الصفحة الرئيسية">
-          {branding.logo
-            ? <span className="brand brand--premium"><span className="p11-logo" style={{ backgroundImage: `url(${JSON.stringify(branding.logo)})` }} aria-hidden="true"/><span>{branding.name}</span></span>
-            : branding.name === 'تراث الشيخ إمام بن علي الأثري'
-              ? <Brand />
-              : <span className="brand brand--premium"><span className="brand-mark" aria-hidden="true">✦</span><span>{branding.name}</span></span>}
-        </Link>
-        <nav className="site-nav" aria-label="التنقل الرئيسي">
-          {primaryLinks.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}
-          {user
-            ? <><Link className="site-nav__account" href="/account">{name ? `مرحبًا، ${name}` : 'حسابي'}</Link><Link href="/notifications">إشعاراتي{unreadCount>0?` (${unreadCount})`:``}</Link></>
-            : <Link className="site-nav__account" href="/login">تسجيل الدخول</Link>}
-        </nav>
-        <div className="site-header__tools"><ThemeToggle /></div>
-      </div>
-    </header>
-  </>;
+  return (
+    <>
+      <a className="skip" href="#main">انتقل إلى المحتوى</a>
+      <header className="site-header ath-header">
+        <div className="shell header-row ath-header-row">
+          <div className="ath-header-start">
+            <SiteDrawer brandName={branding.name} isSignedIn={Boolean(user)} displayName={name} />
+            <Link href="/" className="ath-brand-link" aria-label="الصفحة الرئيسية">
+              {branding.logo ? (
+                <span className="brand">
+                  <span
+                    className="p81-logo"
+                    style={{ backgroundImage: `url(${JSON.stringify(branding.logo)})` }}
+                    aria-hidden="true"
+                  />
+                  <span className="ath-brand-name">{branding.name}</span>
+                </span>
+              ) : branding.name === 'تراث الشيخ إمام بن علي الأثري' ? (
+                <Brand />
+              ) : (
+                <span className="brand">
+                  <span className="brand-mark" aria-hidden="true">✦</span>
+                  <span className="ath-brand-name">{branding.name}</span>
+                </span>
+              )}
+            </Link>
+          </div>
+
+          <div className="ath-header-actions" role="toolbar" aria-label="أدوات المنصة السريعة">
+            <Link href="/search" className="ath-icon-btn" aria-label="البحث العلمي" title="البحث العلمي">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+            </Link>
+
+            <Link href="/account#notifications" className="ath-icon-btn" aria-label="الإشعارات" title="الإشعارات">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 7h18s-3 0-3-7" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+            </Link>
+
+            <Link
+              href={user ? '/account' : '/login'}
+              className="ath-icon-btn ath-account-btn"
+              aria-label={user ? `حسابي${name ? ` (${name})` : ''}` : 'تسجيل الدخول'}
+              title={user ? `مرحبًا${name ? `، ${name}` : ''}` : 'تسجيل الدخول'}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 20c1.5-4 14.5-4 16 0" />
+              </svg>
+              <span className="ath-account-label">{user ? (name || 'حسابي') : 'دخول'}</span>
+            </Link>
+
+            <div className="ath-desktop-theme">
+              <ThemeToggle />
+            </div>
+          </div>
+        </div>
+      </header>
+      <AnnouncementSpotlight displayStyle={theme.announcement_style} announcements={(announcements ?? []) as { id: string; title: string; body: string | null; target_url: string | null; background_color: string | null; text_color: string | null }[]} />
+    </>
+  );
 }
 
 export async function Footer() {
   const branding = await identity();
-  const socialLabels: Record<string, string> = {
-    youtube: 'YouTube',
-    facebook: 'Facebook',
-    telegram: 'Telegram',
-    website: 'الموقع المرتبط',
-  };
-
-  return <footer className="footer site-footer--premium">
-    <div className="shell site-footer__grid">
-      <div className="site-footer__identity">
-        <span className="site-footer__eyebrow">مكتبة علمية رقمية</span>
-        <h2>{branding.name}</h2>
-        <p>{branding.description}</p>
-        <span className="site-footer__developer">{DEVELOPER}</span>
+  return (
+    <footer className="footer">
+      <div className="shell footer-row">
+        <span>{branding.name} — حقوق المحتوى لأصحابها.</span>
+        <span>{DEVELOPER}</span>
+        <nav aria-label="سياسات المنصة" className="p81-social">
+          <Link href="/privacy">سياسة الخصوصية</Link>
+          <Link href="/terms">شروط الاستخدام</Link>
+          <Link href="/copyright">حقوق المحتوى</Link>
+          <Link href="/contact">التواصل</Link>
+        </nav>
+        <nav aria-label="روابط التواصل" className="p81-social">
+          {Object.entries(branding.links).map(([key, url]) => (
+            <a key={key} href={url} target="_blank" rel="noopener noreferrer">
+              {({ youtube: 'YouTube', facebook: 'Facebook', telegram: 'Telegram', website: 'الموقع المرتبط' } as Record<string, string>)[key] || key}
+            </a>
+          ))}
+        </nav>
       </div>
-      <nav className="site-footer__links" aria-label="روابط المنصة">
-        <h3>استكشف المنصة</h3>
-        <Link href="/books">الكتب</Link>
-        <Link href="/transcripts">التفريغات النصية</Link>
-        <Link href="/audio">الدروس الصوتية</Link>
-        <Link href="/video">الدروس المرئية</Link>
-        <Link href="/series">السلاسل العلمية</Link>
-        <Link href="/fatwas">الفتاوى</Link>
-      </nav>
-      <nav className="site-footer__links" aria-label="المعلومات والسياسات">
-        <h3>معلومات</h3>
-        <Link href="/about">عن المنصة</Link>
-        <Link href="/contact">التواصل</Link>
-        <Link href="/privacy">سياسة الخصوصية</Link>
-        <Link href="/terms">شروط الاستخدام</Link>
-        <Link href="/copyright">حقوق المحتوى</Link>
-      </nav>
-      <div className="site-footer__links">
-        <h3>تابع المنصة</h3>
-        <div className="site-footer__social">
-          {Object.entries(branding.links).map(([key, url]) => socialLabels[key] && url
-            ? <a key={key} href={url} target="_blank" rel="noopener noreferrer">{socialLabels[key]}</a>
-            : null)}
-        </div>
-        <Link className="site-footer__library-link" href="/library">افتح مكتبتي الشخصية</Link>
-      </div>
-    </div>
-    <div className="shell site-footer__bottom">
-      <span>حقوق المحتوى لأصحابها، وتُحفظ نسبته إلى مصادره.</span>
-      <span>© {new Date().getFullYear()} {branding.name}</span>
-    </div>
-  </footer>;
+    </footer>
+  );
 }

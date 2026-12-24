@@ -1,3 +1,13 @@
-.auth-form {display:grid;gap:14px;margin-top:20px} .auth-form label {display:grid;gap:5px;font-weight:600} .auth-form input {width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text);font:inherit} .auth-form button,.auth-button {background:#123d32;color:white;border:0;border-radius:9px;padding:11px 18px;font:inherit;cursor:pointer} .auth-links {display:flex;gap:15px;flex-wrap:wrap;margin-top:16px;text-decoration:underline} .auth-error {color:#b45309;font-weight:600;overflow-wrap:anywhere} .auth-secret {overflow-wrap:anywhere;direction:ltr;user-select:all}
-
-.auth-form button,.auth-button{background:var(--primary)!important}
+.auth-form {display:grid;gap:16px;margin-top:20px}
+.auth-form label,.auth-field label {display:block;margin-bottom:6px;font-weight:600;font-size:14px}
+.auth-input-wrap {position:relative;display:flex;align-items:center}
+.auth-input-icon {position:absolute;inset-inline-start:13px;color:var(--muted);pointer-events:none}
+.auth-form input,.auth-field input {width:100%;min-height:46px;padding:11px 14px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--text);font:inherit}
+.auth-input-wrap input {padding-inline-start:40px;padding-inline-end:42px}
+.auth-eye-btn {position:absolute;inset-inline-end:8px;display:inline-grid;place-items:center;width:34px;height:34px;border:0;border-radius:8px;background:transparent!important;color:var(--muted)!important;padding:0;cursor:pointer}
+.auth-submit-btn,.auth-form button[type='submit'],.auth-button {display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;background:var(--primary)!important;color:#fff;border:0;border-radius:11px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer}
+.auth-links {display:flex;gap:15px;flex-wrap:wrap;margin-top:16px;text-decoration:underline}
+.auth-alert--error,.auth-error {display:flex;align-items:center;gap:8px;padding:11px 14px;border-radius:10px;background:rgb(180 83 9 / 10%);border:1px solid rgb(180 83 9 / 30%);color:var(--danger,#b45309);font-weight:600;overflow-wrap:anywhere}
+.auth-secret {overflow-wrap:anywhere;direction:ltr;user-select:all}
+.edu-spin {animation:edu-spin 1s linear infinite}
+@keyframes edu-spin {to{transform:rotate(360deg)}}

@@ -81,5 +81,5 @@ test('private account, library, notification and authentication pages are explic
     'apps/public/app/forgot-password/page.tsx',
     'apps/public/app/reset-password/page.tsx',
     'apps/public/app/search/page.tsx',
-  ])assert.match(read(path),/import \{noIndex\} from '\.\.\/\.\.\/lib\/seo';[\s\S]*?export const metadata=noIndex;/,path);
+  ])assert.match(read(path),/noIndex[\s\S]*?export const metadata\s*=\s*noIndex/,path);
 });

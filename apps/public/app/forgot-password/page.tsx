@@ -2,6 +2,14 @@ import {noIndex} from '../../lib/seo';
 export const metadata=noIndex;
 import Link from 'next/link';
 import {AuthFrame} from '../auth-frame';
-import {reset} from '../auth-actions';
-
-export default async function Page({searchParams}:{searchParams:Promise<Record<string,string|undefined>>}){const q=await searchParams;return <AuthFrame title="استعادة الحساب">{q.error&&<p className="auth-error" role="alert">تعذر إتمام الطلب. تحقق من البيانات أو حاول لاحقًا.</p>}{q.sent&&<p role="status">إذا كان الطلب متاحًا ستصلك رسالة على بريدك الإلكتروني.</p>}{q.changed&&<p role="status">تم تغيير كلمة المرور. سجل الدخول من جديد.</p>}<form className="auth-form" action={reset}><label>البريد الإلكتروني<input name="email" type="email" required autoComplete="email"/></label><button type="submit">استعادة الحساب</button></form><div className="auth-links"><Link href="/">الرئيسية</Link><Link href="/login">الدخول</Link></div></AuthFrame>;}
+import {reset,verifyRecoveryCode} from '../auth-actions';
+export default async function Page({searchParams}:{searchParams:Promise<Record<string,string|undefined>>}){
+ const q=await searchParams;
+ return <AuthFrame title="استعادة كلمة المرور">
+ {q.error&&<p className="auth-error" role="alert">تعذر إتمام الطلب. تحقق من البريد ورمز التحقق وحاول مجددًا.</p>}
+ {q.sent?<><p role="status">إذا كان البريد مسجلًا، فستصلك رسالة تحتوي على رمز الاستعادة.</p>
+ <form className="auth-form" action={verifyRecoveryCode}><label>البريد الإلكتروني<input name="email" type="email" required autoComplete="email"/></label><label>رمز التحقق المرسل إلى بريدك<input name="token" inputMode="numeric" autoComplete="one-time-code" required minLength={6} maxLength={12} pattern="[0-9]{6,12}"/></label><button type="submit">التحقق من الرمز</button></form><Link href="/forgot-password">طلب إرسال رمز جديد</Link></>:
+ <form className="auth-form" action={reset}><label>البريد الإلكتروني<input name="email" type="email" required autoComplete="email"/></label><button type="submit">إرسال رمز الاستعادة</button></form>}
+ <div className="auth-links"><Link href="/">الرئيسية</Link><Link href="/login">العودة لتسجيل الدخول</Link></div>
+ </AuthFrame>;
+}

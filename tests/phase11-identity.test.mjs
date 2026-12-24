@@ -10,8 +10,8 @@ const chrome = read('../apps/public/app/site-chrome.tsx');
 const css = read('../apps/public/app/globals.css');
 const layout = read('../apps/public/app/layout.tsx');
 
-test('Phase 11 uses the approved navy, ivory, bronze and burgundy palette in both themes', () => {
-  for (const value of ['#101827', '#f3eee5', '#b58b58', '#633d4a']) assert.ok(tokens.toLowerCase().includes(value));
+test('Shared tokens use the navy, ivory and gold palette in both themes', () => {
+  for (const value of ['#10283d', '#b58b45', '#f8f6ef', '#0b1b29', '#e2c38e']) assert.ok(tokens.toLowerCase().includes(value));
   assert.match(tokens, /:root\[data-theme='dark'\]/);
   assert.match(layout, /<html lang="ar" dir="rtl"/);
 });
@@ -26,23 +26,24 @@ test('homepage keeps live archive data and uses the redesigned editorial section
   assert.match(home, /home-shortcuts/);
   assert.match(home, /home-fatwa/);
   assert.match(home, /home-sections/);
-  assert.match(home, /list\('transcript', \{\}, 3\)/);
-  assert.match(home, /أحدث التفريغات/);
+  assert.match(home, /transcripts:\s*'transcript'/);
+  assert.match(home, /Promise\.all\(SECTIONS\.map/);
+  assert.match(home, /<Cards rows=\{groups\[i\]\.rows\}/);
   assert.doesNotMatch(home, /fake|demo data|بيانات تجريبية/i);
 });
 
 test('site chrome retains authenticated account navigation, theme control and developer credit', () => {
-  assert.match(chrome, /client\.auth\.getUser\(\)/);
+  assert.match(chrome, /const\s*\[\s*(\w+)[^\]]*\]\s*=\s*await\s+Promise\.all\(\[\s*supabase\(\)[\s\S]*?\b\1\.auth\.getUser\(\)/);
   assert.match(chrome, /ThemeToggle/);
   assert.match(chrome, /DEVELOPER/);
-  assert.match(chrome, /site-footer__links/);
+  assert.match(chrome, /shell footer-row/);
   assert.match(chrome, /privacy/);
   assert.match(chrome, /terms/);
 });
 
 test('new responsive design respects reduced motion and small screens', () => {
-  assert.match(css, /@media \(max-width: 700px\)/);
-  assert.match(css, /@media \(max-width: 420px\)/);
-  assert.match(css, /prefers-reduced-motion: reduce/);
-  assert.match(css, /overflow-x: auto/);
+  assert.match(css, /@media\s*\(max-width:\s*640px\)/);
+  assert.match(css, /@media\s*\(max-width:\s*460px\)/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(css, /overflow(?:-x)?:\s*auto/);
 });

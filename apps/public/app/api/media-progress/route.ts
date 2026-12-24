@@ -6,6 +6,7 @@ const headers={'Cache-Control':'private, no-store'};
 function sameOrigin(req:Request){return req.headers.get('origin')===new URL(req.url).origin;}
 
 export async function GET(request:Request){
+  const archiveClient=await archive();
   const client=await supabase();
   const {data:{user},error:userError}=await client.auth.getUser();
   if(userError||!user)return Response.json({error:'يلزم تسجيل الدخول'},{status:401,headers});
@@ -20,7 +21,7 @@ export async function GET(request:Request){
   if(error)return Response.json({error:'تعذر تحميل سجل الوسائط'},{status:503,headers});
   const ids=(data??[]).map(x=>x.content_id);
   if(!ids.length)return Response.json({items:[]},{headers});
-  const visible=await archive().from('content_items').select('id,kind,title,slug,summary').in('id',ids).in('kind',['audio','video','clip']).eq('status','Published').is('deleted_at',null).or('published_at.is.null,published_at.lte.now');
+  const visible=await archiveClient.from('content_items').select('id,kind,title,slug,summary').in('id',ids).in('kind',['audio','video','clip']).eq('status','Published').is('deleted_at',null).or('published_at.is.null,published_at.lte.now');
   if(visible.error)return Response.json({error:'تعذر تحميل بيانات المواد'},{status:503,headers});
   const byId=new Map((visible.data??[]).map(x=>[x.id,x]));
   const items=(data??[]).flatMap(progress=>{const content=byId.get(progress.content_id);return content?[{...progress,content}]:[];});
@@ -28,6 +29,7 @@ export async function GET(request:Request){
 }
 
 export async function POST(request:Request){
+  const archiveClient=await archive();
   if(!sameOrigin(request))return Response.json({error:'طلب غير مسموح'},{status:403,headers});
   const raw=await request.text();
   if(raw.length>2048)return Response.json({error:'الطلب أكبر من المسموح'},{status:413,headers});
@@ -43,7 +45,7 @@ export async function POST(request:Request){
   const client=await supabase();
   const {data:{user},error:userError}=await client.auth.getUser();
   if(userError||!user)return Response.json({error:'يلزم تسجيل الدخول'},{status:401,headers});
-  const visible=await archive().from('content_items').select('kind').eq('id',value.content_id).in('kind',['audio','video','clip']).eq('status','Published').is('deleted_at',null).or('published_at.is.null,published_at.lte.now').maybeSingle();
+  const visible=await archiveClient.from('content_items').select('kind').eq('id',value.content_id).in('kind',['audio','video','clip']).eq('status','Published').is('deleted_at',null).or('published_at.is.null,published_at.lte.now').maybeSingle();
   if(visible.error||!visible.data)return Response.json({error:'المادة غير متاحة'},{status:404,headers});
   const {error}=await client.from('media_progress').upsert({
     user_id:user.id,content_id:value.content_id,position_seconds:position,duration_seconds:duration,updated_at:new Date().toISOString()

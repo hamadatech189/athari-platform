@@ -1,4 +1,23 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {supabase} from '../../../lib/supabase';
 import {siteUrl} from '../../../lib/site-url';
-export async function GET(request:NextRequest){const code=request.nextUrl.searchParams.get('code');const recovery=request.nextUrl.searchParams.get('mode')==='recovery';const c=await supabase();if(code){const {error}=await c.auth.exchangeCodeForSession(code);if(!error)return NextResponse.redirect(siteUrl(recovery?'/reset-password':'/account'));}return NextResponse.redirect(siteUrl('/login?error=1'));}
+import {profileComplete,profileFields} from '../../../lib/member-profile';
+
+export async function GET(request:NextRequest){
+ const code=request.nextUrl.searchParams.get('code');
+ const recovery=request.nextUrl.searchParams.get('mode')==='recovery';
+ const c=await supabase();
+ if(code){
+  const {error}=await c.auth.exchangeCodeForSession(code);
+  if(!error){
+   if(recovery)return NextResponse.redirect(siteUrl('/reset-password'));
+   const {data:{user}}=await c.auth.getUser();
+   if(user){
+    const {data:profile}=await c.from('profiles').select(profileFields).eq('id',user.id).maybeSingle();
+    if(!profileComplete(profile))return NextResponse.redirect(siteUrl('/account?complete=1'));
+   }
+   return NextResponse.redirect(siteUrl('/account'));
+  }
+ }
+ return NextResponse.redirect(siteUrl('/login?error=1'));
+}
