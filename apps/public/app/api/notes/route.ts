@@ -10,7 +10,6 @@ export async function GET(request: Request) {
 
   const url = new URL(request.url);
   const contentId = url.searchParams.get('content_id');
-  const lessonId = url.searchParams.get('lesson_id');
 
   let query = client
     .from('lesson_notes')
@@ -20,7 +19,6 @@ export async function GET(request: Request) {
     .limit(100);
 
   if (contentId && uuid.test(contentId)) query = query.eq('content_id', contentId);
-  if (lessonId && uuid.test(lessonId)) query = query.eq('course_lesson_id', lessonId);
 
   const { data, error } = await query;
   if (error) return Response.json({ notes: [] }, { headers });
@@ -37,25 +35,23 @@ export async function POST(request: Request) {
 
   const body = await request.json().catch(() => null) as {
     content_id?: unknown;
-    course_lesson_id?: unknown;
     timestamp_seconds?: unknown;
     note_text?: unknown;
   } | null;
 
   const contentId = typeof body?.content_id === 'string' && uuid.test(body.content_id) ? body.content_id : null;
-  const lessonId = typeof body?.course_lesson_id === 'string' && uuid.test(body.course_lesson_id) ? body.course_lesson_id : null;
   const noteText = typeof body?.note_text === 'string' ? body.note_text.trim() : '';
   const ts = typeof body?.timestamp_seconds === 'number' && Number.isFinite(body.timestamp_seconds) && body.timestamp_seconds >= 0
     ? Math.floor(body.timestamp_seconds)
     : null;
 
-  if ((!contentId && !lessonId) || noteText.length < 1 || noteText.length > 4000) {
+  if (!contentId || noteText.length < 1 || noteText.length > 4000) {
     return Response.json({ error: 'بيانات الملاحظة غير صالحة' }, { status: 400, headers });
   }
 
   const { data, error } = await client
     .from('lesson_notes')
-    .insert({ user_id: user.id, content_id: contentId, course_lesson_id: lessonId, timestamp_seconds: ts, note_text: noteText })
+    .insert({ user_id: user.id, content_id: contentId, timestamp_seconds: ts, note_text: noteText })
     .select('id,content_id,course_lesson_id,timestamp_seconds,note_text,created_at')
     .single();
   if (error) return Response.json({ error: 'تعذر حفظ الملاحظة' }, { status: 500, headers });
