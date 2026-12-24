@@ -71,6 +71,10 @@ export async function createStaffAccount(form:FormData){
   if(!cleanupFailed){
    const {error:rollbackError}=await admin.auth.admin.deleteUser(uid);
    if(rollbackError)console.error('STAFF_ROLLBACK_FAILED',uid,rollbackError.message);
+  }else{
+   // Never leave an active account after a failed rollback.
+   const {error:banError}=await admin.auth.admin.updateUserById(uid,{ban_duration:'876000h'});
+   if(banError)console.error('STAFF_DISABLE_FAILED',uid,banError.message);
   }
   console.error('STAFF_PROVISION_FAILED',e instanceof Error?e.message:'Database failure');
   redirect('/administrators?error=database');
