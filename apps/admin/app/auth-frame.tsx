@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { Brand } from '@athari/shared/brand';
 import { ThemeToggle } from '@athari/shared/theme-toggle';
 import './auth.css';
@@ -9,7 +8,7 @@ export function AuthFrame({title,children}:{title:string;children:ReactNode}) {
   <div className="admin-auth-card">
    <aside className="admin-auth-visual">
     <div className="admin-auth-brand"><Brand/></div>
-    <div className="admin-auth-portrait"><Image src="/sheikh-imam-home.webp" alt="تراث الشيخ إمام بن علي الأثري" fill sizes="(max-width:800px) 190px, 300px" priority /></div>
+    <div className="admin-auth-portrait" role="img" aria-label="صورة الشيخ إمام بن علي الأثري" />
     <span className="admin-auth-kicker">بوابة إدارة التراث العلمي</span>
     <h2>إدارة دقيقة، ونشر علمي موثوق</h2>
     <p>مساحة مخصصة للمشرفين المعتمدين لإدارة الكتب والدروس والفتاوى والمواد العلمية.</p>
