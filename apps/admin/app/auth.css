@@ -37,3 +37,5 @@
 :root[data-theme='dark'] .admin-auth-stage{background:radial-gradient(circle at 10% 20%,rgba(181,139,69,.09),transparent 38%),var(--bg)}
 @media(max-width:800px){.admin-auth-card{grid-template-columns:1fr;max-width:600px}.admin-auth-visual{min-height:270px;padding:75px 25px 25px}.admin-auth-portrait{width:140px;aspect-ratio:1/1}.admin-auth-form-panel{padding:25px}}
 @media(prefers-reduced-motion:reduce){.admin-auth-card *{animation:none!important;transition:none!important}}
+
+.admin-auth-portrait{background:#132d40 url('https://imam-alathri.cc/sheikh-imam-home.webp') center 15%/cover no-repeat}
