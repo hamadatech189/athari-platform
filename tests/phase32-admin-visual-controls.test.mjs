@@ -29,7 +29,7 @@ test('public theme reader validates stored colors and safely falls back to defau
 test('public root layout applies theme tokens and presentation choices',()=>{
  const layout=read('apps/public/app/layout.tsx');
  assert.match(layout,/visualTheme/);
- for(const token of ['--primary','--gold','--surface','--bg','--text','--muted','--radius']) assert.ok(layout.includes(token),token);
+ for(const token of ['--site-light-primary','--site-light-gold','--site-light-surface','--site-light-bg','--site-light-text','--site-light-muted','--radius']) assert.ok(layout.includes(token),token);
  assert.match(layout,/data-announcement-style/);
  const css=read('apps/public/app/globals.css');
  assert.match(css,/data-font="serif"/);
