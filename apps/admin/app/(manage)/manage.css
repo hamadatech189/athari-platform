@@ -244,3 +244,21 @@
 .manage-shell :is(button,input,select,textarea){max-width:100%}
 @media(max-width:600px){.manage-main .m-grid{grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr))}.manage-main .m-page-heading{flex-wrap:wrap}.manage-main .m-actions>*{max-width:100%}.manage-main .m-table table{min-width:540px}}
 @media(forced-colors:active){.manage-nav a.is-active,.manage-nav-group-links a.is-active{outline:2px solid Highlight}.manage-shell :is(a,button,input):focus-visible{outline:2px solid Highlight}}
+
+/* Dark/light contrast for admin forms and primary actions. */
+.manage-main :is(input,select,textarea) {
+  color:var(--text);
+  background:var(--surface);
+  border-color:var(--line);
+}
+.manage-main :is(input,select,textarea)::placeholder{color:var(--muted);opacity:1}
+.manage-main :is(select,option){background:var(--surface);color:var(--text)}
+.manage-main .m-card{color:var(--text)}
+.manage-main :is(button[type="submit"],.m-btn){color:#fff}
+:root[data-theme='dark'] .manage-main :is(button[type="submit"],.m-btn){color:#10283d}
+:root[data-theme='dark'] .manage-nav-footer form button{color:#10283d}
+.manage-nav .manage-nav-search input{background:#f8f6ef;color:#10283d}
+.manage-nav .manage-nav-search input::placeholder{color:#4c5662;opacity:1}
+@media(prefers-reduced-motion:reduce){
+ .manage-shell :is(button,a,details){transition:none!important;animation:none!important}
+}

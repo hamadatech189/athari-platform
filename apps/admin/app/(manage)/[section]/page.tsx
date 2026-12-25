@@ -8,7 +8,8 @@ import {taxonomy,homepage,series,episode,linkEpisode,updateEpisode,unlinkEpisode
 import {FilePicker} from '../file-picker';
 import {PlatformReports} from '../platform-reports';
 import {PlatformUsers} from '../platform-users';
-import {createStaffAccount} from '../staff-actions';
+import {createStaffAccount,removeStaffAccess} from '../staff-actions';
+import {StaffPermissionEditor} from '../staff-permissions';
 import {MediaBulkUpload} from '../media-bulk-upload';
 import {r2Config,signR2} from '../../../lib/r2-sign.mjs';
 
@@ -89,11 +90,13 @@ async function AdministratorsPage({sp}:{sp:Params}){
  const accounts=(checked(await c.rpc('admin_team_accounts'))??[]) as AdminAccountRow[];
  const roles=isOwner?((checked(await c.rpc('admin_roles_catalog'))??[]) as AdminRoleRow[]):[];
  const assignable=roles.filter(r=>r.assignable&&r.slug!=='owner');
+ const selected=isOwner?accounts.find(x=>x.id===scalar(sp.staff)&&x.role_slug!=='owner'):undefined;
  return <><h1>إدارة المشرفين والصلاحيات</h1><Notice params={sp}/>
  {!isOwner&&<section className="m-card"><h2>فريق الإدارة</h2><p>إنشاء المشرفين وإسناد الأدوار متاح لمالك المنصة فقط.</p></section>}
  {isOwner&&<section className="m-card"><h2>إضافة مشرف مباشرة</h2>
   <p className="m-muted">لا يُرسل بريد إلكتروني ولا رابط دعوة. أدخل بيانات المشرف وكلمة المرور الأولية ثم شاركها معه عبر قناة آمنة. يُلزم بتغييرها بعد إعداد التحقق الثنائي.</p>
   {sp.created&&<p role="status" className="m-ok">أُنشئ حساب المشرف بنجاح وأصبح جاهزًا لتسجيل الدخول.</p>}
+  {sp.removed&&<p role="status" className="m-ok">تم إلغاء وصول المشرف للإدارة مع الاحتفاظ بالمواد العلمية وسجل النشاط.</p>}
   {sp.error&&<p role="alert" className="m-error">تعذر إنشاء الحساب. تحقق من اسم المستخدم وكلمة المرور والدور، أو من إعدادات خدمة المصادقة.</p>}
   <form action={createStaffAccount} className="m-form">
    <label>اسم المشرف<input name="name" autoComplete="off" minLength={2} maxLength={160} required/></label>
@@ -103,7 +106,17 @@ async function AdministratorsPage({sp}:{sp:Params}){
    <button type="submit">إضافة المشرف</button>
   </form>
  </section>}
- <section className="m-card"><h2>المسؤولون الحاليون</h2><div className="m-table"><table><thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الحالة</th><th>آخر دخول</th><th>تعديل الإسناد</th></tr></thead><tbody>{accounts.map(a=><tr key={a.id}><td>{a.display_name||'—'}</td><td>{a.email}</td><td>{a.role_name??a.role_slug??'—'}</td><td>{a.active?'نشط':'موقوف'}</td><td>{a.last_sign_in_at?new Date(a.last_sign_in_at).toLocaleString('ar-EG'):'—'}</td><td>{a.role_slug==='owner'?<strong>محمي</strong>:isOwner?<form action={assignAdminRole} className="m-form"><input type="hidden" name="user_id" value={a.id}/><select name="role_id" defaultValue={roles.find(r=>r.slug===a.role_slug)?.id??''} required>{assignable.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select><select name="active" defaultValue={a.active?'true':'false'}><option value="true">تفعيل</option><option value="false">تعطيل</option></select><button>حفظ</button></form>:<span>للقراءة فقط</span>}</td></tr>)}</tbody></table>{!accounts.length&&<p>لا يوجد مسؤولون مسجلون.</p>}</div></section>
+ <section className="m-card"><h2>المسؤولون الحاليون</h2><div className="m-table"><table><thead><tr><th>الاسم</th><th>اسم المستخدم / البريد</th><th>الدور</th><th>الحالة</th><th>آخر دخول</th><th>تعديل الإسناد</th></tr></thead><tbody>{accounts.map(a=><tr key={a.id}><td>{a.display_name||'—'}</td><td dir="ltr">{a.email.endsWith('@staff.imam-alathri.cc')?a.email.slice(0,-'@staff.imam-alathri.cc'.length):a.email}</td><td>{a.role_name??a.role_slug??'—'}</td><td>{a.active?'نشط':'موقوف'}</td><td>{a.last_sign_in_at?new Date(a.last_sign_in_at).toLocaleString('ar-EG'):'—'}</td><td>{a.role_slug==='owner'?<strong>محمي</strong>:isOwner?<><form action={assignAdminRole} className="m-form"><input type="hidden" name="user_id" value={a.id}/><select name="role_id" defaultValue={roles.find(r=>r.slug===a.role_slug)?.id??''} required>{assignable.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select><select name="active" defaultValue={a.active?'true':'false'}><option value="true">تفعيل</option><option value="false">تعطيل</option></select><button>حفظ الدور والحالة</button><Link href={`/administrators?staff=${a.id}`}>تخصيص صلاحياته</Link></form>
+ <details className="m-card"><summary>إزالة المشرف من الإدارة</summary>
+  <form action={removeStaffAccess} className="m-form">
+   <input type="hidden" name="user_id" value={a.id}/>
+   <p>سيُمنع هذا الحساب من الدخول وتُلغى جميع صلاحياته الإدارية، ولن تُحذف المواد العلمية أو السجلات التي أنشأها.</p>
+   <label><input type="checkbox" name="confirm" required/> أؤكد إلغاء صلاحيات هذا المشرف</label>
+   <button type="submit">تأكيد إزالة المشرف</button>
+  </form>
+ </details></>:<span>للقراءة فقط</span>}</td></tr>)}</tbody></table>{!accounts.length&&<p>لا يوجد مسؤولون مسجلون.</p>}</div></section>
+ {isOwner&&selected&&<StaffPermissionEditor userId={selected.id} name={selected.display_name||selected.email}
+  basePermissions={roles.find(r=>r.slug===selected.role_slug)?.permissions??[]}/>}
 </>;
 }
 
