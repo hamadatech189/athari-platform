@@ -34,7 +34,9 @@ returns boolean language sql stable security definer set search_path='' as $$
  end
 $$;
 revoke all on function athari_private.admin_has_permission(text) from public,anon,authenticated;
-grant execute on function athari_private.admin_has_permission(text) to authenticated;
+-- Public content RLS evaluates this private helper even for anonymous readers.
+-- Anonymous calls always return false; the helper is not in an exposed API schema.
+grant execute on function athari_private.admin_has_permission(text) to authenticated,anon;
 
 create or replace function public.admin_my_permissions()
 returns text[] language sql stable security definer set search_path='' as $$
