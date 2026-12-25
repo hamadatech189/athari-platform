@@ -91,6 +91,27 @@ Deno.serve(async req=>{
    return json({error:'database'},503);
   }
  }
+ if(input.action==='retire'){
+  if(assignment.role!=='OWNER')return json({error:'not_owner'},403);
+  const id=typeof input.user_id==='string'?input.user_id:'';
+  if(!uuidPattern.test(id)||id===user.id)return json({error:'invalid_target'},403);
+  const {data:target,error:targetError}=await admin.from('user_roles')
+   .select('role,active').eq('user_id',id).maybeSingle();
+  if(targetError||!target||target.role!=='PUBLISHER')return json({error:'invalid_target'},403);
+  // Suspend new logins first. Existing JWTs lose admin privileges when
+  // the role row is deleted; authored scientific content remains intact.
+  const {error:banError}=await admin.auth.admin.updateUserById(id,{ban_duration:'876000h'});
+  if(banError)return json({error:'database'},503);
+  const {error:revokeError}=await admin.from('user_roles').delete().eq('user_id',id);
+  if(revokeError)return json({error:'database'},503);
+  const {error:staffError}=await admin.from('admin_staff_accounts').delete().eq('user_id',id);
+  if(staffError)return json({error:'database'},503);
+  await admin.from('audit_logs').insert({
+   actor_id:user.id,action:'REMOVE_STAFF_ACCESS',table_name:'user_roles',
+   new_data:{user_id:id,access:'revoked',auth_login:'banned'}
+  });
+  return json({ok:true});
+ }
  if(input.action==='rotate'){
   const password=typeof input.password==='string'?input.password:'';
   if(password.length<12||password.length>72)return json({error:'invalid_fields'},400);
