@@ -25,7 +25,7 @@ export default async function Page({
   return (
     <AuthFrame
       title="تسجيل الدخول"
-      subtitle="سجّل دخولك لمتابعة دوراتك، محاضراتك، اختباراتك، ومكتبتك العلمية."
+      subtitle="مرحبًا بعودتك؛ تابع محفوظاتك ودروسك وقراءتك في مكتبتك العلمية."
     >
       {q.oauth_error && (
         <p className="auth-error" role="alert">

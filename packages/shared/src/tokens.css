@@ -67,3 +67,7 @@
   --error: #ff8a80;
   --outline: #e2c38e;
 }
+
+/* Palette contract: surface and text stay readable in either mode. */
+:root{--bg:#f6f3ec;--action-bg:#173d56;--action-text:#fff;--focus-ring:#b58b45}
+:root[data-theme='dark']{--bg:#0b1824;--action-bg:#d9b978;--action-text:#10283d;--focus-ring:#e2c38e}
