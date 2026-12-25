@@ -67,13 +67,13 @@ export default async function Home(){const db=await archive();const [branding,ca
         <Link href="/ask-fatwa"><span aria-hidden="true">✉</span><span>أرسل سؤالًا شرعيًا</span></Link>
       </nav>
 
-      {(scholar.short_bio||scholar.biography||scholar.portrait) && (
-        <section className="home-scholar section-block" aria-labelledby="home-scholar-title">
-          {scholar.portrait && <Art kind="scholar" src={scholar.portrait} />}
+      {(
+        <section className="home-scholar section-block" aria-labelledby="home-scholar-title"><div className="home-scholar-crest" aria-hidden="true">۞</div>
+          <div className="home-scholar-photo"><Image src="/sheikh-imam-home.webp" alt="الشيخ إمام بن علي الأثري" fill sizes="(max-width:640px) 240px, 320px" className="home-scholar-img"/>{scholar.portrait && <span className="home-scholar-secondary"><Art kind="scholar" src={scholar.portrait} /></span>}</div>
           <div>
             {scholar.title && <span className="eyebrow">{scholar.title}</span>}
             <h2 id="home-scholar-title">{scholar.name}</h2>
-            {scholar.short_bio && <p>{scholar.short_bio}</p>}
+            <p>{scholar.short_bio || "صفحة التعريف بالشيخ تجمع سيرته العلمية وما يُنشر من دروسه ومؤلفاته وفتاواه."}</p><div className="home-scholar-links"><Link href="/about">عن الشيخ والمنصة ←</Link><Link href="/audio">استمع إلى الدروس ←</Link></div>
             {scholar.biography && (
               <details>
                 <summary>نبذة تعريفية موسعة</summary>
