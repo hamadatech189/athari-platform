@@ -31,7 +31,7 @@ test('owner and system-critical permissions are not individually delegable',()=>
   assert.ok(sql.includes(key),key);
   assert.ok(view.includes(key),key);
  }
- assert.match(view,/mode="mode"/);
+ assert.match(view,/name="mode"/);
  assert.match(view,/value="inherit"/);
  assert.match(view,/value="allow"/);
  assert.match(view,/value="deny"/);
