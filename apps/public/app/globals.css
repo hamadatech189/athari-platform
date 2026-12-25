@@ -672,8 +672,8 @@ html[data-theme='dark'] .home-scholar summary{color:var(--accent-text)}
 .home-scholar-links a+a{background:var(--surface);color:var(--accent-text);border:1px solid var(--line)}
 .p81-page{animation:ath-page-enter .4s cubic-bezier(.22,1,.36,1) both}
 @keyframes ath-page-enter{from{opacity:.5;transform:translateY(9px)}to{opacity:1;transform:none}}
-.ath-reveal-ready{animation:ath-section-appear .7s cubic-bezier(.22,1,.36,1) both}
+.ath-reveal-ready{opacity:.15;transform:translateY(16px);transition:opacity .65s ease,transform .65s cubic-bezier(.22,1,.36,1)}
 @keyframes ath-section-appear{from{opacity:.5;transform:translateY(17px)}to{opacity:1;transform:none}}
-.ath-reveal-ready.ath-in-view{animation:none}
+.ath-reveal-ready.ath-in-view{opacity:1;transform:none}
 @media(max-width:640px){.home-scholar{grid-template-columns:1fr;gap:18px;padding:22px}.home-scholar-photo{width:min(240px,75%);margin-inline:auto}.home-scholar h2{font-size:25px}.ath-home-hero::after{inset:8px}}
-@media(prefers-reduced-motion:reduce){.p81-page,.ath-reveal-ready{animation:none!important}.ath-home-section-card,.ath-home-shortcuts a{transition:none!important;transform:none!important}}
+@media(prefers-reduced-motion:reduce){.p81-page,.ath-reveal-ready{animation:none!important;opacity:1!important;transform:none!important;transition:none!important}.ath-home-section-card,.ath-home-shortcuts a{transition:none!important;transform:none!important}}
