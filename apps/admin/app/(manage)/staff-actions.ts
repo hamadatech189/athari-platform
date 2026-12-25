@@ -25,3 +25,15 @@ export async function createStaffAccount(form:FormData){
  if(error||data?.ok!==true)redirect('/administrators?error=provision');
  redirect('/administrators?created=1');
 }
+
+export async function removeStaffAccess(form:FormData){
+ const owner=await requireOwner();
+ const user_id=String(form.get('user_id')??'');
+ if(form.get('confirm')!=='on'||!z.string().uuid().safeParse(user_id).success||
+    user_id===owner.user.id)redirect('/administrators?error=remove');
+ const {data,error}=await owner.c.functions.invoke('staff-management',{
+  body:{action:'retire',user_id}
+ });
+ if(error||data?.ok!==true)redirect('/administrators?error=remove');
+ redirect('/administrators?removed=1');
+}
