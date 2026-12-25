@@ -10,7 +10,7 @@ test('public scholar profile is read only from the public site setting and valid
  assert.match(identity,/portrait\?\.mime_type\.startsWith\('image\/'\)/);
 });
 
-test('homepage only renders the scholar profile when biography or portrait data exists',async()=>{
+test('homepage always renders a scholar introduction, even before biography data is entered',async()=>{
  const page=await read('apps/public/app/page.tsx');
  assert.match(page,/scholarProfileArt/);
  assert.match(page,/scholar\.short_bio\|\|scholar\.biography\|\|scholar\.portrait/);
