@@ -109,6 +109,7 @@ export default async function Page({params,searchParams}:{params:Promise<{id:str
     {!can(identity,`content.manage.${kind}`)&&<article className="m-card">
       <h2>{str(r,'title')}</h2><p>{str(r,'summary')}</p><div>{str(r,'description')}</div>
       {kind==='fatwa'&&<><h3>السؤال</h3><p>{str(d,'question')}</p><h3>الإجابة</h3><p>{str(d,'answer')}</p><p>المصدر: {str(d,'source')} {str(d,'reference')}</p></>}
+      {kind==='article'&&<><h3>نص الفائدة</h3><div>{str(d,'body')}</div><p>{str(d,'source')}</p></>}
       {kind==='transcript'&&<><h3>نص التفريغ</h3><div>{str(d,'body')}</div></>}
       {kind==='book'&&<p>المؤلف: {str(d,'author')} — المحقق: {str(d,'editor')}</p>}
       {['audio','video','clip'].includes(kind)&&<p>معرّف ملف الوسائط: {str(d,'asset_id')}</p>}
@@ -172,6 +173,15 @@ export default async function Page({params,searchParams}:{params:Promise<{id:str
         {mediaSelect('audio_asset_id','التسجيل الصوتي الأصلي (اختياري)',m=>m.startsWith('audio/'),d)}
         <Area r={{timed_segments_text:timedSegmentsText(d.timed_segments)}} k="timed_segments_text" label="الفقرات المرتبطة بالتوقيت (سطر لكل فقرة: 00:00:00 | النص)" maxLength={200000}/>
         <p className="m-muted">التوقيت يقبل HH:MM:SS أو MM:SS. اترك الحقل فارغًا إذا لم تتوفر بيانات توقيت دقيقة.</p>
+      </>}
+      {kind==='article'&&<>
+        <h2>الفائدة المكتوبة</h2>
+        <Area r={d} k="body" label="النص الكامل" required maxLength={500000}/>
+        <Input r={d} k="author" label="الكاتب"/>
+        <Input r={d} k="source" label="المصدر الموثق" required/>
+        <Input r={d} k="reference" label="المرجع"/>
+        <Input r={d} k="issued_on" label="التاريخ" type="date"/>
+        <Input r={d} k="reading_minutes" label="مدة القراءة بالدقائق" type="number"/>
       </>}
       {kind==='fatwa'&&<>
         <p className="m-muted">اكتب السؤال بصياغته الكاملة، وضع الخلاصة الموثقة في الملخص، والإجابة بالنص الكامل مع مصدرها. لا تنسب للشيخ إجابة غير موثقة.</p>

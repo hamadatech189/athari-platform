@@ -13,7 +13,7 @@ import {archive,list,type Entry} from '../lib/archive';
 import {T} from './components/language-ui';
 export const dynamic="force-dynamic";
 export async function generateMetadata(){const b=await identity();return publicMetadata('/',b.name,b.description);}
-export default async function Home(){const db=await archive();const [branding,cats,live,settings,groups,scholar]=await Promise.all([identityArt(),categories(),liveSetting(),db.from('site_settings').select('value').eq('key','homepage_sections').eq('is_public',true).maybeSingle(),Promise.all(SECTIONS.map(s=>list(({books:'library',transcripts:'transcript',articles:'article',clips:'clip',fatwas:'fatwa'} as Record<string,string>)[s.key]??s.key,{},3))),scholarProfileArt()]);if(settings.error)throw new Error('تعذر قراءة إعدادات العرض');const configured:unknown=settings.data?.value;const keys=Array.isArray(configured)?[...new Set(configured.filter((k):k is string=>typeof k==='string'&&SECTIONS.some(s=>s.key===k)))]:SECTIONS.map(s=>s.key);const views=await db.from('content_views').select('view_count,content_items!inner(id,kind,title,slug,summary,published_at)').order('view_count',{ascending:false}).gt('view_count',0).limit(3);if(views.error)throw new Error('تعذر قراءة المشاهدات');const popular=(views.data??[]).flatMap((v:{content_items:Entry|Entry[]|null})=>{const c=v.content_items;return Array.isArray(c)?c:[c]}).filter(Boolean) as Entry[];const visuals=await cardMedia([...keys.flatMap(k=>groups[SECTIONS.findIndex(s=>s.key===k)].rows),...popular]);return (
+export default async function Home(){const db=await archive();const [branding,cats,live,settings,groups,scholar]=await Promise.all([identityArt(),categories(),liveSetting(),db.from('site_settings').select('value').eq('key','homepage_sections').eq('is_public',true).maybeSingle(),Promise.all(SECTIONS.map(s=>list(({books:'book',transcripts:'transcript',articles:'article',clips:'clip',fatwas:'fatwa'} as Record<string,string>)[s.key]??s.key,{},3))),scholarProfileArt()]);if(settings.error)throw new Error('تعذر قراءة إعدادات العرض');const configured:unknown=settings.data?.value;const keys=Array.isArray(configured)?[...new Set(configured.filter((k):k is string=>typeof k==='string'&&SECTIONS.some(s=>s.key===k)))]:SECTIONS.map(s=>s.key);const views=await db.from('content_views').select('view_count,content_items!inner(id,kind,title,slug,summary,published_at)').order('view_count',{ascending:false}).gt('view_count',0).limit(3);if(views.error)throw new Error('تعذر قراءة المشاهدات');const popular=(views.data??[]).flatMap((v:{content_items:Entry|Entry[]|null})=>{const c=v.content_items;return Array.isArray(c)?c:[c]}).filter(Boolean) as Entry[];const visuals=await cardMedia([...keys.flatMap(k=>groups[SECTIONS.findIndex(s=>s.key===k)].rows),...popular]);return (
   <>
     <Header />
     <main id="main" className="shell ath-home">
@@ -31,11 +31,11 @@ export default async function Home(){const db=await archive();const [branding,ca
           </p>
           <div className="ath-home-search"><SearchBox /></div>
           <div className="ath-home-actions">
-            <Link className="ath-home-primary" href="/library">
+            <Link className="ath-home-primary" href="/books">
               <T ar="استكشف المكتبة العلمية" en="Explore the library" />
             </Link>
-            <Link className="ath-home-secondary" href="/audio">
-              <T ar="استمع إلى الدروس" en="Listen to lessons" />
+            <Link className="ath-home-secondary" href="/lessons">
+              <T ar="استكشف الدروس" en="Listen to lessons" />
             </Link>
           </div>
           <div className="ath-home-trustline" aria-label="مميزات المنصة">
@@ -73,7 +73,7 @@ export default async function Home(){const db=await archive();const [branding,ca
           <div>
             {scholar.title && <span className="eyebrow">{scholar.title}</span>}
             <h2 id="home-scholar-title">{scholar.name}</h2>
-            <p>{scholar.short_bio || "صفحة التعريف بالشيخ تجمع سيرته العلمية وما يُنشر من دروسه ومؤلفاته وفتاواه."}</p><div className="home-scholar-links"><Link href="/about">عن الشيخ والمنصة ←</Link><Link href="/audio">استمع إلى الدروس ←</Link></div>
+            <p>{scholar.short_bio || "صفحة التعريف بالشيخ تجمع سيرته العلمية وما يُنشر من دروسه ومؤلفاته وفتاواه."}</p><div className="home-scholar-links"><Link href="/about">عن الشيخ والمنصة ←</Link><Link href="/lessons">استكشف الدروس ←</Link></div>
             {scholar.biography && (
               <details>
                 <summary>نبذة تعريفية موسعة</summary>
@@ -107,7 +107,7 @@ export default async function Home(){const db=await archive();const [branding,ca
         </div>
         <div className="ath-home-section-grid">
           {SECTIONS.map((s) => (
-            <Link className="ath-home-section-card" key={s.key} href={`/${s.key}`}>
+            <Link className="ath-home-section-card" key={s.key} href={s.key==='articles'?'/clips?type=article':`/${s.key}`}>
               <span className="ath-home-section-symbol" aria-hidden="true">
                 {({ audio: '♫', video: '▷', books: '▤', series: '۞', clips: '◉', fatwas: '؟', transcripts: '≡' } as Record<string, string>)[s.key] ?? '✦'}
               </span>

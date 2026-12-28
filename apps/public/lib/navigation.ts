@@ -4,7 +4,7 @@ export const PUBLIC_MAIN_LINKS=[
  {href:'/',label:'تراث الشيخ إمام'},
  {href:'/about',label:'التعريف بالشيخ'},
  {href:'/books',label:'الكتب والمؤلفات'},
- {href:'/audio',label:'الدروس العلمية'},
+ {href:'/lessons',label:'الدروس العلمية'},
  {href:'/clips',label:'المقاطع والفوائد'},
  {href:'/fatwas',label:'الفتاوى الشرعية'},
 ] as const;

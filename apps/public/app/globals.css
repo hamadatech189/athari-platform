@@ -706,3 +706,11 @@ html[data-font="serif"] body{font-family:var(--font-serif)}
 .ath-drawer-primary{display:grid;gap:3px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}.ath-drawer-primary a{display:flex;justify-content:space-between;align-items:center;min-height:42px;padding:8px 12px;border-radius:10px;background:var(--surface-alt);color:var(--text);font-weight:600}
 @media(max-width:1000px){.ath-main-nav{display:none}.ath-footer-layout{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.ath-footer-layout{grid-template-columns:1fr;gap:18px}.ath-footer-identity{grid-column:1/-1}.ath-header-row{gap:6px}.ath-header-actions{gap:4px}.ath-drawer-primary a{min-height:44px}}
+
+.archive-type-tabs{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:.6rem;margin-block:1.2rem}.archive-type-tabs a[aria-current="page"]{font-weight:700;border:2px solid currentColor}
+
+.scholar-about-header{display:flex;align-items:center;gap:2rem;flex-wrap:wrap}.scholar-about-portrait img{max-width:100%;height:auto;border-radius:18px}.scholar-about-header>div:last-child{flex:1;min-width:200px}
+
+@media print{.site-header,.footer,.archive-print-button,.archive-detail button,.archive-detail form,.archive-detail iframe,.archive-detail video,.archive-detail audio,.archive-pages{display:none!important}body,.panel{background:#fff!important;color:#000!important;box-shadow:none!important}.archive-detail{border:0!important}.fatwa-answer{break-inside:auto}.fatwa-source{break-inside:avoid}}
+
+.scholar-gallery{display:flex;flex-wrap:wrap;gap:1rem}.scholar-gallery img{max-width:100%;height:auto;object-fit:contain;border-radius:12px}

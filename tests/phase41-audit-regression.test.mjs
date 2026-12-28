@@ -44,8 +44,8 @@ test('admin login uses the existing local portrait rather than a cross-site runt
 });
 test('guest redirect only matches explicit protected public route shapes',async()=>{
  const {isAccountRoute}=await import('../apps/public/lib/protected-route.mjs');
- for(const p of ['/books','/books/my-book','/series/my-series/2','/notifications','/search','/account'])assert.equal(isAccountRoute(p),true,p);
- for(const p of ['/','/about','/login','/register','/ask-fatwa','/tasbeeh','/api/favorite','/some-unknown','/books/book/extra','/series/my-series/not-an-episode'])assert.equal(isAccountRoute(p),false,p);
+ for(const p of ['/library','/achievements','/notifications','/account'])assert.equal(isAccountRoute(p),true,p);
+ for(const p of ['/books','/books/my-book','/series/my-series/2','/search','/lessons','/','/about','/login','/register','/ask-fatwa','/tasbeeh','/api/favorite','/some-unknown','/books/book/extra','/series/my-series/not-an-episode'])assert.equal(isAccountRoute(p),false,p);
 });
 test('homepage requests the singular article content kind rather than an invalid plural filter',()=>{
  assert.match(read('apps/public/app/page.tsx'),/articles:'article'/);

@@ -7,12 +7,11 @@ import { CheckCircle2, Layers, Pin, PlayCircle } from 'lucide-react';
 import { publicMetadata, noIndex } from '../../../lib/seo';
 import { archive, asset, list, sections, validSection, href, type Entry } from '../../../lib/archive';
 import { Frame, Cards } from '../../archive-ui';
-import { AudioPlayer, VideoPlayer, Transcript, ShareButton, YouTubePlayer } from '../../players';
+import { AudioPlayer, VideoPlayer, Transcript, ShareButton, PrintButton, YouTubePlayer } from '../../players';
 import { BookReader } from '../../book-reader';
 import { TrackButtons, FavoriteButton, SeriesQueueButton } from '../../experience-client';
 import { Engagement } from '../../engagement';
 import { fatwaArticle } from '../../../lib/fatwa-seo';
-import { requireAccount } from '../../../lib/require-account';
 import { ContentCommentsWidget, LessonNotesWidget, ReportIssueButton } from '../../lesson-extras';
 import { ReadingModeText } from '../../reading-mode';
 
@@ -88,8 +87,8 @@ export default async function Page({ params }: { params: Promise<{ section: stri
     notFound();
   }
   if (!validSection(section)) notFound();
-  const user = await requireAccount(`/${section}/${encodeURIComponent(slug)}`);
   const c = await archive();
+  const {data:{user}}=await c.auth.getUser();
 
   if (section === 'series') {
     const { data: s, error } = await readSeries(slug);
@@ -278,7 +277,7 @@ export default async function Page({ params }: { params: Promise<{ section: stri
         }
       }
 
-      const { data: progressRows } = contentIds.length
+      const { data: progressRows } = user && contentIds.length
         ? await c.from('media_progress').select('content_id,position_seconds,duration_seconds').eq('user_id', user.id).in('content_id', contentIds)
         : { data: [] };
       const progressMap = new Map((progressRows ?? []).map(p => [p.content_id, p]));
@@ -444,6 +443,7 @@ export default async function Page({ params }: { params: Promise<{ section: stri
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', marginBlock: 12 }}>
           <ShareButton />
+          {kind==='fatwa'&&<PrintButton/>}
           <FavoriteButton id={item.id} />
           <ReportIssueButton targetType={kind === 'fatwa' ? 'fatwa' : 'content'} targetId={item.id} />
         </div>
@@ -495,6 +495,7 @@ export default async function Page({ params }: { params: Promise<{ section: stri
                 <ReadingModeText text={String(d.answer)} title={item.title} />
                 <div className="fatwa-source">
                   <strong>المصدر: {d.source}</strong>
+                  <p>رقم المادة: {d.fatwa_number??item.id}</p>
                   {d.reference && <p>المرجع: {d.reference}</p>}
                   {d.issued_on && <p>تاريخ الفتوى: {d.issued_on}</p>}
                 </div>

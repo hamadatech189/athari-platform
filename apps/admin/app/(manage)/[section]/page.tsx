@@ -149,22 +149,27 @@ async function SettingsPage({sp}:{sp:Params}){
   c.from('site_settings').select('value').eq('key','site_seo').maybeSingle(),
   c.from('site_settings').select('value').eq('key','registration_settings').maybeSingle(),
   c.from('site_settings').select('value').eq('key','scholar_profile').maybeSingle(),
-  c.from('media_assets').select('id,object_path,mime_type,status').in('mime_type',['image/jpeg','image/png','image/webp']).eq('status','Ready').in('provider',['supabase','r2']).order('created_at',{ascending:false}).limit(200)
+  c.from('media_assets').select('id,object_path,mime_type,status').in('mime_type',['image/jpeg','image/png','image/webp','application/pdf']).eq('status','Ready').in('provider',['supabase','r2']).order('created_at',{ascending:false}).limit(200)
  ]);
  if(setting.error||liveRow.error||seoRow.error||registrationRow.error||scholarRow.error||imageRows.error)throw new Error('تعذر تحميل إعدادات المنصة');
  const live=liveRow.data?.value as {id?:string;title?:string;active?:boolean}|null;
  const seo=(seoRow.data?.value??{}) as {title?:string;description?:string;keywords?:string[]};
  const registration=(registrationRow.data?.value??{}) as {enabled?:boolean};
- const scholar=(scholarRow.data?.value??{}) as {name?:string;title?:string;short_bio?:string;biography?:string;portrait_id?:string};
- const imageOptions=(imageRows.data??[]).map(x=>({id:x.id,name:x.object_path.split('/').pop()||x.id}));
+ const scholar=(scholarRow.data?.value??{}) as {name?:string;title?:string;short_bio?:string;biography?:string;portrait_id?:string;image_ids?:string[];attachment_ids?:string[];[key:string]:string|string[]|undefined};
+ const imageOptions=(imageRows.data??[]).filter(x=>x.mime_type.startsWith('image/')).map(x=>({id:x.id,name:x.object_path.split('/').pop()||x.id}));
  const keys=Array.isArray(setting.data?.value)?setting.data.value.join(','):'audio,video,books,transcripts,series,clips,fatwas';
  return <><h1>إعدادات المنصة</h1><Notice params={sp}/>
- <section className="m-card"><h2>الملف التعريفي للشيخ</h2><p>تظهر هذه البيانات في الصفحة الرئيسية. أضف المعلومات الموثقة فقط، وارفع الصورة أولًا من مكتبة الوسائط ثم اخترها هنا.</p><form className="m-form" action={saveScholarProfile}>
+ <section className="m-card"><h2>الملف التعريفي للشيخ</h2><p>تظهر هذه البيانات في الصفحة الرئيسية وصفحة التعريف بالشيخ. أضف المعلومات الموثقة فقط، وارفع الصورة أولًا من مكتبة الوسائط ثم اخترها هنا.</p><form className="m-form" action={saveScholarProfile}>
  <label>الاسم<input name="name" defaultValue={scholar.name??'الشيخ إمام بن علي الأثري'} maxLength={150} required/></label>
  <label>الصفة أو التعريف المختصر<input name="title" defaultValue={scholar.title??''} maxLength={150}/></label>
  <label>نبذة مختصرة<textarea name="short_bio" defaultValue={scholar.short_bio??''} maxLength={600}/></label>
  <label>السيرة أو النبذة الموسعة<textarea name="biography" defaultValue={scholar.biography??''} maxLength={12000}/></label>
+ {Object.entries({upbringing:'النشأة',studies:'طلب العلم',teachers:'الشيوخ',credentials:'الإجازات والمؤهلات',scholarship:'الجهود العلمية والدعوية',works:'المؤلفات',activities:'الأنشطة العلمية',additional:'معلومات إضافية'}).map(([key,label])=><label key={key}>{label}<textarea name={key} defaultValue={String(scholar[key]??'')} maxLength={12000} placeholder="اتركه فارغًا إن لم تتوفر معلومات موثقة"/></label>)}
  <FilePicker field="portrait_id" label="الصورة الشخصية" current={scholar.portrait_id??''} options={imageOptions} accept="image/jpeg,image/png,image/webp"/>
+ <p>تنسيق النص: ابدأ السطر بـ ## لعنوان فرعي، أو - لقائمة، أو &gt; لاقتباس، واترك سطرًا فارغًا بين الفقرات. الروابط بصيغة [العنوان](https://example.com).</p>
+ <fieldset><legend>صور عامة إضافية (حتى 12)</legend>{imageOptions.map(x=><label key={x.id}><input type="checkbox" name="image_ids" value={x.id} defaultChecked={scholar.image_ids?.includes(x.id)}/>{x.name}</label>)}</fieldset>
+ <fieldset><legend>مرفقات PDF عامة (حتى 12)</legend>{(imageRows.data??[]).filter(x=>x.mime_type==='application/pdf').map(x=><label key={x.id}><input type="checkbox" name="attachment_ids" value={x.id} defaultChecked={scholar.attachment_ids?.includes(x.id)}/>{x.object_path.split('/').pop()}</label>)}</fieldset>
+ <p>لا تختَر إلا الصور والملفات المصرح للعامة بالاطلاع عليها.</p>
  <button>حفظ الملف التعريفي</button></form></section>
  <section className="m-card"><h2>إعدادات SEO الرئيسية</h2><form className="m-form" action={savePlatformSettings}><label>عنوان المنصة في نتائج البحث<input name="seo_title" defaultValue={seo.title??'تراث الشيخ إمام بن علي الأثري'} maxLength={120} required/></label><label>الوصف العام لمحركات البحث<textarea name="seo_description" defaultValue={seo.description??'منصة لحفظ ونشر التراث العلمي والدعوي للشيخ إمام بن علي الأثري.'} maxLength={220} minLength={20} required/></label><label>الكلمات المفتاحية (افصل بينها بفاصلة)<input name="seo_keywords" defaultValue={Array.isArray(seo.keywords)?seo.keywords.join(', '):''} maxLength={1000}/></label><label><input type="checkbox" name="registration_enabled" defaultChecked={registration.enabled!==false}/> السماح بإنشاء حسابات جديدة</label><p>عند إيقاف التسجيل، لن يتمكن الزوار الجدد من إنشاء حساب، وتظل الحسابات الحالية قادرة على تسجيل الدخول.</p><button>حفظ إعدادات SEO والتسجيل</button></form></section><section className="m-card"><h2>ترتيب مجموعات الصفحة الرئيسية</h2><form className="m-form" action={homepage}><p>اكتب رموز الأقسام المراد عرض أحدث موادها بالترتيب، وافصل بينها بفاصلة إنجليزية. حذف رمز يخفي مجموعة أحدث المواد فقط ولا يحذف القسم أو محتواه.</p><p dir="ltr">audio, video, books, transcripts, series, clips, fatwas</p><label>ترتيب مجموعات الصفحة الرئيسية<input name="sections" defaultValue={keys}/></label><button>حفظ إعدادات العرض</button></form></section><section className="m-card"><h2>البث المباشر</h2><form action={saveLive} className="m-form"><label>عنوان البث<input name="title" defaultValue={live?.title??''}/></label><label>رابط YouTube<input name="url" type="url" defaultValue={live?.id?`https://www.youtube.com/watch?v=${live.id}`:''}/></label><label><input type="checkbox" name="active" defaultChecked={live?.active??false}/> إتاحة البث على المنصة</label><button>حفظ إعدادات البث</button></form></section></>;
 }

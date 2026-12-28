@@ -1,15 +1,15 @@
 import {supabase} from './supabase';
 import {r2Read} from './r2-sign.mjs';
-// Use the current server-side Supabase session so account-only archive RLS is respected.
+// Use the current server-side session; RLS governs published and private content.
 export async function archive(){return supabase();}
 export const sections={
  audio:{title:'الدروس الصوتية',kind:'audio'},
  video:{title:'الدروس المرئية',kind:'video'},
  books:{title:'الكتب',kind:'book'},
  transcripts:{title:'التفريغات النصية',kind:'transcript'},
- articles:{title:'المقالات العلمية',kind:'article'},
+ articles:{title:'الفوائد المكتوبة',kind:'article'},
  series:{title:'السلاسل العلمية',kind:'series'},
- clips:{title:'المقاطع الدعوية',kind:'clip'},
+ clips:{title:'المقاطع والفوائد',kind:'clip'},
  fatwas:{title:'الفتاوى الشرعية',kind:'fatwa'}
 } as const;
 export type Section=keyof typeof sections;
@@ -17,10 +17,10 @@ export type Entry={id:string;kind:string;title:string;slug:string;summary:string
 export function sectionOf(kind:string):string{return ({book:'books',transcript:'transcripts',article:'articles',clip:'clips',fatwa:'fatwas'} as Record<string,string>)[kind]??kind;}
 export function href(e:Entry){return `/${sectionOf(e.kind)}/${encodeURIComponent(e.slug)}`;}
 export function validSection(s:string):s is Section{return Object.hasOwn(sections,s);}
-export type Query={q?:string;category?:string;sort?:string;page?:string};
+export type Query={q?:string;category?:string;sort?:string;page?:string;type?:string};
 export function archivePathWithQuery(path:string,query:Query):string{
  const params=new URLSearchParams();
- for(const key of ['q','category','sort','page'] as const){
+ for(const key of ['q','category','sort','page','type'] as const){
   const value=query[key];
   if(typeof value==='string'&&value)params.set(key,value.slice(0,200));
  }
@@ -31,7 +31,9 @@ export async function list(section:string|null,query:Query={},size=12){
  const q=typeof query.q==='string'?query.q.slice(0,200):'';
  const category=typeof query.category==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(query.category)?query.category:null;
  const c=await archive();
- const {data,error}=section==='fatwa'
+ const {data,error}=section==='fatwa'&&query.sort==='popular'
+  ?await c.rpc('fatwa_popular_search',{p_q:q,p_category:category,p_offset:(page-1)*size,p_size:size+1})
+  :section==='fatwa'
   ?await c.rpc('fatwa_search',{p_q:q,p_category:category,p_newest:query.sort==='newest'||!q,p_offset:(page-1)*size,p_size:size+1})
   :await c.rpc('archive_search',{q,section,category,newest:query.sort!=='relevance',page_offset:(page-1)*size,page_size:size+1});
  if(error)throw new Error('تعذر قراءة الأرشيف');

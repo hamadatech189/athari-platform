@@ -61,10 +61,12 @@ export async function saveContent(f:FormData){
  const v=z.object({title:z.string().min(1).max(500),slug:z.string().min(1).max(250).regex(/^[\p{L}\p{N}_-]+$/u),summary:z.string().max(5000),description:z.string().max(100000),speaker:z.string().min(1).max(200),category_id:uuid.nullable(),cover_id:uuid.nullable(),allow_download:z.boolean()}).safeParse({title:val(f,'title'),slug:val(f,'slug')||`${val(f,'title').normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,170)||'material'}-${randomUUID().slice(0,8)}`,summary:val(f,'summary'),description:val(f,'description'),speaker:val(f,'speaker'),category_id:opt(f,'category_id'),cover_id:opt(f,'cover_id'),allow_download:f.has('allow_download')});
  if(!v.success)return fail(path,'Invalid fields');
  const detail:Record<string,string|null>={};
- for(const field of ['asset_id','recorded_on','quality','author','editor','publisher','page_count','issued_on','body','related_content_id','question','answer','source','reference','attachment_id'])detail[field]=opt(f,field);
+ for(const field of ['asset_id','recorded_on','quality','author','editor','publisher','page_count','issued_on','body','related_content_id','question','answer','source','reference','attachment_id','reading_minutes'])detail[field]=opt(f,field);
  if(Object.values(detail).some(x=>x&&x.length>500000))return fail(path,'Too long');
  if(k==='book'&&!detail.author)detail.author=v.data.speaker;
  if(k==='fatwa'&&(!detail.question||!detail.answer||!detail.source))return fail(path,'Missing source');
+ if(k==='article'&&(!detail.body||!detail.source))return fail(path,'Missing source or body');
+ if(k==='article'&&!detail.author)detail.author=v.data.speaker;
  if(k==='transcript'&&!detail.body)return fail(path,'Missing body');
  const link=val(f,'youtube_url');
  if(link){
@@ -226,15 +228,22 @@ export async function saveScholarProfile(f:FormData){
   title:z.string().trim().max(150),
   short_bio:z.string().trim().max(600),
   biography:z.string().trim().max(12000),
-  portrait_id:uuid.nullable()
+  portrait_id:uuid.nullable(),image_ids:z.array(uuid).max(12),attachment_ids:z.array(uuid).max(12),
+  ...Object.fromEntries(['upbringing','studies','teachers','credentials','scholarship','works','activities','additional'].map(key=>[key,z.string().trim().max(12000)]))
  }).safeParse({
   name:val(f,'name'),title:val(f,'title'),short_bio:val(f,'short_bio'),
-  biography:val(f,'biography'),portrait_id:opt(f,'portrait_id')
+  biography:val(f,'biography'),portrait_id:opt(f,'portrait_id'),image_ids:[...new Set(f.getAll('image_ids').map(String))],attachment_ids:[...new Set(f.getAll('attachment_ids').map(String))],
+  ...Object.fromEntries(['upbringing','studies','teachers','credentials','scholarship','works','activities','additional'].map(key=>[key,val(f,key)]))
  });
  if(!parsed.success)return fail('/settings','Invalid scholar profile');
  if(parsed.data.portrait_id){
   const {data,error}=await c.from('media_assets').select('mime_type,status,provider').eq('id',parsed.data.portrait_id).maybeSingle();
   if(error||!data||!['image/jpeg','image/png','image/webp'].includes(data.mime_type)||data.status!=='Ready'||!['supabase','r2'].includes(data.provider))return fail('/settings','Invalid scholar portrait');
+ }
+ for(const [ids,types] of [[parsed.data.image_ids,['image/jpeg','image/png','image/webp']],[parsed.data.attachment_ids,['application/pdf']]] as const){
+  if(!ids.length)continue;
+  const {data,error}=await c.from('media_assets').select('id').in('id',ids).eq('status','Ready').in('provider',['supabase','r2']).in('mime_type',types);
+  if(error||data?.length!==ids.length)return fail('/settings','Invalid profile attachments');
  }
  const {error}=await c.from('site_settings').upsert({
   key:'scholar_profile',value:parsed.data,is_public:true,updated_at:new Date().toISOString()

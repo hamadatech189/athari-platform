@@ -222,3 +222,5 @@ export function YouTubePlayer({id,title,contentId}:{id:string;title:string;conte
   <a className="archive-link" href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener noreferrer">فتح على YouTube إذا تعذر التشغيل</a>
  </div>;
 }
+
+export function PrintButton(){return <button type="button" className="archive-link archive-print-button" onClick={()=>window.print()}>طباعة الفتوى</button>;}

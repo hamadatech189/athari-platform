@@ -1,6 +1,19 @@
+import Image from 'next/image';
 import {publicMetadata} from '../../lib/seo';
-export const metadata=publicMetadata('/about','عن المنصة');
-import {identity} from '../../lib/identity';
-import { DEVELOPER } from '@athari/shared';
-import { Header, Footer } from '../site-chrome';
-export default async function About() { const b=await identity();return <><Header/><main id="main" className="shell section-block"><article className="panel"><span className="eyebrow">عن المنصة</span><h1>{b.name}</h1><p className="muted">مشروع رقمي لحفظ ونشر التراث العلمي والدعوي، وتنظيم الدروس والكتب والتفريغات والسلاسل والمقاطع والفتاوى في أرشيف واحد.</p><p className="notice">لا تُنسب مادة أو فتوى إلى الشيخ دون مصدر موثق. جميع الحقوق المتعلقة بالمحتوى والتراث لأصحابها وأصحاب الحقوق المعنيين.</p><p>تُجمع إحصاءات تشغيلية محدودة من الحسابات المسجلة، مثل فتح المواد وبدء الاستماع والبحث حسب القسم، دون تخزين نص البحث ضمن الإحصاءات. تُحفظ معرفات منع التكرار مؤقتًا لتنظيم العدّ.</p><p style={{marginTop:24}}>{DEVELOPER}</p></article></main><Footer/></>; }
+import {scholarProfileArt,SCHOLAR_SECTIONS} from '../../lib/identity';
+import {Header,Footer} from '../site-chrome';
+export async function generateMetadata(){const p=await scholarProfileArt();return publicMetadata('/about','التعريف بالشيخ',p.short_bio||p.name);}
+function Inline({text}:{text:string}){return <>{text.split(/(\[[^\]\n]+\]\(https?:\/\/[^\s)]+\))/).map((part,i)=>{const match=part.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);if(!match)return part;try{const url=new URL(match[2]);if(url.protocol!=='https:'||url.username||url.password)return part;return <a key={i} href={url.href} rel="noopener noreferrer" target="_blank">{match[1]}</a>;}catch{return part;}})}</>;}
+function Biography({text}:{text:string}){return <>{text.split(/\n\s*\n/).filter(Boolean).map((part,i)=>{const lines=part.split('\n');if(lines.every(line=>line.startsWith('- ')))return <ul key={i}>{lines.map((line,j)=><li key={j}><Inline text={line.slice(2)}/></li>)}</ul>;if(part.startsWith('## '))return <h3 key={i}>{part.slice(3)}</h3>;if(part.startsWith('> '))return <blockquote key={i}>{part.replace(/^> /gm,'')}</blockquote>;return <p key={i} style={{whiteSpace:'pre-line',lineHeight:2}}><Inline text={part}/></p>})}</>;}
+export default async function About(){
+ const p=await scholarProfileArt();
+ return <><Header/><main id="main" className="shell section-block"><article className="panel"><span className="eyebrow">التعريف بالشيخ</span><div className="scholar-about-header">
+ <div className="scholar-about-portrait">{p.portrait?<Image src={p.portrait} unoptimized alt={p.name} width={280} height={350}/>:<Image src="/sheikh-imam-home.webp" alt={p.name} width={280} height={350}/>}</div>
+ <div><h1>{p.name}</h1>{p.title&&<p>{p.title}</p>}{p.short_bio&&<Biography text={p.short_bio}/>}</div>
+ </div>{p.biography&&<section><h2>السيرة العلمية</h2><Biography text={p.biography}/></section>}
+ {Object.entries(SCHOLAR_SECTIONS).map(([key,label])=>p.sections[key]&&<section key={key}><h2>{label}</h2><Biography text={p.sections[key]}/></section>)}
+ {!p.biography&&!p.short_bio&&!Object.values(p.sections).some(Boolean)&&<p className="muted">ستُضاف السيرة العلمية بعد اعتماد بياناتها الموثقة.</p>}
+ {p.images.length>0&&<section><h2>صور ومواد تعريفية</h2><div className="scholar-gallery">{p.images.map((img,i)=>img&&<Image key={i} src={img.url} alt={`صورة تعريفية ${i+1}`} width={320} height={240} unoptimized/>)}</div></section>}
+ {p.attachments.length>0&&<section><h2>وثائق ومرفقات</h2>{p.attachments.map((doc,i)=>doc&&<p key={i}><a href={doc.url} target="_blank" rel="noopener noreferrer">فتح المرفق PDF ({i+1})</a></p>)}</section>}
+ </article></main><Footer/></>;
+}

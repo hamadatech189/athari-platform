@@ -36,7 +36,7 @@ const kindLabels: Record<string, string> = {
   video: 'مرئيات',
   book: 'كتاب',
   transcript: 'تفريغ',
-  article: 'مقال علمي',
+  article: 'فائدة مكتوبة',
   series: 'سلسلة',
   clip: 'مقطع',
   fatwa: 'فتوى',
@@ -139,11 +139,13 @@ export async function Listing({
   kind,
   query,
   path,
+  switches,
 }: {
   title: string;
   kind: string | null;
   query: Query;
   path: string;
+  switches?: {value:string;label:string}[];
 }) {
   const [result, cats, visualCats, fatwas] = await Promise.all([
     list(kind, kind === null && query.q && !query.sort ? { ...query, sort: 'relevance' } : query),
@@ -164,6 +166,7 @@ export async function Listing({
       category: query.category ?? '',
       sort: query.sort ?? (kind === 'fatwa' || (kind === null && query.q) ? 'relevance' : 'newest'),
       page: String(page),
+      ...(query.type ? {type:query.type} : {}),
     })}`;
 
   return (
@@ -182,6 +185,11 @@ export async function Listing({
         </div>
       </div>
 
+      {switches && <nav className="archive-pages archive-type-tabs" aria-label="نوع المادة">
+        {switches.map(tab=><Link key={tab.value} aria-current={(query.type??'')===tab.value?'page':undefined} href={path+'?'+new URLSearchParams({type:tab.value,q:query.q??'',category:query.category??'',sort:query.sort??'newest'})}>{tab.label}</Link>)}
+      </nav>}
+      {kind==='fatwa'&&<p><Link className="archive-button" href="/ask-fatwa">أرسل سؤالك الشرعي</Link></p>}
+
       {visualCats.length > 0 && (
         <div className="c6-categories">
           {visualCats.slice(0, 8).map(x => (
@@ -191,6 +199,7 @@ export async function Listing({
               href={`${path}?${new URLSearchParams({
                 q: query.q ?? '',
                 category: x.id,
+                ...(query.type ? {type:query.type} : {}),
                 sort: query.sort ?? (kind === 'fatwa' || (kind === null && query.q) ? 'relevance' : 'newest'),
               })}`}
             >

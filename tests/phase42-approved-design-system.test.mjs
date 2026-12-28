@@ -20,7 +20,7 @@ test('both apps use one local Arabic font and reusable UI styles',()=>{
  const dialog=read('packages/shared/src/ui-interactive.tsx');assert.match(dialog,/showModal/);assert.match(dialog,/ConfirmSubmit/);
 });
 test('public navigation links only to functional routes and admin sidebar is permission-filtered',()=>{
- const nav=read('apps/public/lib/navigation.ts');for(const path of ['/about','/books','/audio','/clips','/fatwas'])assert.ok(nav.includes(path));assert.match(read('apps/public/app/site-chrome.tsx'),/PublicMainNavigation/);
+ const nav=read('apps/public/lib/navigation.ts');for(const path of ['/about','/books','/lessons','/clips','/fatwas'])assert.ok(nav.includes(path));assert.match(read('apps/public/app/site-chrome.tsx'),/PublicMainNavigation/);
  const admin=read('apps/admin/app/(manage)/layout.tsx');assert.match(admin,/can\(identity,permission\)/);assert.match(admin,/requireAdmin/);
  const shell=read('apps/admin/app/(manage)/admin-shell.tsx');assert.match(shell,/aria-expanded=\{mobileOpen\}/);assert.match(shell,/event.key==='Escape'/);assert.match(shell,/data-collapsed/);
 });

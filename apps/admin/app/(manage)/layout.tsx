@@ -20,6 +20,7 @@ export default async function Layout({children}:{children:ReactNode}){
    ['/transcripts','التفريغات','content.manage.transcript'],
    ['/series','السلاسل العلمية','series.manage'],
    ['/clips','المقاطع','content.manage.clip'],
+   ['/benefits','الفوائد المكتوبة','content.manage.article'],
    ['/fatwas','الفتاوى المنشورة','content.manage.fatwa'],
    ['/media','مكتبة الوسائط','media.manage'],
    ['/categories','التصنيفات','taxonomy.manage'],

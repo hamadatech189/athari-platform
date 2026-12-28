@@ -66,8 +66,8 @@ export default async function Page({searchParams}:{searchParams:Promise<Record<s
     (fatwaRequests.data??[]).map(item=><article className="ath-student-reading" key={item.id}>
      <strong>{item.topic}</strong>
      <p>{item.question}</p>
-     <small>الحالة: {item.status==='answered'?'تم الرد عليك':item.status==='published'?'نُشرت الفتوى':item.status==='in_review'?'قيد المراجعة':item.status==='rejected'?'أُغلِق السؤال':'قيد الانتظار'} · {new Date(item.created_at).toLocaleDateString('ar-EG')}</small>
-     {item.answer&&(item.status==='answered'||item.status==='published')&&<div className="m-card"><strong>الإجابة:</strong><p style={{whiteSpace:'pre-wrap'}}>{item.answer}</p>{item.status==='published'&&<Link href="/fatwas">تصفح الأرشيف المنشور</Link>}</div>}
+     <small>الحالة: {item.status==='answered'?'تم الرد عليك':item.status==='published'?'نُشرت الفتوى':item.status==='in_review'?'قيد المراجعة':item.status==='needs_info'?'مطلوب معلومات إضافية':item.status==='closed'||item.status==='rejected'?'أُغلِق السؤال':'قيد الانتظار'} · {new Date(item.created_at).toLocaleDateString('ar-EG')}</small>
+     {item.answer&&(item.status==='answered'||item.status==='published'||item.status==='needs_info')&&<div className="m-card"><strong>الإجابة:</strong><p style={{whiteSpace:'pre-wrap'}}>{item.answer}</p>{item.status==='published'&&<Link href="/fatwas">تصفح الأرشيف المنشور</Link>}</div>}
     </article>):<p>لم تُرسل أسئلة من هذا الحساب حتى الآن. تُعرض الردود الخاصة هنا ولا يراها المستخدمون الآخرون.</p>}
   </section>
   {profileError?<p role="alert">تعذر تحميل بيانات الحساب. قد تحتاج إلى تطبيق تحديث قاعدة البيانات P2.</p>:<>
