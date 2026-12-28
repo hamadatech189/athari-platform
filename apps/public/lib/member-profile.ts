@@ -4,7 +4,7 @@ import {ISLAMIC_COUNTRIES} from './islamic-countries';
 import {validBirthDate,validPhone} from './member-validation.mjs';
 const name=z.string().trim().min(2).max(60);
 const place=z.string().trim().min(2).max(100);
-export const profileFields='first_name,middle_name,last_name,phone,country_code,country_name,administrative_area,locality,birth_date,gender';
+export const profileFields='first_name,middle_name,last_name,phone,country_code,country_name,administrative_area,locality,birth_date,gender,privacy_required,privacy_accepted_at';
 export const profileSchema=z.object({
  first_name:name,middle_name:name,last_name:name,
  phone:z.string().trim().refine(validPhone),
@@ -19,3 +19,5 @@ export function profileComplete(value:unknown){
  const result=profileSchema.safeParse(value);
  return result.success&&isSupportedCountry(result.data.country_code,result.data.country_name);
 }
+
+export function needsPrivacy(value:unknown){const v=value&&typeof value==='object'?value as Record<string,unknown>:{};return v.privacy_required===true&&!v.privacy_accepted_at;}

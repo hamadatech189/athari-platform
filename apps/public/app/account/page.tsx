@@ -2,25 +2,27 @@ import {noIndex} from '../../lib/seo';
 export const metadata=noIndex;
 import {redirect} from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import {supabase} from '../../lib/supabase';
 import {AuthFrame} from '../auth-frame';
-import {logout,saveProfile} from '../auth-actions';
+import {logout,saveProfile,acceptPrivacy,updateAvatar} from '../auth-actions';
 import {GeoFields} from '../register/geo-fields';
 import {ISLAMIC_COUNTRIES} from '../../lib/islamic-countries';
-import {profileComplete} from '../../lib/member-profile';
+import {profileComplete,needsPrivacy} from '../../lib/member-profile';
 import {href} from '../../lib/archive';
 async function loadAccountContext(){const c=await supabase();const {data,error}=await c.auth.getUser();return {c,data,error,maxBirthDate:new Date(Date.now()-86400000).toISOString().slice(0,10)};}
 export default async function Page({searchParams}:{searchParams:Promise<Record<string,string|undefined>>}){
  const q=await searchParams;const {c,data,error,maxBirthDate}=await loadAccountContext();if(error||!data.user)redirect('/login');
  const userId=data.user.id;
  const [{data:profile,error:profileError},favorites,reading,media,fatwaRequests]=await Promise.all([
-  c.from('profiles').select('display_name,first_name,middle_name,last_name,phone,country_code,country_name,administrative_area,locality,birth_date,gender').eq('id',userId).single(),
+  c.from('profiles').select('display_name,first_name,middle_name,last_name,phone,country_code,country_name,administrative_area,locality,birth_date,gender,privacy_required,privacy_accepted_at,avatar_path').eq('id',userId).single(),
   c.from('favorites').select('content_id',{count:'exact',head:true}).eq('user_id',userId),
   c.from('reading_progress').select('content_id,page_number,updated_at').eq('user_id',userId).order('updated_at',{ascending:false}).limit(5),
   c.from('media_progress').select('content_id,position_seconds,duration_seconds,updated_at').eq('user_id',userId).order('updated_at',{ascending:false}).limit(5),
   c.from('fatwa_submissions').select('id,topic,question,answer,status,created_at,published_content_id').eq('user_id',userId).order('created_at',{ascending:false}).limit(10)
  ]);
  const name=profile?.display_name||'';
+ const picture=profile?.avatar_path?(await c.storage.from('athari-avatars').createSignedUrl(profile.avatar_path,600)).data?.signedUrl:undefined;
  type StudentContent={id:string;kind:string;title:string;slug:string;summary:string|null;published_at:string|null};
  const mediaIds=(media.data??[]).map(x=>x.content_id);
  const readingIds=(reading.data??[]).map(x=>x.content_id);
@@ -42,6 +44,7 @@ export default async function Page({searchParams}:{searchParams:Promise<Record<s
   {title:'مكتبة عامرة',description:'حفظت عشر مواد علمية.',earned:favoriteCount>=10,icon:'✦'}
  ];
  return <AuthFrame title={name?`مرحبًا، ${name}`:'حسابي'}>
+  {needsPrivacy(profile)&&<section className="notice"><h2>سياسة الخصوصية</h2><p>قبل استخدام الخدمات الشخصية، يرجى قراءة سياسة الخصوصية والموافقة عليها.</p><form className="auth-form" action={acceptPrivacy}><label><input type="checkbox" name="consent" required/> أوافق على <Link href="/privacy">سياسة الخصوصية</Link>.</label><button type="submit">تأكيد الموافقة</button></form></section>}
   <section className="ath-student-dashboard" aria-labelledby="ath-student-dashboard-title">
    <div className="ath-student-welcome"><div><span className="ath-student-eyebrow">مساحتك التعليمية</span><h2 id="ath-student-dashboard-title">مكتبتك ومتابعتك العلمية</h2><p>تابع تقدمك، وواصل من حيث توقفت، واجمع موادك في مكتبة واحدة.</p></div><div className="ath-student-level"><span className="ath-student-mark" aria-hidden="true">✦</span><strong>{studentLevel}</strong><small>{score} نقاط متابعة</small></div></div>
    <div className="ath-student-stats">
@@ -73,6 +76,10 @@ export default async function Page({searchParams}:{searchParams:Promise<Record<s
   {profileError?<p role="alert">تعذر تحميل بيانات الحساب. قد تحتاج إلى تطبيق تحديث قاعدة البيانات P2.</p>:<>
  {(q.complete||!profileComplete(profile))&&<p className="auth-error" role="status">أكمل بياناتك الشخصية المطلوبة لإتمام التسجيل قبل استخدام خدمات الحساب.</p>}
  {q.error&&<p className="auth-error" role="alert">تعذر حفظ البيانات. تأكد من صحة جميع الحقول والدولة المختارة.</p>}{q.saved&&<p role="status">تم حفظ بياناتك بنجاح.</p>}
+ <section className="ath-student-panel"><h2>الصورة الشخصية</h2>{picture&&<Image src={picture} alt="صورتك الشخصية" width={96} height={96} unoptimized style={{borderRadius:'50%',objectFit:'cover'}}/>}
+ {q.avatar_error&&<p className="auth-error" role="alert">تعذر رفع الصورة. اختر JPG أو PNG أو WebP بحجم لا يتجاوز 2 ميجابايت.</p>}
+ <form className="auth-form" action={updateAvatar}><label>تغيير الصورة<input name="avatar" type="file" accept="image/jpeg,image/png,image/webp" required/></label><button>حفظ الصورة</button></form>
+ <p><Link href="/forgot-password">تغيير كلمة المرور أو استعادتها</Link> · <Link href="/notifications">إعدادات الإشعارات</Link></p></section>
  <form className="auth-form" action={saveProfile}>
  <h2>بياناتي الشخصية</h2>
  <label>الاسم الأول<input name="first_name" defaultValue={profile?.first_name||''} required minLength={2}/></label>

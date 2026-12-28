@@ -6,6 +6,7 @@ import { AuthFrame } from '../auth-frame';
 import { register, oauth } from '../auth-actions';
 import { PasswordField } from '../password-field';
 import {archive} from '../../lib/archive';
+import {authProviderSettings} from '../../lib/auth-provider-settings';
 
 function GoogleIcon() {
   return (
@@ -29,6 +30,7 @@ export default async function Page({
   const settings=registration?.value&&typeof registration.value==='object'?registration.value as Record<string,unknown>:{};
   const enabled=!settingsError&&settings.enabled!==false;
   const allowSocial=settings.allow_social!==false;
+  const providers=await authProviderSettings();
   const benefits=Array.isArray(settings.benefits)?settings.benefits.map(String):['personal_library','learning_progress','course_enrollment','assessments','notifications','certificates'];
   const benefitLabels:Record<string,string>={personal_library:'مكتبتك العلمية الخاصة',learning_progress:'حفظ تقدمك والعودة من حيث توقفت',course_enrollment:'متابعة الدورات التعليمية',assessments:'الاختبارات والنتائج',notifications:'إشعارات حسابك',certificates:'شهادات إتمام الدورات'};
   const title=typeof settings.welcome_title==='string'?settings.welcome_title:'اجعل رحلتك العلمية أكثر تنظيمًا';
@@ -72,6 +74,9 @@ export default async function Page({
           تأكيد كلمة المرور
           <input name="confirm_password" type="password" autoComplete="new-password" required minLength={12} maxLength={128} />
         </label>
+        <label><input type="checkbox" name="consent" required/> أوافق على <Link href="/privacy">سياسة الخصوصية</Link> و<Link href="/terms">شروط الاستخدام</Link>.</label>
+        <div className="auth-honeypot" aria-hidden="true"><label>اترك هذا الحقل فارغًا<input name="website" tabIndex={-1} autoComplete="off" defaultValue=""/></label></div>
+        <p className="muted">كلمة المرور 12 حرفًا على الأقل وتحتوي على حروف وأرقام.</p>
         <button type="submit">إنشاء حساب</button>
         </fieldset>
       </form>
@@ -80,12 +85,13 @@ export default async function Page({
 
       <form className="auth-form" action={oauth}>
         <input type="hidden" name="intent" value="register"/>
-        <button name="provider" value="google" className="auth-oauth-btn">
+        <label><input type="checkbox" name="consent" required/> أوافق على <Link href="/privacy">سياسة الخصوصية</Link>.</label>
+        <button name="provider" value="google" className="auth-oauth-btn" disabled={!providers.google}>
           <GoogleIcon />
           <span>المتابعة باستخدام Google</span>
         </button>
-        <button name="provider" value="facebook" className="auth-oauth-btn">
-          <span>التسجيل باستخدام Facebook</span>
+        <button name="provider" value="facebook" className="auth-oauth-btn" disabled={!providers.facebook}>
+          <span>التسجيل باستخدام Facebook{!providers.facebook&&' (غير مفعّل)'}</span>
         </button>
       </form></>}
       {!enabled&&<p className="auth-status">يمكنك تصفح المحتوى العام دون تسجيل.</p>}

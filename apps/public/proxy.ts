@@ -1,11 +1,12 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import {isAccountRoute} from './lib/protected-route.mjs';
+import {SESSION_MODE_COOKIE,authCookieOptions} from './lib/session-cookie';
 export async function proxy(request: NextRequest) {
  let response = NextResponse.next({request});
  const client = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
  cookieOptions: {name:'athari-public-auth', sameSite:'lax', httpOnly:true, secure:process.env.NODE_ENV==='production'},
- cookies: {getAll:()=>request.cookies.getAll(),setAll(values){for(const {name,value} of values) request.cookies.set(name,value); response=NextResponse.next({request}); for(const {name,value,options} of values) response.cookies.set(name,value,options);}}
+ cookies: {getAll:()=>request.cookies.getAll(),setAll(values){for(const {name,value} of values) request.cookies.set(name,value); response=NextResponse.next({request}); for(const {name,value,options} of values) response.cookies.set(name,value,authCookieOptions(name,options,request.cookies.get(SESSION_MODE_COOKIE)?.value));}}
  });
  // Maintenance is a public presentation mode, not an authorization boundary.
  if((request.method==='GET'||request.method==='HEAD')&&!request.nextUrl.pathname.startsWith('/api/')&&!request.nextUrl.pathname.startsWith('/auth/')){

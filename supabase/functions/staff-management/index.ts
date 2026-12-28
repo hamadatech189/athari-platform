@@ -54,7 +54,7 @@ Deno.serve(async req=>{
   if(exists)return json({error:'username_taken'},409);
 
   const {data:created,error:createError}=await admin.auth.admin.createUser({
-   email:staffEmail(username),password,email_confirm:true,user_metadata:{display_name:name}
+   email:staffEmail(username),password,email_confirm:true,app_metadata:{athari_staff_provisioned:true},user_metadata:{display_name:name}
   });
   if(createError||!created.user)return json({error:'username_taken'},409);
   const id=created.user.id;

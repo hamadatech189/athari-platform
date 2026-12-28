@@ -2,9 +2,10 @@ import {noIndex} from '../../lib/seo';
 export const metadata=noIndex;
 import Link from 'next/link';
 import { AuthFrame } from '../auth-frame';
-import { login, oauth } from '../auth-actions';
+import { login, oauth, resendConfirmation } from '../auth-actions';
 import { PasswordField } from '../password-field';
 import {safeReturnPath} from '../../lib/return-path.mjs';
+import {authProviderSettings} from '../../lib/auth-provider-settings';
 
 function GoogleIcon() {
   return (
@@ -24,6 +25,7 @@ export default async function Page({
 }) {
   const q = await searchParams;
   const next = safeReturnPath(q.next);
+  const providers=await authProviderSettings();
   return (
     <AuthFrame
       title="تسجيل الدخول"
@@ -34,6 +36,8 @@ export default async function Page({
           تعذر بدء تسجيل الدخول الاجتماعي. تحقق من تفعيل المزود في Supabase وإعداداته.
         </p>
       )}
+      {q.rate&&<p role="alert" className="auth-error">تم إيقاف المحاولات المتكررة مؤقتًا. حاول بعد قليل.</p>}
+      {q.unconfirmed&&<section className="notice"><p>يجب تأكيد البريد الإلكتروني أولًا.</p><form className="auth-form" action={resendConfirmation}><label>البريد الإلكتروني<input name="email" type="email" required/></label><button>إعادة إرسال رسالة التحقق</button></form></section>}
       {q.error && (
         <p className="auth-error" role="alert">
           تعذر إتمام الطلب. تحقق من البيانات أو حاول لاحقًا.
@@ -57,6 +61,7 @@ export default async function Page({
           <input name="email" type="email" required autoComplete="email" placeholder="example@domain.com" />
         </label>
         <PasswordField />
+        <label><input type="checkbox" name="remember"/> تذكرني على هذا الجهاز لمدة 30 يومًا</label>
         <button type="submit">تسجيل الدخول</button>
       </form>
 
@@ -64,12 +69,12 @@ export default async function Page({
 
       <form className="auth-form" action={oauth}>
         <input type="hidden" name="next" value={next} />
-        <button name="provider" value="google" className="auth-oauth-btn">
+        <button name="provider" value="google" className="auth-oauth-btn" disabled={!providers.google}>
           <GoogleIcon />
           <span>المتابعة باستخدام Google</span>
         </button>
-        <button name="provider" value="facebook" className="auth-oauth-btn">
-          <span>المتابعة باستخدام Facebook</span>
+        <button name="provider" value="facebook" className="auth-oauth-btn" disabled={!providers.facebook}>
+          <span>المتابعة باستخدام Facebook{!providers.facebook&&' (غير مفعّل)'}</span>
         </button>
       </form>
 
