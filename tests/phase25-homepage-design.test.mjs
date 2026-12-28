@@ -31,7 +31,7 @@ test('homepage section cards do not render empty configured sections', async () 
 
 test('shared theme tokens use the agreed navy, gold, and ivory palette in both themes', async () => {
   const tokens = await read('packages/shared/src/tokens.css');
-  for (const value of ['#10283d', '#b58b45', '#f8f6ef', '#0b1b29', '#e2c38e']) {
+  for (const value of ['#111c32', '#1d2b45', '#c5a66a', '#f5f2ea', '#ffffff', '#242b35', '#7b8490']) {
     assert.ok(tokens.toLowerCase().includes(value), `missing palette value ${value}`);
   }
   assert.ok(tokens.includes(":root[data-theme='dark']"));

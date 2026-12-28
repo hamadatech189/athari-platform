@@ -11,7 +11,7 @@ const css = read('../apps/public/app/globals.css');
 const layout = read('../apps/public/app/layout.tsx');
 
 test('Shared tokens use the navy, ivory and gold palette in both themes', () => {
-  for (const value of ['#10283d', '#b58b45', '#f8f6ef', '#0b1b29', '#e2c38e']) assert.ok(tokens.toLowerCase().includes(value));
+  for (const value of ['#111c32','#1d2b45','#c5a66a','#f5f2ea','#ffffff']) assert.ok(tokens.toLowerCase().includes(value));
   assert.match(tokens, /:root\[data-theme='dark'\]/);
   assert.match(layout, /<html lang="ar" dir="rtl"/);
 });
@@ -36,7 +36,7 @@ test('site chrome retains authenticated account navigation, theme control and de
   assert.match(chrome, /const\s*\[\s*(\w+)[^\]]*\]\s*=\s*await\s+Promise\.all\(\[\s*supabase\(\)[\s\S]*?\b\1\.auth\.getUser\(\)/);
   assert.match(chrome, /ThemeToggle/);
   assert.match(chrome, /DEVELOPER/);
-  assert.match(chrome, /shell footer-row/);
+  assert.match(chrome, /shell ath-footer-layout/);
   assert.match(chrome, /privacy/);
   assert.match(chrome, /terms/);
 });

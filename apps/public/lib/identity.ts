@@ -1,5 +1,6 @@
 import {cache} from 'react';
 import {SITE_NAME} from '@athari/shared';
+import {parseVisualTheme,type VisualTheme} from '@athari/shared/theme';
 import {archive,asset} from './archive';
 export type Identity={name:string;description:string;logo_id:string;hero_id:string;maintenance:boolean;maintenance_message:string;links:Record<string,string>};
 export const defaultIdentity:Identity={name:SITE_NAME,description:'منصة لحفظ التراث العلمي والدعوي وتنظيمه وإتاحته للباحثين وطلاب العلم.',logo_id:'',hero_id:'',maintenance:false,maintenance_message:'نعمل على تحسين المنصة، نلقاكم قريبًا بإذن الله.',links:{}};
@@ -46,12 +47,9 @@ export const scholarProfileArt=cache(async()=>{
 });
 
 
-export type PublicVisualTheme={primary:string;accent:string;surface:string;background:string;text:string;muted:string;font:'system'|'serif';radius:'soft'|'rounded'|'sharp';announcement_style:'card'|'bar'|'minimal'};
-const defaultVisualTheme:PublicVisualTheme={primary:'#10283d',accent:'#b58b45',surface:'#ffffff',background:'#f6f3ec',text:'#182b38',muted:'#687782',font:'system',radius:'rounded',announcement_style:'card'};
+export type PublicVisualTheme=VisualTheme;
 export const visualTheme=cache(async()=>{
  const c=await archive();
  const r=await c.from('site_settings').select('value').eq('key','site_visual_theme').eq('is_public',true).maybeSingle();
- const v=(r.data?.value&&typeof r.data.value==='object'?r.data.value:{}) as Record<string,unknown>;
- const color=(k:keyof Pick<PublicVisualTheme,'primary'|'accent'|'surface'|'background'|'text'|'muted'>)=>typeof v[k]==='string'&&/^#[0-9a-fA-F]{6}$/.test(v[k] as string)?v[k] as string:defaultVisualTheme[k];
- return {primary:color('primary'),accent:color('accent'),surface:color('surface'),background:color('background'),text:color('text'),muted:color('muted'),font:v.font==='serif'?'serif':'system',radius:v.radius==='soft'||v.radius==='sharp'?v.radius:'rounded',announcement_style:v.announcement_style==='bar'||v.announcement_style==='minimal'?v.announcement_style:'card'} satisfies PublicVisualTheme;
+ return parseVisualTheme(r.data?.value);
 });

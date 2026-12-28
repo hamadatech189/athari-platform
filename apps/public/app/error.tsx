@@ -1,2 +1,3 @@
 'use client';
-export default function ErrorPage({reset}:{error:Error&{digest?:string};reset:()=>void}){return <main className="shell section-block"><h1>تعذر تحميل المحتوى</h1><p className="notice">تحقق من الاتصال ثم أعد المحاولة.</p><button className="archive-button" onClick={reset}>إعادة المحاولة</button></main>;}
+import {Button,StateCard} from '@athari/shared/ui';
+export default function ErrorPage({reset}:{error:Error&{digest?:string};reset:()=>void}){return <main className="shell section-block"><StateCard title="تعذر تحميل المحتوى" description="تحقق من الاتصال ثم أعد المحاولة." error><Button onClick={reset}>إعادة المحاولة</Button></StateCard></main>;}

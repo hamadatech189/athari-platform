@@ -1,3 +1,4 @@
 @import 'tailwindcss';
 @import '@athari/shared/tokens.css';
 @import '@athari/shared/base.css';
+@import '@athari/shared/ui.css';

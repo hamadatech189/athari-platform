@@ -15,7 +15,7 @@ const symbols:Record<string,string>={
  '/audit-logs':'≋','/settings':'⚙','/operations':'⌘',
 };
 
-export function AdminNavigation({groups}:{groups:NavigationGroup[]}){
+export function AdminNavigation({groups,onNavigate}:{groups:NavigationGroup[];onNavigate?:()=>void}){
  const pathname=usePathname();
  const [query,setQuery]=useState('');
  const [mobileOpen,setMobileOpen]=useState(false);
@@ -25,7 +25,7 @@ export function AdminNavigation({groups}:{groups:NavigationGroup[]}){
   ...group,
   items:group.items.filter(([href,label])=>!normalized||label.toLocaleLowerCase('ar').includes(normalized)||href.includes(normalized))
  })).filter(group=>group.items.length>0),[groups,normalized]);
- const close=()=>setMobileOpen(false);
+ const close=()=>{setMobileOpen(false);onNavigate?.();};
  return <>
   <button type="button" className="manage-mobile-toggle" aria-expanded={mobileOpen} aria-controls="manage-navigation-panel" onClick={()=>setMobileOpen(v=>!v)}>
    <span aria-hidden="true">{mobileOpen?'×':'☰'}</span>{mobileOpen?'إغلاق القائمة':'قائمة الأقسام'}
@@ -38,9 +38,10 @@ export function AdminNavigation({groups}:{groups:NavigationGroup[]}){
    </label>
    <nav aria-label="أقسام الإدارة" className="manage-group-list">
     {visible.map(group=>{
-     const isCollapsed=!normalized&&collapsed[group.title]!==false;
+     const groupActive=group.items.some(([href])=>pathname===href||pathname.startsWith(href+'/'));
+     const isCollapsed=!normalized&&(collapsed[group.title]??!groupActive);
      return <section className="manage-nav-group" key={group.title}>
-      <button type="button" className="manage-nav-group-title" aria-expanded={!isCollapsed} onClick={()=>setCollapsed(current=>({...current,[group.title]:current[group.title]!==false?false:true}))}>
+      <button type="button" className="manage-nav-group-title" aria-expanded={!isCollapsed} onClick={()=>setCollapsed(current=>({...current,[group.title]:!(current[group.title]??!groupActive)}))}>
        <span>{group.title}</span><span aria-hidden="true">{isCollapsed?'＋':'−'}</span>
       </button>
       {!isCollapsed&&<div className="manage-nav-group-links">

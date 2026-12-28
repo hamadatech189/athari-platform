@@ -22,14 +22,17 @@ test('public theme reader validates stored colors and safely falls back to defau
  const identity=read('apps/public/lib/identity.ts');
  assert.match(identity,/export const visualTheme=cache/);
  assert.match(identity,/site_visual_theme/);
- assert.match(identity,/defaultVisualTheme/);
- assert.ok(identity.includes('/^#[0-9a-fA-F]{6}$/'));
+ assert.match(identity,/parseVisualTheme/);
+ const theme=read('packages/shared/src/theme.mjs');
+ assert.match(theme,/defaultVisualTheme/);
+ assert.ok(theme.includes('/^#[0-9a-fA-F]{6}$/'));
 });
 
 test('public root layout applies theme tokens and presentation choices',()=>{
  const layout=read('apps/public/app/layout.tsx');
  assert.match(layout,/visualTheme/);
- for(const token of ['--site-light-primary','--site-light-gold','--site-light-surface','--site-light-bg','--site-light-text','--site-light-muted','--radius']) assert.ok(layout.includes(token),token);
+ const theme=read('packages/shared/src/theme.mjs');
+ for(const token of ['--site-light-primary','--site-light-gold','--site-light-surface','--site-light-bg','--site-light-text','--site-light-muted','--radius']) assert.ok(theme.includes(token),token);
  assert.match(layout,/data-announcement-style/);
  const css=read('apps/public/app/globals.css');
  assert.match(css,/data-font="serif"/);

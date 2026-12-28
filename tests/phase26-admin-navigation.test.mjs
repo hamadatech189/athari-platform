@@ -2,14 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-test('top admin navigation is permission gated and excludes courses',()=>{
+test('side admin navigation is permission gated and excludes courses',()=>{
  const layout=read('apps/admin/app/(manage)/layout.tsx');
  for(const route of ['/secure-panel','/content','/books','/fatwa-inbox','/community','/announcements','/users','/reports','/administrators','/roles','/audit-logs','/settings']) assert.ok(layout.includes(route),route);
  for(const removed of ['/courses','/assessments','/grading']) assert.ok(!layout.includes(removed),removed);
  assert.match(layout,/can\(identity,permission\)/);
  assert.match(layout,/role==='OWNER'/);
 });
-test('horizontal navigation has search, collapsible groups and mobile menu',()=>{
+test('side navigation has search, collapsible groups and mobile menu',()=>{
  const nav=read('apps/admin/app/(manage)/admin-navigation.tsx');
  const css=read('apps/admin/app/(manage)/manage.css');
  assert.match(nav,/type="search"/);
@@ -26,5 +26,8 @@ test('admin shell retains theme switch, logout and main content',()=>{
  assert.match(layout,/ThemeToggle/);
  assert.match(layout,/action={logout}/);
  assert.match(layout,/user\.email/);
- assert.match(layout,/<main className="manage-main">\{children\}<\/main>/);
+ const shell=read('apps/admin/app/(manage)/admin-shell.tsx');
+ assert.match(shell,/<main className="manage-main phase2-admin-content"/);
+ assert.match(shell,/data-collapsed/);
+ assert.match(shell,/Breadcrumbs/);
 });

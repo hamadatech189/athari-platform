@@ -5,7 +5,8 @@ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('owner-configured light colors no longer override dark theme tokens',()=>{
  const layout=read('apps/public/app/layout.tsx');
  const css=read('apps/public/app/globals.css');
- assert.match(layout,/--site-light-primary/);
+ assert.match(layout,/lightThemeStyles/);
+ assert.match(read('packages/shared/src/theme.mjs'),/--site-light-primary/);
  assert.doesNotMatch(layout,/'--primary':theme.primary/);
  assert.match(css,/:root:not\(\[data-theme='dark'\]\)/);
  assert.match(css,/html\[data-theme='dark'\] body/);

@@ -19,7 +19,10 @@ export async function saveVisualTheme(f:FormData){
   font:v(f,'font'),radius:v(f,'radius'),announcement_style:v(f,'announcement_style')
  });
  if(!parsed.success)redirect('/operations?error=visual');
- const r=await c.from('site_settings').upsert({key:'site_visual_theme',value:parsed.data,is_public:true,updated_at:new Date().toISOString()});
+ const current=await c.from('site_settings').select('value').eq('key','site_visual_theme').maybeSingle();
+ if(current.error)redirect('/operations?error=database');
+ const old=current.data?.value&&typeof current.data.value==='object'?current.data.value as Record<string,unknown>:{};
+ const r=await c.from('site_settings').upsert({key:'site_visual_theme',value:{...old,...parsed.data},is_public:true,updated_at:new Date().toISOString()});
  if(r.error)redirect('/operations?error=database');
  redirect('/operations?visual_saved=1');
 }

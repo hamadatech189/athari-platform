@@ -18,6 +18,6 @@ test('public and admin navigation avoid decommissioned education routes',()=>{
  for(const url of ['/courses','/assessments','/grading']) assert.ok(!adminNav.includes(url),url);
 });
 test('scientific books, lessons and published fatwas remain available',()=>{
- const publicNav=read('apps/public/app/site-drawer.tsx');
+ const publicNav=read('apps/public/app/site-drawer.tsx')+read('apps/public/lib/navigation.ts');
  for(const route of ['/books','/audio','/video','/fatwas','/ask-fatwa']) assert.ok(publicNav.includes(route),route);
 });

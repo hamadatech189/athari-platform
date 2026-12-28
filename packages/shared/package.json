@@ -8,12 +8,17 @@
     "./tokens.css": "./src/tokens.css",
     "./base.css": "./src/base.css",
     "./theme-toggle": "./src/theme-toggle.tsx",
-    "./brand": "./src/brand.tsx"
+    "./brand": "./src/brand.tsx",
+    "./theme": "./src/theme.mjs",
+    "./ui": "./src/ui.tsx",
+    "./ui-interactive": "./src/ui-interactive.tsx",
+    "./ui.css": "./src/ui.css"
   },
   "peerDependencies": {
     "react": "^19.2.0"
   },
   "dependencies": {
+    "@fontsource/ibm-plex-sans-arabic": "6.0.0",
     "lucide-react": "^1.93.0"
   }
 }

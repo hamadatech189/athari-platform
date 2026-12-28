@@ -6,6 +6,8 @@ import { DEVELOPER } from '@athari/shared';
 import { supabase } from '../lib/supabase';
 import { SiteDrawer } from './site-drawer';
 import { AnnouncementSpotlight } from './announcement-spotlight';
+import {PUBLIC_MAIN_LINKS} from '../lib/navigation';
+import {PublicMainNavigation} from './public-main-navigation';
 
 export async function Header() {
   const [c, branding, theme] = await Promise.all([supabase(), identityArt(), visualTheme()]);
@@ -79,6 +81,7 @@ export async function Header() {
             </div>
           </div>
         </div>
+        <PublicMainNavigation links={PUBLIC_MAIN_LINKS}/>
       </header>
       <AnnouncementSpotlight displayStyle={theme.announcement_style} announcements={(announcements ?? []) as { id: string; title: string; body: string | null; target_url: string | null; background_color: string | null; text_color: string | null }[]} />
     </>
@@ -89,9 +92,9 @@ export async function Footer() {
   const branding = await identity();
   return (
     <footer className="footer">
-      <div className="shell footer-row">
-        <span>{branding.name} — حقوق المحتوى لأصحابها.</span>
-        <span>{DEVELOPER}</span>
+      <div className="shell ath-footer-layout">
+        <div className="ath-footer-identity"><Brand/><p>{branding.description}</p></div>
+        <nav aria-label="الأقسام الرئيسية" className="ath-footer-links">{PUBLIC_MAIN_LINKS.map(item=><Link key={item.href} href={item.href}>{item.label}</Link>)}</nav>
         <nav aria-label="سياسات المنصة" className="p81-social">
           <Link href="/privacy">سياسة الخصوصية</Link>
           <Link href="/terms">شروط الاستخدام</Link>
@@ -105,6 +108,7 @@ export async function Footer() {
             </a>
           ))}
         </nav>
+        <div className="ath-footer-bottom"><span>{branding.name} — حقوق المحتوى لأصحابها.</span><span>{DEVELOPER}</span></div>
       </div>
     </footer>
   );

@@ -15,7 +15,7 @@
 /* Dedicated premium admin sign-in: visual and form remain independent. */
 .admin-auth-stage{min-height:100dvh;display:grid;place-items:center;padding:clamp(12px,3vw,32px);background:radial-gradient(circle at 10% 20%,rgba(181,139,69,.18),transparent 38%),var(--ivory)}
 .admin-auth-card{width:min(1060px,100%);min-height:600px;display:grid;grid-template-columns:minmax(280px,.88fr) minmax(320px,1.12fr);overflow:hidden;border-radius:28px;border:1px solid var(--line);background:var(--surface);box-shadow:0 30px 80px rgba(16,40,61,.15)}
-.admin-auth-visual{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:15px;padding:clamp(24px,4vw,45px);overflow:hidden;background:linear-gradient(145deg,#0d2435,#1b4259);color:#f7f2e7}
+.admin-auth-visual{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:15px;padding:clamp(24px,4vw,45px);overflow:hidden;background:linear-gradient(145deg,var(--palette-navy),var(--palette-navy-mid));color:#f7f2e7}
 .admin-auth-brand{position:absolute;top:25px;inset-inline-start:28px;z-index:2}
 .admin-auth-brand .brand{color:#fff}
 .admin-auth-portrait{position:relative;align-self:center;width:min(250px,76%);aspect-ratio:4/4.8;overflow:hidden;border-radius:140px 140px 24px 24px;border:4px solid #c7a466;box-shadow:0 20px 44px rgba(0,0,0,.28)}
