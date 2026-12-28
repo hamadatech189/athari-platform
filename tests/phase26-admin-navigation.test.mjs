@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-test('side admin navigation is permission gated and excludes courses',()=>{
+test('side admin navigation is permission gated and includes approved course management',()=>{
  const layout=read('apps/admin/app/(manage)/layout.tsx');
  for(const route of ['/secure-panel','/content','/books','/fatwa-inbox','/community','/announcements','/users','/reports','/administrators','/roles','/audit-logs','/settings']) assert.ok(layout.includes(route),route);
- for(const removed of ['/courses','/assessments','/grading']) assert.ok(!layout.includes(removed),removed);
+ assert.match(layout,/\['\/courses','الدورات العلمية','courses\.manage'\]/);
+ for(const removed of ['/assessments','/grading']) assert.ok(!layout.includes(removed),removed);
  assert.match(layout,/can\(identity,permission\)/);
  assert.match(layout,/role==='OWNER'/);
 });

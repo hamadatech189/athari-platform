@@ -11,9 +11,11 @@ import {RecentList,InstallButton} from './experience-client';
 import {categories,liveSetting,cardMedia} from '../lib/experience';
 import {archive,list,type Entry} from '../lib/archive';
 import {T} from './components/language-ui';
+import {CourseCard} from './courses/course-card';
+import type {Course} from '../lib/courses';
 export const dynamic="force-dynamic";
 export async function generateMetadata(){const b=await identity();return publicMetadata('/',b.name,b.description);}
-export default async function Home(){const db=await archive();const [branding,cats,live,settings,groups,scholar]=await Promise.all([identityArt(),categories(),liveSetting(),db.from('site_settings').select('value').eq('key','homepage_sections').eq('is_public',true).maybeSingle(),Promise.all(SECTIONS.map(s=>list(({books:'book',transcripts:'transcript',articles:'article',clips:'clip',fatwas:'fatwa'} as Record<string,string>)[s.key]??s.key,{},3))),scholarProfileArt()]);if(settings.error)throw new Error('تعذر قراءة إعدادات العرض');const configured:unknown=settings.data?.value;const keys=Array.isArray(configured)?[...new Set(configured.filter((k):k is string=>typeof k==='string'&&SECTIONS.some(s=>s.key===k)))]:SECTIONS.map(s=>s.key);const views=await db.from('content_views').select('view_count,content_items!inner(id,kind,title,slug,summary,published_at)').order('view_count',{ascending:false}).gt('view_count',0).limit(3);if(views.error)throw new Error('تعذر قراءة المشاهدات');const popular=(views.data??[]).flatMap((v:{content_items:Entry|Entry[]|null})=>{const c=v.content_items;return Array.isArray(c)?c:[c]}).filter(Boolean) as Entry[];const visuals=await cardMedia([...keys.flatMap(k=>groups[SECTIONS.findIndex(s=>s.key===k)].rows),...popular]);return (
+export default async function Home(){const db=await archive();const [branding,cats,live,settings,groups,scholar]=await Promise.all([identityArt(),categories(),liveSetting(),db.from('site_settings').select('value').eq('key','homepage_sections').eq('is_public',true).maybeSingle(),Promise.all(SECTIONS.map(s=>list(({books:'book',transcripts:'transcript',articles:'article',clips:'clip',fatwas:'fatwa'} as Record<string,string>)[s.key]??s.key,{},3))),scholarProfileArt()]);if(settings.error)throw new Error('تعذر قراءة إعدادات العرض');const configured:unknown=settings.data?.value;const keys=Array.isArray(configured)?[...new Set(configured.filter((k):k is string=>typeof k==='string'&&SECTIONS.some(s=>s.key===k)))]:SECTIONS.map(s=>s.key);const views=await db.from('content_views').select('view_count,content_items!inner(id,kind,title,slug,summary,published_at)').order('view_count',{ascending:false}).gt('view_count',0).limit(3);if(views.error)throw new Error('تعذر قراءة المشاهدات');const popular=(views.data??[]).flatMap((v:{content_items:Entry|Entry[]|null})=>{const c=v.content_items;return Array.isArray(c)?c:[c]}).filter(Boolean) as Entry[];const courseRows=await db.from('courses').select('*').neq('status','draft').order('created_at',{ascending:false}).limit(3);const courses=(courseRows.data??[]) as Course[];const visuals=await cardMedia([...keys.flatMap(k=>groups[SECTIONS.findIndex(s=>s.key===k)].rows),...popular]);return (
   <>
     <Header />
     <main id="main" className="shell ath-home">
@@ -37,6 +39,7 @@ export default async function Home(){const db=await archive();const [branding,ca
             <Link className="ath-home-secondary" href="/lessons">
               <T ar="استكشف الدروس" en="Listen to lessons" />
             </Link>
+            {courses.length>0&&<Link className="ath-home-secondary" href="/courses">الدورات العلمية</Link>}
           </div>
           <div className="ath-home-trustline" aria-label="مميزات المنصة">
             <span><i aria-hidden="true">✦</i> محتوى علمي منظم</span>
@@ -174,6 +177,7 @@ export default async function Home(){const db=await archive();const [branding,ca
         </section>
       )}
 
+      {courses.length>0&&<section className="section-block"><div className="archive-heading"><h2>الدورات العلمية</h2><Link href="/courses">جميع الدورات ←</Link></div><div className="course-grid">{courses.map(course=><CourseCard key={course.id} course={course}/>)}</div></section>}
       {keys.map((k) => {
         const i = SECTIONS.findIndex((s) => s.key === k);
         const s = SECTIONS[i];

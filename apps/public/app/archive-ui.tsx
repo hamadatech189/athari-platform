@@ -38,6 +38,7 @@ const kindLabels: Record<string, string> = {
   transcript: 'تفريغ',
   article: 'فائدة مكتوبة',
   series: 'سلسلة',
+  course: 'دورة علمية',
   clip: 'مقطع',
   fatwa: 'فتوى',
 };
@@ -102,7 +103,7 @@ export async function Cards({ rows, media }: { rows: Entry[]; media?: Record<str
   return (
     <div className="section-grid">
       {rows.map(e => {
-        const path = e.kind === 'series' ? href(e) : `/${sectionPath(e.kind)}/~${e.id}`;
+        const path = ['series','course'].includes(e.kind) ? href(e) : `/${sectionPath(e.kind)}/~${e.id}`;
         const m = visuals[e.id];
         return (
           <article className="section-card" key={e.id}>
@@ -121,7 +122,7 @@ export async function Cards({ rows, media }: { rows: Entry[]; media?: Record<str
               <p>{(e.summary ?? '').slice(0, 180)}</p>
               <div className="c6-actions">
                 {e.kind === 'audio' && <TrackButtons track={{ id: e.id, title: e.title }} />}
-                {e.kind !== 'series' && <FavoriteButton id={e.id} />}
+                {!['series','course'].includes(e.kind) && <FavoriteButton id={e.id} />}
                 <Link className="c6-button" href={path}>
                   {e.kind === 'video' || e.kind === 'clip' ? 'مشاهدة' : 'التفاصيل'}
                 </Link>

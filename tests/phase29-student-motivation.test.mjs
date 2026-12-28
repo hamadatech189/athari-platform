@@ -15,8 +15,9 @@ test('all progress queries are scoped to authenticated account',()=>{
   assert.ok(page.slice(start,start+210).includes("eq('user_id',userId)"),table);
  }
 });
-test('member navigation does not link to removed education routes',()=>{
+test('member navigation includes functional approved courses',()=>{
  const page=read('apps/public/app/account/page.tsx');
  assert.match(page,/href="\/achievements"/);
- for(const route of ['/courses','/certificates','/assessments']) assert.ok(!page.includes(route),route);
+ assert.match(page,/href="\/account\/courses"/);
+ for(const route of ['/certificates','/assessments']) assert.ok(!page.includes(route),route);
 });

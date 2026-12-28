@@ -305,3 +305,5 @@
 }
 @media(max-width:410px){.phase2-admin-toolbar .theme-button span{display:none}.phase2-admin-toolbar .theme-button{display:inline-flex;align-items:center;justify-content:center}.phase2-admin-toolbar-title strong{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.phase2-admin-shell .manage-main{animation:none}.phase2-admin-shell *{scroll-behavior:auto}}
+
+.m-course-form,.m-course-form label,.m-course-form .m-grid>*,.m-course-form :is(input,select,textarea){min-width:0;max-width:100%}.m-course-form label{overflow-wrap:anywhere}.m-course-form :is(input,select,textarea){box-sizing:border-box}@media(max-width:600px){.manage-main .m-course-form .m-grid{grid-template-columns:minmax(0,1fr)}}

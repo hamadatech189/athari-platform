@@ -14,7 +14,7 @@ export const sections={
 } as const;
 export type Section=keyof typeof sections;
 export type Entry={id:string;kind:string;title:string;slug:string;summary:string|null;published_at:string|null;score?:number};
-export function sectionOf(kind:string):string{return ({book:'books',transcript:'transcripts',article:'articles',clip:'clips',fatwa:'fatwas'} as Record<string,string>)[kind]??kind;}
+export function sectionOf(kind:string):string{return ({book:'books',transcript:'transcripts',article:'articles',clip:'clips',fatwa:'fatwas',course:'courses'} as Record<string,string>)[kind]??kind;}
 export function href(e:Entry){return `/${sectionOf(e.kind)}/${encodeURIComponent(e.slug)}`;}
 export function validSection(s:string):s is Section{return Object.hasOwn(sections,s);}
 export type Query={q?:string;category?:string;sort?:string;page?:string;type?:string};

@@ -7,4 +7,5 @@ export const PUBLIC_MAIN_LINKS=[
  {href:'/lessons',label:'الدروس العلمية'},
  {href:'/clips',label:'المقاطع والفوائد'},
  {href:'/fatwas',label:'الفتاوى الشرعية'},
+ {href:'/courses',label:'الدورات العلمية'},
 ] as const;

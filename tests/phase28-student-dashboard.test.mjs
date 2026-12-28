@@ -21,8 +21,8 @@ test('resume links show only published and non-deleted content',()=>{
  assert.equal((page.match(/is\('deleted_at',null\)/g)||[]).length,2);
  assert.match(page,/href\(item\)/);
 });
-test('profile, notifications, personal library and logout survive course removal',()=>{
+test('profile, notifications, personal library and logout remain while courses return',()=>{
  const page=read('apps/public/app/account/page.tsx');
  for(const item of ['saveProfile','GeoFields','profileComplete','logout','/notifications','/library']) assert.ok(page.includes(item),item);
- for(const p of ['apps/public/app/courses/page.tsx','apps/public/app/certificates/page.tsx']) assert.equal(existsSync(new URL('../'+p,import.meta.url)),false);
+ assert.equal(existsSync(new URL('../apps/public/app/courses/page.tsx',import.meta.url)),true);assert.match(page,/\/account\/courses/);assert.equal(existsSync(new URL('../apps/public/app/certificates/page.tsx',import.meta.url)),false);
 });

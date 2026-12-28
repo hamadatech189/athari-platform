@@ -26,6 +26,11 @@ export default async function Layout({children}:{children:ReactNode}){
    ['/categories','التصنيفات','taxonomy.manage'],
    ['/tags','الكلمات المفتاحية','taxonomy.manage'],
   ]],
+  ['التعليم',[
+   ['/courses','الدورات العلمية','courses.manage'],
+   ['/course-enrollments','طلبات الالتحاق','courses.enrollments'],
+   ['/course-students','متابعة طلاب الدورات','courses.students'],
+  ]],
   ['المستخدمون والتقارير',[
    ['/users','إدارة الطلاب','users.view'],
    ['/member-settings','العضويات والتسجيل','users.view'],

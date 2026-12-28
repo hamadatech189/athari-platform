@@ -714,3 +714,11 @@ html[data-font="serif"] body{font-family:var(--font-serif)}
 @media print{.site-header,.footer,.archive-print-button,.archive-detail button,.archive-detail form,.archive-detail iframe,.archive-detail video,.archive-detail audio,.archive-pages{display:none!important}body,.panel{background:#fff!important;color:#000!important;box-shadow:none!important}.archive-detail{border:0!important}.fatwa-answer{break-inside:auto}.fatwa-source{break-inside:avoid}}
 
 .scholar-gallery{display:flex;flex-wrap:wrap;gap:1rem}.scholar-gallery img{max-width:100%;height:auto;object-fit:contain;border-radius:12px}
+
+.course-intro,.course-hero{padding:clamp(20px,4vw,44px);border:1px solid var(--line);border-radius:24px;background:var(--panel);margin-block:1rem 1.5rem}
+.course-intro p,.course-hero p{line-height:1.9}.course-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:1.2rem;margin-block:1.2rem}
+.course-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.course-card-image{display:grid;place-items:center;min-height:180px;aspect-ratio:16/10;color:#e6c98d;background:linear-gradient(135deg,#111c32,#1d2b45);background-size:cover;background-position:center;font-size:66px;text-decoration:none}
+.course-card-body{display:grid;gap:.6rem;padding:1.2rem}.course-card-body p,.course-card-body h2{margin:0}.course-card-body .archive-button{justify-self:start}.course-badges{display:flex;flex-wrap:wrap;gap:.5rem}.course-badges span{padding:.25rem .65rem;border:1px solid var(--line);border-radius:50px;font-size:.8rem}
+.course-hero{display:grid;grid-template-columns:1.4fr 1fr;gap:1.4rem;align-items:center}.course-hero .course-card-image{border-radius:15px}.course-details p{white-space:pre-wrap;line-height:2}.course-outline-row{display:flex;justify-content:space-between;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.course-player{display:block;background:#000;width:100%;max-height:70vh;border-radius:12px}
+@media(max-width:700px){.course-hero{grid-template-columns:1fr}}
