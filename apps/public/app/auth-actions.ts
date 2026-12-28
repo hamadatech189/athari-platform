@@ -3,13 +3,14 @@ import {redirect} from 'next/navigation';
 import {z} from 'zod';
 import {supabase} from '../lib/supabase';
 import {siteUrl} from '../lib/site-url';
+import {safeReturnPath} from '../lib/return-path.mjs';
 import {archive} from '../lib/archive';
 import {profileSchema,isSupportedCountry} from '../lib/member-profile';
 const emailSchema=z.string().email().max(254);
 const credentials=z.object({email:emailSchema,password:z.string().min(1).max(128)});
 const fresh=z.string().min(12).max(128);
 function callback(path:string){return siteUrl(path).toString();}
-export async function login(form:FormData){const v=credentials.safeParse(Object.fromEntries(form));if(!v.success)redirect('/login?error=1');const c=await supabase();const {error}=await c.auth.signInWithPassword(v.data);if(error)redirect('/login?error=1');const next=String(form.get('next')??'');if(next.startsWith('/')&&!next.startsWith('//'))redirect(next);redirect('/account');}
+export async function login(form:FormData){const next=safeReturnPath(form.get('next'));const errorPath='/login?error=1&next='+encodeURIComponent(next);const v=credentials.safeParse(Object.fromEntries(form));if(!v.success)redirect(errorPath);const c=await supabase();const {error}=await c.auth.signInWithPassword(v.data);if(error)redirect(errorPath);redirect(next);}
 export async function register(form:FormData){
  const v=credentials.extend({password:fresh,confirm_password:fresh}).merge(profileSchema).safeParse(Object.fromEntries(form));
  if(!v.success||v.data.password!==v.data.confirm_password||!isSupportedCountry(v.data.country_code,v.data.country_name))redirect('/register?error=1');
@@ -34,5 +35,5 @@ export async function verifyRecoveryCode(form:FormData){
  if(error)redirect('/forgot-password?sent=1&error=1');redirect('/reset-password');
 }
 export async function changePassword(form:FormData){const v=fresh.safeParse(form.get('password'));if(!v.success)redirect('/reset-password?error=1');const c=await supabase();const {data,error:e}=await c.auth.getUser();if(e||!data.user)redirect('/login');const {error}=await c.auth.updateUser({password:v.data});if(error)redirect('/reset-password?error=1');await c.auth.signOut();redirect('/login?changed=1');}
-export async function oauth(form:FormData){const provider=z.enum(['google','facebook']).safeParse(form.get('provider'));if(!provider.success)redirect('/login?error=1');if(String(form.get('intent')??'')==='register'){const settingsClient=await archive();const {data:registration,error:registrationError}=await settingsClient.from('site_settings').select('value').eq('key','registration_settings').eq('is_public',true).maybeSingle();const settings=registration?.value as {enabled?:boolean;allow_social?:boolean}|null;if(registrationError||settings?.enabled===false||settings?.allow_social===false)redirect('/register?closed=1');}const c=await supabase();const {data,error}=await c.auth.signInWithOAuth({provider:provider.data,options:{redirectTo:callback('/auth/callback')}});if(error||!data.url)redirect('/login?oauth_error=1');redirect(data.url);}
+export async function oauth(form:FormData){const provider=z.enum(['google','facebook']).safeParse(form.get('provider'));if(!provider.success)redirect('/login?error=1');if(String(form.get('intent')??'')==='register'){const settingsClient=await archive();const {data:registration,error:registrationError}=await settingsClient.from('site_settings').select('value').eq('key','registration_settings').eq('is_public',true).maybeSingle();const settings=registration?.value as {enabled?:boolean;allow_social?:boolean}|null;if(registrationError||settings?.enabled===false||settings?.allow_social===false)redirect('/register?closed=1');}const c=await supabase();const {data,error}=await c.auth.signInWithOAuth({provider:provider.data,options:{redirectTo:callback('/auth/callback?next='+encodeURIComponent(safeReturnPath(form.get('next'))))}});if(error||!data.url)redirect('/login?oauth_error=1');redirect(data.url);}
 export async function logout(){const c=await supabase();await c.auth.signOut({scope:'local'});redirect('/');}

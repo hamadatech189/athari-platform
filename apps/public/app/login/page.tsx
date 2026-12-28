@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { AuthFrame } from '../auth-frame';
 import { login, oauth } from '../auth-actions';
 import { PasswordField } from '../password-field';
+import {safeReturnPath} from '../../lib/return-path.mjs';
 
 function GoogleIcon() {
   return (
@@ -22,6 +23,7 @@ export default async function Page({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const q = await searchParams;
+  const next = safeReturnPath(q.next);
   return (
     <AuthFrame
       title="تسجيل الدخول"
@@ -49,6 +51,7 @@ export default async function Page({
       )}
 
       <form className="auth-form" action={login}>
+        <input type="hidden" name="next" value={next} />
         <label>
           البريد الإلكتروني
           <input name="email" type="email" required autoComplete="email" placeholder="example@domain.com" />
@@ -60,6 +63,7 @@ export default async function Page({
       <div className="auth-divider">أو</div>
 
       <form className="auth-form" action={oauth}>
+        <input type="hidden" name="next" value={next} />
         <button name="provider" value="google" className="auth-oauth-btn">
           <GoogleIcon />
           <span>المتابعة باستخدام Google</span>

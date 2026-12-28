@@ -80,8 +80,6 @@ export async function generateMetadata({ params }: { params: Promise<{ section: 
 }
 
 export default async function Page({ params }: { params: Promise<{ section: string; slug: string }> }) {
-  const { section: authSection, slug: authSlug } = await params;
-  const user = await requireAccount(`/${authSection}/${authSlug}`);
   const { section, slug: rawSlug } = await params;
   let slug = rawSlug;
   try {
@@ -90,6 +88,7 @@ export default async function Page({ params }: { params: Promise<{ section: stri
     notFound();
   }
   if (!validSection(section)) notFound();
+  const user = await requireAccount(`/${section}/${encodeURIComponent(slug)}`);
   const c = await archive();
 
   if (section === 'series') {

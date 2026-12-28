@@ -1,6 +1,7 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {supabase} from '../../../lib/supabase';
 import {siteUrl} from '../../../lib/site-url';
+import {safeReturnPath} from '../../../lib/return-path.mjs';
 import {profileComplete,profileFields} from '../../../lib/member-profile';
 
 export async function GET(request:NextRequest){
@@ -16,7 +17,7 @@ export async function GET(request:NextRequest){
     const {data:profile}=await c.from('profiles').select(profileFields).eq('id',user.id).maybeSingle();
     if(!profileComplete(profile))return NextResponse.redirect(siteUrl('/account?complete=1'));
    }
-   return NextResponse.redirect(siteUrl('/account'));
+   return NextResponse.redirect(siteUrl(safeReturnPath(request.nextUrl.searchParams.get('next'))));
   }
  }
  return NextResponse.redirect(siteUrl('/login?error=1'));

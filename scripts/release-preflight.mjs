@@ -38,9 +38,24 @@ export function validateReleaseEnvironment({publicEnv={},adminEnv={},processEnv=
   for(const key of publicRequired)if(!get(publicEnv,key).trim())errors.push(`apps/public: missing ${key}`);
   for(const key of adminRequired)if(!get(adminEnv,key).trim())errors.push(`apps/admin: missing ${key}`);
 
+  for(const [app,env] of [['public',publicEnv],['admin',adminEnv]]){
+    const url=get(env,'NEXT_PUBLIC_SUPABASE_URL');
+    const key=get(env,'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY');
+    if(url.includes('your-project-ref.')||key==='your-publishable-key')errors.push(`apps/${app}: replace Supabase placeholders with the correct project values`);
+    if(key.startsWith('sb_secret_'))errors.push(`apps/${app}: a secret key cannot be used as NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`);
+    if(key.split('.').length===3){
+      try {
+        const payload=JSON.parse(Buffer.from(key.split('.')[1],'base64url').toString('utf8'));
+        if(payload.role==='service_role'||payload.role==='supabase_admin')errors.push(`apps/${app}: a privileged JWT cannot be used as a public key`);
+      }catch{/* Legacy anon keys are validated by Supabase at runtime. */}
+    }
+  }
   const publicUrl=get(publicEnv,'NEXT_PUBLIC_SUPABASE_URL');
   const adminUrl=get(adminEnv,'NEXT_PUBLIC_SUPABASE_URL');
   const siteUrl=get(publicEnv,'NEXT_PUBLIC_SITE_URL');
+  const publicKey=get(publicEnv,'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY');
+  const adminKey=get(adminEnv,'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY');
+  if(publicKey&&adminKey&&publicKey!==adminKey)warnings.push('Public and admin publishable keys differ; verify both belong to the intended Supabase project.');
   if(publicUrl&&!validOrigin(publicUrl,true))errors.push('apps/public: NEXT_PUBLIC_SUPABASE_URL must be an HTTPS origin');
   if(adminUrl&&!validOrigin(adminUrl,true))errors.push('apps/admin: NEXT_PUBLIC_SUPABASE_URL must be an HTTPS origin');
   if(publicUrl&&adminUrl&&publicUrl.replace(/\/$/,'')!==adminUrl.replace(/\/$/,''))errors.push('The public and admin apps must use the same Supabase project URL');

@@ -18,6 +18,14 @@ export function sectionOf(kind:string):string{return ({book:'books',transcript:'
 export function href(e:Entry){return `/${sectionOf(e.kind)}/${encodeURIComponent(e.slug)}`;}
 export function validSection(s:string):s is Section{return Object.hasOwn(sections,s);}
 export type Query={q?:string;category?:string;sort?:string;page?:string};
+export function archivePathWithQuery(path:string,query:Query):string{
+ const params=new URLSearchParams();
+ for(const key of ['q','category','sort','page'] as const){
+  const value=query[key];
+  if(typeof value==='string'&&value)params.set(key,value.slice(0,200));
+ }
+ return params.size?`${path}?${params.toString()}`:path;
+}
 export async function list(section:string|null,query:Query={},size=12){
  const page=Math.max(1,Math.min(1000,Number.parseInt(query.page??'1',10)||1));
  const q=typeof query.q==='string'?query.q.slice(0,200):'';
