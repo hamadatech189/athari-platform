@@ -54,7 +54,7 @@ export async function PlatformUsers({sp}:{sp:Params}){
    <p><strong>{selected.display_name||'بدون اسم'}</strong> · <span dir="ltr">{selected.email}</span></p>
    <p>الدور: {selected.role_name||'عضو'} · الحالة: {selected.active===false?'موقوف':'حساب مسجل'}</p>
    <p>آخر دخول: {selected.last_sign_in_at?new Date(selected.last_sign_in_at).toLocaleString('ar-EG'):'لم يسجل دخولًا بعد'}</p>
-   <Link href="/users">العودة للقائمة</Link>
+   <Link href="/users">العودة للقائمة</Link> · <Link href={"/course-students/"+selected.id}>فتح الملف التعليمي</Link>
   </section>}
  </div>;
 }

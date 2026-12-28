@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Eye, EyeOff, Lock } from 'lucide-react';
 
-export function PasswordField({ fresh = false }: { fresh?: boolean }) {
+export function PasswordField({ fresh = false, minimum=12 }: { fresh?: boolean; minimum?:number }) {
   const [show, setShow] = useState(false);
   return (
     <div className="auth-field">
@@ -16,7 +16,7 @@ export function PasswordField({ fresh = false }: { fresh?: boolean }) {
           type={show ? 'text' : 'password'}
           autoComplete={fresh ? 'new-password' : 'current-password'}
           required
-          minLength={fresh ? 12 : 1}
+          minLength={fresh ? minimum : 1}
           maxLength={128}
           placeholder="••••••••"
         />

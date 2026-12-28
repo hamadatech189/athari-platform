@@ -4,7 +4,7 @@ import {usePathname} from 'next/navigation';
 import {Breadcrumbs} from '@athari/shared/ui';
 import {AdminNavigation} from './admin-navigation';
 type Group={title:string;items:[string,string,string?][]};
-export function AdminShell({navigation,brand,account,theme,logout,children}:{navigation:Group[];brand:ReactNode;account:ReactNode;theme:ReactNode;logout:ReactNode;children:ReactNode}){
+export function AdminShell({navigation,brand,account,theme,notifications,logout,children}:{navigation:Group[];brand:ReactNode;account:ReactNode;theme:ReactNode;notifications?:ReactNode;logout:ReactNode;children:ReactNode}){
  const pathname=usePathname();
  const [collapsed,setCollapsed]=useState(false);
  const [mobileOpen,setMobileOpen]=useState(false);
@@ -34,7 +34,7 @@ export function AdminShell({navigation,brand,account,theme,logout,children}:{nav
    <button ref={toggle} type="button" className="phase2-admin-mobile-trigger" aria-label="فتح قائمة الإدارة" aria-expanded={mobileOpen} aria-controls="phase2-admin-sidebar" onClick={()=>setMobileOpen(v=>!v)}>☰</button>
    <button type="button" className="phase2-admin-desktop-trigger" aria-label={collapsed?'إظهار القائمة الجانبية':'طي القائمة الجانبية'} aria-expanded={!collapsed} aria-controls="phase2-admin-sidebar" onClick={()=>setCollapsed(v=>!v)}>☰</button>
    <div className="phase2-admin-toolbar-title"><small>لوحة إدارة المنصة</small><strong>{active?.label??'مركز الإدارة'}</strong></div>
-   <div className="phase2-admin-toolbar-tools">{theme}{account}</div>
+   <div className="phase2-admin-toolbar-tools">{theme}{notifications}{account}</div>
   </header>
   {mobileOpen&&<button type="button" aria-label="إغلاق خلفية القائمة" className="phase2-admin-backdrop" onClick={close}/>}
   <aside id="phase2-admin-sidebar" ref={panel} role={mobileOpen?'dialog':undefined} aria-modal={mobileOpen||undefined} className="manage-nav phase2-admin-sidebar" aria-label="القائمة الجانبية للإدارة">

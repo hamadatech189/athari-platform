@@ -52,6 +52,6 @@ test('homepage requests the singular article content kind rather than an invalid
 });
 test('homepage section anchor and notification shortcut lead to existing destinations',()=>{
  assert.match(read('apps/public/app/page.tsx'),/id="sections"/);
- assert.match(read('apps/public/app/site-chrome.tsx'),/href="\/notifications"/);
+ assert.match(read('apps/public/app/site-chrome.tsx'),/NotificationBell/);assert.match(read('apps/public/app/notification-bell.tsx'),/href="\/notifications"/);
  assert.doesNotMatch(read('apps/public/app/site-chrome.tsx'),/account#notifications/);
 });

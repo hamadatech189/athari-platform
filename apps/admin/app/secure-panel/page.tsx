@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Layout from '../(manage)/layout';
 import {requirePermission,can} from '../../lib/access';
 import {checked,kinds} from '../../lib/manage';
+import {EducationOverview} from '../(manage)/education-overview';
 
 export default async function Page(){
  const identity=await requirePermission('dashboard.view');
@@ -27,5 +28,5 @@ export default async function Page(){
  if(!viewAll&&allowedKinds.length)recentQuery=recentQuery.in('kind',allowedKinds);
  if(ownOnly)recentQuery=recentQuery.eq('created_by',user.id);
  const recent=checked(await recentQuery)??[];
- return <Layout><h1>لوحة المعلومات</h1><p>{role==='OWNER'?'إحصائيات المنصة من قاعدة البيانات':'إحصائيات الأقسام التي تملك صلاحية إدارتها'}</p><div className="m-grid">{stats.map(([label,n])=><div className="m-stat" key={label}>{label}<strong>{n.toLocaleString('ar-EG')}</strong></div>)}</div><section className="m-card"><h2>أحدث التعديلات</h2>{recent.length?recent.map(r=><p key={r.id}><Link href={`/content/${r.id}`}>{r.title}</Link> — {new Date(r.updated_at).toLocaleString('ar-EG')}</p>):<p>لا توجد مواد متاحة لهذا الحساب بعد.</p>}{allowedKinds[0]&&<Link className="m-btn" href={`/content/new?kind=${allowedKinds[0]}`}>إضافة مادة جديدة</Link>}</section></Layout>;
+ return <Layout><h1>لوحة المعلومات</h1><p>{role==='OWNER'?'إحصائيات المنصة من قاعدة البيانات':'إحصائيات الأقسام التي تملك صلاحية إدارتها'}</p><div className="m-grid">{stats.map(([label,n])=><div className="m-stat" key={label}>{label}<strong>{n.toLocaleString('ar-EG')}</strong></div>)}</div><EducationOverview identity={identity}/><section className="m-card"><h2>أحدث التعديلات</h2>{recent.length?recent.map(r=><p key={r.id}><Link href={`/content/${r.id}`}>{r.title}</Link> — {new Date(r.updated_at).toLocaleString('ar-EG')}</p>):<p>لا توجد مواد متاحة لهذا الحساب بعد.</p>}{allowedKinds[0]&&<Link className="m-btn" href={`/content/new?kind=${allowedKinds[0]}`}>إضافة مادة جديدة</Link>}</section></Layout>;
 }

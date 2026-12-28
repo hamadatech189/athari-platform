@@ -3,6 +3,7 @@ import {requireAdmin,can} from '../../lib/access';
 import {logout} from '../auth-actions';
 import {ThemeToggle} from '@athari/shared/theme-toggle';
 import {AdminShell} from './admin-shell';
+import {AdminAlertBell} from './admin-alert-bell';
 import './manage.css';
 
 export default async function Layout({children}:{children:ReactNode}){
@@ -29,7 +30,8 @@ export default async function Layout({children}:{children:ReactNode}){
   ['التعليم',[
    ['/courses','الدورات العلمية','courses.manage'],
    ['/course-enrollments','طلبات الالتحاق','courses.enrollments'],
-   ['/course-students','متابعة طلاب الدورات','courses.students'],
+   ['/course-students','إدارة ومتابعة الطلاب','courses.students'],
+   ['/education-reports','التقارير التعليمية','courses.reports'],
    ['/assessments','الاختبارات والتصحيح','assessments.manage'],
    ['/certificates','الشهادات','certificates.manage'],
   ]],
@@ -40,6 +42,7 @@ export default async function Layout({children}:{children:ReactNode}){
    ['/reports','التقارير والتحليلات','users.view'],
   ]],
   ['التواصل والنشر',[
+   ['/admin-notifications','إشعارات الإدارة'],
    ['/announcements','إعلانات ورسائل المنصة','announcements.manage'],
    ['/push-broadcast','إشعارات المتصفح','notifications.manage'],
    ['/fatwa-inbox','صندوق أسئلة الفتاوى','fatwa_inbox.manage'],
@@ -51,7 +54,7 @@ export default async function Layout({children}:{children:ReactNode}){
    ['/roles','الأدوار والصلاحيات','roles.manage'],
    ['/audit-logs','سجل العمليات','audit.view'],
    ['/settings','إعدادات العرض','settings.manage'],
-   ...(role==='OWNER'?[['/operations','التشغيل والصيانة'] as [string,string]]:[]),
+   ...(role==='OWNER'?[['/operations','التشغيل والصيانة'] as [string,string],['/education-settings','إعدادات التعليم'] as [string,string]]:[]),
   ]],
  ];
  const navigation=groups.map(([title,items])=>({title,items:items.filter(([, ,permission])=>!permission||can(identity,permission))})).filter(group=>group.items.length>0);
@@ -59,6 +62,7 @@ export default async function Layout({children}:{children:ReactNode}){
   brand={<div className="manage-brand"><span className="manage-brand-mark" aria-hidden="true">أ</span><div><strong>تراث الشيخ إمام بن علي الأثري</strong><small>مركز إدارة المنصة</small></div></div>}
   account={<div className="manage-user"><span className="manage-user-avatar" aria-hidden="true">{(user.email??"م").slice(0,1).toUpperCase()}</span><div><strong>{roleName}</strong><small dir="ltr">{user.email}</small></div></div>}
   theme={<ThemeToggle/>}
+  notifications={<AdminAlertBell identity={identity}/>}
   logout={<form action={logout}><button type="submit">تسجيل الخروج</button></form>}
  >{children}</AdminShell>;
 }

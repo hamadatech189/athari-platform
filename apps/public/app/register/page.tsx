@@ -31,6 +31,7 @@ export default async function Page({
   const enabled=!settingsError&&settings.enabled!==false;
   const allowSocial=settings.allow_social!==false;
   const providers=await authProviderSettings();
+  const minimum=Math.max(12,Math.min(24,Number(settings.password_min_length)||12));
   const benefits=Array.isArray(settings.benefits)?settings.benefits.map(String):['personal_library','learning_progress','course_enrollment','assessments','notifications','certificates'];
   const benefitLabels:Record<string,string>={personal_library:'مكتبتك العلمية الخاصة',learning_progress:'حفظ تقدمك والعودة من حيث توقفت',course_enrollment:'متابعة الدورات التعليمية',assessments:'الاختبارات والنتائج',notifications:'إشعارات حسابك',certificates:'شهادات إتمام الدورات'};
   const title=typeof settings.welcome_title==='string'?settings.welcome_title:'اجعل رحلتك العلمية أكثر تنظيمًا';
@@ -69,14 +70,14 @@ export default async function Page({
           البريد الإلكتروني
           <input name="email" type="email" required autoComplete="email" placeholder="example@domain.com" />
         </label>
-        <PasswordField fresh />
+        <PasswordField fresh minimum={minimum}/>
         <label>
           تأكيد كلمة المرور
-          <input name="confirm_password" type="password" autoComplete="new-password" required minLength={12} maxLength={128} />
+          <input name="confirm_password" type="password" autoComplete="new-password" required minLength={minimum} maxLength={128} />
         </label>
         <label><input type="checkbox" name="consent" required/> أوافق على <Link href="/privacy">سياسة الخصوصية</Link> و<Link href="/terms">شروط الاستخدام</Link>.</label>
         <div className="auth-honeypot" aria-hidden="true"><label>اترك هذا الحقل فارغًا<input name="website" tabIndex={-1} autoComplete="off" defaultValue=""/></label></div>
-        <p className="muted">كلمة المرور 12 حرفًا على الأقل وتحتوي على حروف وأرقام.</p>
+        <p className="muted">كلمة المرور {minimum} حرفًا على الأقل وتحتوي على حروف وأرقام.</p>
         <button type="submit">إنشاء حساب</button>
         </fieldset>
       </form>

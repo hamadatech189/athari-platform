@@ -6,6 +6,7 @@ import { login, oauth, resendConfirmation } from '../auth-actions';
 import { PasswordField } from '../password-field';
 import {safeReturnPath} from '../../lib/return-path.mjs';
 import {authProviderSettings} from '../../lib/auth-provider-settings';
+import {archive} from '../../lib/archive';
 
 function GoogleIcon() {
   return (
@@ -26,6 +27,7 @@ export default async function Page({
   const q = await searchParams;
   const next = safeReturnPath(q.next);
   const providers=await authProviderSettings();
+  const settings=await (await archive()).from('site_settings').select('value').eq('key','registration_settings').eq('is_public',true).maybeSingle();const days=Math.max(1,Math.min(30,Number(settings.data?.value?.remember_days)||30));
   return (
     <AuthFrame
       title="تسجيل الدخول"
@@ -36,6 +38,7 @@ export default async function Page({
           تعذر بدء تسجيل الدخول الاجتماعي. تحقق من تفعيل المزود في Supabase وإعداداته.
         </p>
       )}
+      {q.blocked&&<p role="alert" className="auth-error">الحساب موقوف حاليًا. تواصل مع إدارة المنصة.</p>}
       {q.rate&&<p role="alert" className="auth-error">تم إيقاف المحاولات المتكررة مؤقتًا. حاول بعد قليل.</p>}
       {q.unconfirmed&&<section className="notice"><p>يجب تأكيد البريد الإلكتروني أولًا.</p><form className="auth-form" action={resendConfirmation}><label>البريد الإلكتروني<input name="email" type="email" required/></label><button>إعادة إرسال رسالة التحقق</button></form></section>}
       {q.error && (
@@ -61,7 +64,7 @@ export default async function Page({
           <input name="email" type="email" required autoComplete="email" placeholder="example@domain.com" />
         </label>
         <PasswordField />
-        <label><input type="checkbox" name="remember"/> تذكرني على هذا الجهاز لمدة 30 يومًا</label>
+        <label><input type="checkbox" name="remember"/> تذكرني على هذا الجهاز لمدة {days} يومًا</label>
         <button type="submit">تسجيل الدخول</button>
       </form>
 

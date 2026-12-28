@@ -8,7 +8,7 @@ import {AuthFrame} from '../auth-frame';
 import {logout,saveProfile,acceptPrivacy,updateAvatar} from '../auth-actions';
 import {GeoFields} from '../register/geo-fields';
 import {ISLAMIC_COUNTRIES} from '../../lib/islamic-countries';
-import {profileComplete,needsPrivacy} from '../../lib/member-profile';
+import {profileComplete,needsPrivacy,isSuspended} from '../../lib/member-profile';
 import {href} from '../../lib/archive';
 import {CourseDashboard} from './course-dashboard';
 async function loadAccountContext(){const c=await supabase();const {data,error}=await c.auth.getUser();return {c,data,error,maxBirthDate:new Date(Date.now()-86400000).toISOString().slice(0,10)};}
@@ -16,12 +16,13 @@ export default async function Page({searchParams}:{searchParams:Promise<Record<s
  const q=await searchParams;const {c,data,error,maxBirthDate}=await loadAccountContext();if(error||!data.user)redirect('/login');
  const userId=data.user.id;
  const [{data:profile,error:profileError},favorites,reading,media,fatwaRequests]=await Promise.all([
-  c.from('profiles').select('display_name,first_name,middle_name,last_name,phone,country_code,country_name,administrative_area,locality,birth_date,gender,privacy_required,privacy_accepted_at,avatar_path').eq('id',userId).single(),
+  c.from('profiles').select('display_name,first_name,middle_name,last_name,phone,country_code,country_name,administrative_area,locality,birth_date,gender,privacy_required,privacy_accepted_at,avatar_path,account_suspended').eq('id',userId).single(),
   c.from('favorites').select('content_id',{count:'exact',head:true}).eq('user_id',userId),
   c.from('reading_progress').select('content_id,page_number,updated_at').eq('user_id',userId).order('updated_at',{ascending:false}).limit(5),
   c.from('media_progress').select('content_id,position_seconds,duration_seconds,updated_at').eq('user_id',userId).order('updated_at',{ascending:false}).limit(5),
   c.from('fatwa_submissions').select('id,topic,question,answer,status,created_at,published_content_id').eq('user_id',userId).order('created_at',{ascending:false}).limit(10)
  ]);
+ if(isSuspended(profile))redirect('/login?blocked=1');
  const name=profile?.display_name||'';
  const picture=profile?.avatar_path?(await c.storage.from('athari-avatars').createSignedUrl(profile.avatar_path,600)).data?.signedUrl:undefined;
  type StudentContent={id:string;kind:string;title:string;slug:string;summary:string|null;published_at:string|null};

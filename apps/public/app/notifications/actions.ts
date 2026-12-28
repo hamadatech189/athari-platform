@@ -10,7 +10,7 @@ export async function saveNotificationPreferences(form:FormData){
   new_books:form.has('new_books'),new_transcripts:form.has('new_transcripts'),
   new_audio:form.has('new_audio'),new_video:form.has('new_video'),
   new_fatwas:form.has('new_fatwas'),new_clips:form.has('new_clips'),
-  new_series:form.has('new_series'),live_stream:form.has('live_stream'),
+  new_series:form.has('new_series'),live_stream:form.has('live_stream'),course_updates:form.has('course_updates'),assessment_reminders:form.has('assessment_reminders'),important_email:form.has('important_email'),
   updated_at:new Date().toISOString()
  };
  const {error}=await client.from('notification_preferences').update(preferences).eq('user_id',user.id);

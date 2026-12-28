@@ -1,13 +1,14 @@
 import Link from 'next/link';
 import { Brand } from '@athari/shared/brand';
 import { ThemeToggle } from '@athari/shared/theme-toggle';
-import { identity, identityArt, visualTheme } from '../lib/identity';
+import { identityArt, visualTheme } from '../lib/identity';
 import { DEVELOPER } from '@athari/shared';
 import { supabase } from '../lib/supabase';
 import { SiteDrawer } from './site-drawer';
 import { AnnouncementSpotlight } from './announcement-spotlight';
 import {PUBLIC_MAIN_LINKS} from '../lib/navigation';
 import {PublicMainNavigation} from './public-main-navigation';
+import {NotificationBell} from './notification-bell';
 
 export async function Header() {
   const [c, branding, theme] = await Promise.all([supabase(), identityArt(), visualTheme()]);
@@ -28,13 +29,14 @@ export async function Header() {
           <div className="ath-header-start">
             <SiteDrawer brandName={branding.name} isSignedIn={Boolean(user)} displayName={name} />
             <Link href="/" className="ath-brand-link" aria-label="الصفحة الرئيسية">
-              {branding.logo ? (
+              {(branding.logo||branding.lightLogo||branding.darkLogo) ? (
                 <span className="brand">
                   <span
-                    className="p81-logo"
-                    style={{ backgroundImage: `url(${JSON.stringify(branding.logo)})` }}
+                    className="p81-logo ath-light-logo"
+                    style={{ backgroundImage: `url(${JSON.stringify(branding.lightLogo||branding.logo||branding.darkLogo)})` }}
                     aria-hidden="true"
                   />
+                  <span className="p81-logo ath-dark-logo" style={{backgroundImage:"url("+JSON.stringify(branding.darkLogo||branding.logo||branding.lightLogo)+")"}} aria-hidden="true"/>
                   <span className="ath-brand-name">{branding.name}</span>
                 </span>
               ) : branding.name === 'تراث الشيخ إمام بن علي الأثري' ? (
@@ -56,12 +58,7 @@ export async function Header() {
               </svg>
             </Link>
 
-            <Link href="/notifications" className="ath-icon-btn" aria-label="الإشعارات" title="الإشعارات">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 7h18s-3 0-3-7" />
-                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-              </svg>
-            </Link>
+            <NotificationBell client={c} userId={user?.id}/>
 
             <Link
               href={user ? '/account' : '/login'}
@@ -89,11 +86,11 @@ export async function Header() {
 }
 
 export async function Footer() {
-  const branding = await identity();
+  const branding = await identityArt();
   return (
     <footer className="footer">
       <div className="shell ath-footer-layout">
-        <div className="ath-footer-identity"><Brand/><p>{branding.description}</p></div>
+        <div className="ath-footer-identity">{branding.name==='تراث الشيخ إمام بن علي الأثري'?<Brand/>:<strong>{branding.name}</strong>}<p>{branding.footer_text||branding.description}</p>{branding.official_email&&<a href={"mailto:"+branding.official_email}>{branding.official_email}</a>}</div>
         <nav aria-label="الأقسام الرئيسية" className="ath-footer-links">{PUBLIC_MAIN_LINKS.map(item=><Link key={item.href} href={item.href}>{item.label}</Link>)}</nav>
         <nav aria-label="سياسات المنصة" className="p81-social">
           <Link href="/privacy">سياسة الخصوصية</Link>
@@ -108,7 +105,7 @@ export async function Footer() {
             </a>
           ))}
         </nav>
-        <div className="ath-footer-bottom"><span>{branding.name} — حقوق المحتوى لأصحابها.</span><span>{DEVELOPER}</span></div>
+        <div className="ath-footer-bottom"><span>{branding.copyright_text||branding.name+" — حقوق المحتوى لأصحابها."}</span><span>{DEVELOPER}</span></div>
       </div>
     </footer>
   );
