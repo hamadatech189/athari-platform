@@ -10,6 +10,7 @@ import {GeoFields} from '../register/geo-fields';
 import {ISLAMIC_COUNTRIES} from '../../lib/islamic-countries';
 import {profileComplete,needsPrivacy} from '../../lib/member-profile';
 import {href} from '../../lib/archive';
+import {CourseDashboard} from './course-dashboard';
 async function loadAccountContext(){const c=await supabase();const {data,error}=await c.auth.getUser();return {c,data,error,maxBirthDate:new Date(Date.now()-86400000).toISOString().slice(0,10)};}
 export default async function Page({searchParams}:{searchParams:Promise<Record<string,string|undefined>>}){
  const q=await searchParams;const {c,data,error,maxBirthDate}=await loadAccountContext();if(error||!data.user)redirect('/login');
@@ -61,8 +62,9 @@ export default async function Page({searchParams}:{searchParams:Promise<Record<s
      <div className="ath-student-achievements">{achievements.map(item=><div className={`ath-student-achievement ${item.earned?'is-earned':''}`} key={item.title}><span aria-hidden="true">{item.icon}</span><div><strong>{item.title}</strong><small>{item.description}</small></div><b>{item.earned?'تم':'قريبًا'}</b></div>)}</div>
     </section>
    </div>
-   <div className="ath-student-shortcuts"><Link href="/account/courses">دوراتي العلمية</Link><Link href="/books">الكتب</Link><Link href="/audio">الدروس الصوتية</Link><Link href="/video">الدروس المرئية</Link><Link href="/notifications">الإشعارات</Link><Link href="/library">المكتبة الشخصية</Link><Link href="/achievements">إنجازاتي العلمية</Link></div>
+   <div className="ath-student-shortcuts"><Link href="/account/courses">دوراتي العلمية</Link><Link href="/account/assessments">اختباراتي</Link><Link href="/account/certificates">شهاداتي</Link><Link href="/books">الكتب</Link><Link href="/audio">الدروس الصوتية</Link><Link href="/video">الدروس المرئية</Link><Link href="/notifications">الإشعارات</Link><Link href="/library">المكتبة الشخصية</Link><Link href="/achievements">إنجازاتي العلمية</Link></div>
   </section>
+  <CourseDashboard compact/>
   <section className="ath-student-panel">
    <div className="ath-student-panel-heading"><h3>أسئلتي الشرعية وردودها</h3><Link href="/ask-fatwa">إرسال سؤال جديد</Link></div>
    {fatwaRequests.error?<p role="alert" className="auth-error">تعذر تحميل الأسئلة الشرعية الخاصة بك.</p>:(fatwaRequests.data??[]).length?

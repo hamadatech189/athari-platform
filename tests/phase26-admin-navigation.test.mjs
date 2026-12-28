@@ -6,7 +6,7 @@ test('side admin navigation is permission gated and includes approved course man
  const layout=read('apps/admin/app/(manage)/layout.tsx');
  for(const route of ['/secure-panel','/content','/books','/fatwa-inbox','/community','/announcements','/users','/reports','/administrators','/roles','/audit-logs','/settings']) assert.ok(layout.includes(route),route);
  assert.match(layout,/\['\/courses','الدورات العلمية','courses\.manage'\]/);
- for(const removed of ['/assessments','/grading']) assert.ok(!layout.includes(removed),removed);
+ assert.match(layout,/\/assessments.*assessments\.manage/);assert.match(layout,/\/certificates.*certificates\.manage/);
  assert.match(layout,/can\(identity,permission\)/);
  assert.match(layout,/role==='OWNER'/);
 });

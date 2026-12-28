@@ -30,6 +30,8 @@ export default async function Layout({children}:{children:ReactNode}){
    ['/courses','الدورات العلمية','courses.manage'],
    ['/course-enrollments','طلبات الالتحاق','courses.enrollments'],
    ['/course-students','متابعة طلاب الدورات','courses.students'],
+   ['/assessments','الاختبارات والتصحيح','assessments.manage'],
+   ['/certificates','الشهادات','certificates.manage'],
   ]],
   ['المستخدمون والتقارير',[
    ['/users','إدارة الطلاب','users.view'],

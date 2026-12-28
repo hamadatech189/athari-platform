@@ -19,5 +19,5 @@ test('member navigation includes functional approved courses',()=>{
  const page=read('apps/public/app/account/page.tsx');
  assert.match(page,/href="\/achievements"/);
  assert.match(page,/href="\/account\/courses"/);
- for(const route of ['/certificates','/assessments']) assert.ok(!page.includes(route),route);
+ for(const route of ['/account/certificates','/account/assessments']) assert.ok(page.includes(route),route);
 });

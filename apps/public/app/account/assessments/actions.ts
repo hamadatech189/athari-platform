@@ -1,0 +1,3 @@
+'use server';
+import {redirect} from 'next/navigation';import {z} from 'zod';import {requireAccount} from '../../../lib/require-account';import {supabase} from '../../../lib/supabase';
+export async function startAssessment(form:FormData){await requireAccount('/account/assessments');const id=z.string().uuid().safeParse(form.get('assessment_id'));if(!id.success)redirect('/account/assessments?error=1');const c=await supabase();const r=await c.rpc('start_assessment',{p_assessment:id.data});if(r.error||typeof r.data!=='string')redirect('/account/assessments?error=1');redirect('/account/assessments/'+r.data);}
