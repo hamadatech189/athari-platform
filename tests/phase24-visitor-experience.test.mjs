@@ -23,12 +23,15 @@ test('digital tasbeeh has a public route and persists the visitor progress local
   assert.match(widget, /value\.total/);
 });
 
-test('guest homepage offers optional account registration and the tasbeeh without blocking content', () => {
+test('guest homepage lists only the approved sections; account signup remains optional', () => {
   const home = read('apps/public/app/page.tsx');
-  assert.match(home, /إنشاء حساب مجاني/);
-  assert.match(home, /href="\/tasbeeh"/);
-  assert.match(home, /<RecentList\/>/);
+  const chrome = read('apps/public/app/site-chrome.tsx');
+  const login = read('apps/public/app/login/page.tsx');
+  assert.match(home, /PUBLIC_MAIN_LINKS.map/);
   assert.match(home, /<Cards rows=/);
+  assert.doesNotMatch(home, /href="\/tasbeeh"|<RecentList\/>|href="\/courses"/);
+  assert.match(chrome, /user \? '\/account' : '\/login'/);
+  assert.match(login, /href="\/register"/);
 });
 
 test('maintenance response is a temporary 503 page with working saved tasbeeh and memory game', () => {

@@ -3,22 +3,17 @@ import Link from 'next/link';
 import { Brand } from '@athari/shared/brand';
 import { ThemeToggle } from '@athari/shared/theme-toggle';
 import './auth.css';
-export function AuthFrame({title,children}:{title:string;children:ReactNode}) {
- return <main className="admin-auth-stage" id="main">
-  <div className="admin-auth-card">
-   <aside className="admin-auth-visual">
-    <div className="admin-auth-brand"><Brand/></div>
-    <div className="admin-auth-portrait" role="img" aria-label="صورة الشيخ إمام بن علي الأثري" />
-    <span className="admin-auth-kicker">بوابة إدارة التراث العلمي</span>
-    <h2>إدارة دقيقة، ونشر علمي موثوق</h2>
-    <p>مساحة مخصصة للمشرفين المعتمدين لإدارة الكتب والدروس والفتاوى والمواد العلمية.</p>
-    <span className="admin-auth-watermark" aria-hidden="true">۞</span>
-   </aside>
+export function AuthFrame({title,children}:{title:string;children:ReactNode}){
+ return <main className="admin-auth-stage admin-auth-compact-stage" id="main">
+  <div className="admin-auth-card admin-auth-compact-card">
    <section className="admin-auth-form-panel">
-    <div className="admin-auth-toolbar"><Link href="https://imam-alathri.cc">العودة إلى الموقع ←</Link><ThemeToggle/></div>
-    <div className="admin-auth-heading"><span>تسجيل آمن للمشرفين</span><h1>{title}</h1><p>ادخل بيانات حسابك الإداري. قد يُطلب منك التحقق الثنائي لحماية المنصة.</p></div>
+    <div className="admin-auth-toolbar">
+     <Link href="https://imam-alathri.cc" className="admin-auth-compact-brand" aria-label="الموقع العام"><Brand/></Link>
+     <ThemeToggle/>
+    </div>
+    <div className="admin-auth-heading"><span>لوحة الإدارة</span><h1>{title}</h1></div>
     {children}
-    <div className="admin-auth-bottom">تراث الشيخ إمام بن علي الأثري — لوحة الإدارة</div>
+    <div className="admin-auth-bottom"><Link href="https://imam-alathri.cc">العودة إلى الموقع العام</Link></div>
    </section>
   </div>
  </main>;

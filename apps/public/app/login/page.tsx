@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { AuthFrame } from '../auth-frame';
 import { login, oauth, resendConfirmation } from '../auth-actions';
 import { PasswordField } from '../password-field';
+import { AuthSubmitButton } from '../auth-submit';
 import {safeReturnPath} from '../../lib/return-path.mjs';
 import {authProviderSettings} from '../../lib/auth-provider-settings';
 import {archive} from '../../lib/archive';
@@ -31,11 +32,11 @@ export default async function Page({
   return (
     <AuthFrame
       title="تسجيل الدخول"
-      subtitle="مرحبًا بعودتك؛ تابع محفوظاتك ودروسك وقراءتك في مكتبتك العلمية."
+      subtitle="ادخل بريدك الإلكتروني وكلمة المرور."
     >
       {q.oauth_error && (
         <p className="auth-error" role="alert">
-          تعذر بدء تسجيل الدخول الاجتماعي. تحقق من تفعيل المزود في Supabase وإعداداته.
+          تعذر تسجيل الدخول بهذه الطريقة. حاول مرة أخرى أو استخدم بريدك الإلكتروني.
         </p>
       )}
       {q.blocked&&<p role="alert" className="auth-error">الحساب موقوف حاليًا. تواصل مع إدارة المنصة.</p>}
@@ -43,7 +44,7 @@ export default async function Page({
       {q.unconfirmed&&<section className="notice"><p>يجب تأكيد البريد الإلكتروني أولًا.</p><form className="auth-form" action={resendConfirmation}><label>البريد الإلكتروني<input name="email" type="email" required/></label><button>إعادة إرسال رسالة التحقق</button></form></section>}
       {q.error && (
         <p className="auth-error" role="alert">
-          تعذر إتمام الطلب. تحقق من البيانات أو حاول لاحقًا.
+          تعذر تسجيل الدخول. تحقق من البريد الإلكتروني وكلمة المرور.
         </p>
       )}
       {q.sent && (
@@ -57,34 +58,27 @@ export default async function Page({
         </p>
       )}
 
-      <form className="auth-form" action={login}>
+      <form className="auth-form auth-login-form" action={login}>
         <input type="hidden" name="next" value={next} />
-        <label>
-          البريد الإلكتروني
-          <input name="email" type="email" required autoComplete="email" placeholder="example@domain.com" />
+        <label htmlFor="auth-email-input">البريد الإلكتروني
+          <input id="auth-email-input" name="email" type="email" dir="ltr" required autoComplete="username" placeholder="example@domain.com" autoCapitalize="none" spellCheck={false} />
         </label>
         <PasswordField />
-        <label><input type="checkbox" name="remember"/> تذكرني على هذا الجهاز لمدة {days} يومًا</label>
-        <button type="submit">تسجيل الدخول</button>
+        <div className="auth-login-options">
+          <label className="auth-remember" title={`تذكرني لمدة ${days} يومًا`}><input type="checkbox" name="remember"/> تذكرني</label>
+          <Link href="/forgot-password">نسيت كلمة المرور؟</Link>
+        </div>
+        <AuthSubmitButton />
       </form>
-
-      <div className="auth-divider">أو</div>
-
-      <form className="auth-form" action={oauth}>
-        <input type="hidden" name="next" value={next} />
-        <button name="provider" value="google" className="auth-oauth-btn" disabled={!providers.google}>
-          <GoogleIcon />
-          <span>المتابعة باستخدام Google</span>
-        </button>
-        <button name="provider" value="facebook" className="auth-oauth-btn" disabled={!providers.facebook}>
-          <span>المتابعة باستخدام Facebook{!providers.facebook&&' (غير مفعّل)'}</span>
-        </button>
-      </form>
-
-      <div className="auth-links">
-        <Link href="/register">إنشاء حساب جديد</Link>
-        <Link href="/forgot-password">نسيت كلمة المرور؟</Link>
-      </div>
+      {(providers.google||providers.facebook)&&<>
+        <div className="auth-divider">أو</div>
+        <form className="auth-form auth-social-form" action={oauth}>
+          <input type="hidden" name="next" value={next} />
+          {providers.google&&<button type="submit" name="provider" value="google" className="auth-oauth-btn"><GoogleIcon/><span>الدخول باستخدام Google</span></button>}
+          {providers.facebook&&<button type="submit" name="provider" value="facebook" className="auth-oauth-btn"><span>الدخول باستخدام Facebook</span></button>}
+        </form>
+      </>}
+      <div className="auth-login-signup"><span>ليس لديك حساب؟</span><Link href="/register">إنشاء حساب جديد</Link></div>
     </AuthFrame>
   );
 }

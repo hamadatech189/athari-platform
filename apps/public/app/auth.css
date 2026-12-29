@@ -435,3 +435,43 @@
 .ath-notification-item-row>form>button{min-height:44px;max-width:100%;overflow-wrap:anywhere}
 .auth-panel-body{min-width:0;max-width:100%}
 @media(max-width:480px){.ath-notification-item-row>form{width:100%}.ath-notification-item-row>form>button{width:100%}}
+
+/* Single-column authentication: the form is immediately visible at every screen size. */
+.auth-compact-stage{min-height:100svh;display:grid;place-items:center;padding:clamp(12px,3vw,32px);background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--gold) 13%,transparent),transparent 55%),var(--bg)}
+.auth-compact-card{display:block;width:min(100%,480px);max-width:480px;min-height:0;border-radius:22px;border:1px solid var(--line);overflow:visible;box-shadow:0 18px 50px #111c3219}
+.auth-compact-card .auth-panel-body{padding:clamp(18px,4vw,32px);gap:16px;border-radius:inherit}
+.auth-compact-card .auth-panel-head{align-items:center;gap:10px;padding-bottom:15px;border-bottom:1px solid var(--line)}
+.auth-compact-brand{min-width:0;color:var(--text)}
+.auth-compact-brand .brand{min-width:0;gap:8px;font-size:13px;line-height:1.5;color:var(--text);white-space:normal}
+.auth-compact-brand .brand-mark{flex:none;width:38px;height:38px}
+.auth-compact-card .auth-panel-head .theme-button{flex:none;min-width:42px;min-height:42px;padding:8px;display:grid;place-items:center}
+.auth-compact-card .auth-panel-head .theme-button span{display:none}
+.auth-compact-card .auth-heading h1{margin:0;font-size:clamp(24px,4vw,30px)}
+.auth-compact-card .auth-subtitle{line-height:1.6;margin:5px 0 0}
+.auth-compact-card .auth-form{gap:12px;margin:0;min-width:0}
+.auth-compact-card .auth-form label{min-width:0;line-height:1.5}
+.auth-compact-card .auth-form :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea){width:100%;min-height:48px;font-size:16px;border-radius:10px}
+.auth-compact-card .auth-input-wrap input{padding-inline:48px}
+.auth-compact-card .auth-input-wrap .auth-input-icon{inset-inline-start:14px}
+.auth-compact-card .auth-eye-btn{inset-inline-end:3px;z-index:1}
+.auth-compact-card .auth-form .auth-eye-btn{background:transparent!important;color:var(--muted)!important}
+.auth-compact-card .auth-login-options{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px}
+.auth-compact-card .auth-form .auth-remember{display:flex;align-items:center;gap:7px;font-weight:500;min-height:32px}
+.auth-compact-card .auth-remember input{margin:0;flex:none;min-height:18px;min-width:18px}
+.auth-compact-card .auth-login-options>a,.auth-login-signup a{color:var(--accent-text);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.auth-compact-card .auth-submit-btn,.auth-compact-card .auth-form button[type=submit]{min-height:48px;font-size:15px}
+.auth-compact-card button[disabled]{opacity:.65;cursor:wait;transform:none}
+.auth-compact-card .auth-social-form{gap:9px}
+.auth-compact-card .auth-oauth-btn svg{flex:none}
+.auth-compact-card .auth-login-signup{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;font-size:14px;padding-block:4px}
+.auth-compact-card .auth-panel-foot{padding-top:13px;margin:0;line-height:1.55;gap:8px}
+.auth-compact-card .auth-legal-links{gap:8px}
+html:has(.auth-compact-stage) body:not(:has(.c6-dock)){padding-bottom:0}
+:root[data-theme='dark'] .auth-compact-stage{background:radial-gradient(ellipse at 50% 0%,#c5a66a15,transparent 55%),var(--bg)}
+@media(max-width:480px){.auth-compact-stage{place-items:start center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}.auth-compact-card{border-radius:16px}.auth-compact-card .auth-panel-body{padding:16px;gap:14px}.auth-compact-card .auth-panel-foot{justify-content:center}.auth-compact-card .auth-panel-head{padding-bottom:12px}}
+@media(prefers-reduced-motion:reduce){.auth-compact-card .edu-spin{animation:none}}
+:root[data-theme='dark'] .auth-compact-card .auth-form .auth-eye-btn{background:transparent!important;color:var(--muted)!important}
+.auth-compact-card .auth-form label:has(>input[type=checkbox]){display:flex;align-items:center;flex-wrap:wrap;gap:6px;line-height:1.6}
+/* Override legacy global button colors for secondary identity-provider actions. */
+:root .auth-compact-card .auth-form button.auth-oauth-btn{background:var(--surface-alt)!important;color:var(--text)!important;border:1px solid var(--line)!important}
+:root .auth-compact-card .auth-form button.auth-oauth-btn:hover{background:var(--accent-soft)!important;color:var(--text)!important;border-color:var(--gold)!important}

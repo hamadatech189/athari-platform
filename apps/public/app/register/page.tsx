@@ -32,14 +32,14 @@ export default async function Page({
   const allowSocial=settings.allow_social!==false;
   const providers=await authProviderSettings();
   const minimum=Math.max(12,Math.min(24,Number(settings.password_min_length)||12));
-  const benefits=Array.isArray(settings.benefits)?settings.benefits.map(String):['personal_library','learning_progress','course_enrollment','assessments','notifications','certificates'];
+  const benefits=(Array.isArray(settings.benefits)?settings.benefits.map(String):['personal_library','learning_progress','notifications']).filter(x=>['personal_library','learning_progress','notifications'].includes(x));
   const benefitLabels:Record<string,string>={personal_library:'مكتبتك العلمية الخاصة',learning_progress:'حفظ تقدمك والعودة من حيث توقفت',course_enrollment:'متابعة الدورات التعليمية',assessments:'الاختبارات والنتائج',notifications:'إشعارات حسابك',certificates:'شهادات إتمام الدورات'};
   const title=typeof settings.welcome_title==='string'?settings.welcome_title:'اجعل رحلتك العلمية أكثر تنظيمًا';
   const message=typeof settings.welcome_message==='string'?settings.welcome_message:'أنشئ حسابًا مجانيًا لتحفظ المواد وتتابع تقدمك وتعود إلى ما يهمك بسهولة.';
   return (
     <AuthFrame
       title="إنشاء حساب جديد"
-      subtitle="أنشئ حساب الطالب للوصول إلى الدورات والاختبارات وحفظ تقدمك العلمي."
+      subtitle="أنشئ حسابًا لحفظ المواد ومتابعة قراءتك واستماعك."
     >
       {!enabled&&<p className="auth-error" role="status">التسجيل الجديد غير متاح حاليًا. يمكنك تسجيل الدخول إذا كان لديك حساب بالفعل.</p>}
       {q.closed&&<p className="auth-error" role="alert">التسجيل مغلق حاليًا من إدارة المنصة.</p>}
@@ -82,18 +82,18 @@ export default async function Page({
         </fieldset>
       </form>
 
-      {enabled&&allowSocial&&<><div className="auth-divider">أو</div>
+      {enabled&&allowSocial&&(providers.google||providers.facebook)&&<><div className="auth-divider">أو</div>
 
       <form className="auth-form" action={oauth}>
         <input type="hidden" name="intent" value="register"/>
         <label><input type="checkbox" name="consent" required/> أوافق على <Link href="/privacy">سياسة الخصوصية</Link>.</label>
-        <button name="provider" value="google" className="auth-oauth-btn" disabled={!providers.google}>
+        {providers.google&&<button type="submit" name="provider" value="google" className="auth-oauth-btn">
           <GoogleIcon />
           <span>المتابعة باستخدام Google</span>
-        </button>
-        <button name="provider" value="facebook" className="auth-oauth-btn" disabled={!providers.facebook}>
-          <span>التسجيل باستخدام Facebook{!providers.facebook&&' (غير مفعّل)'}</span>
-        </button>
+        </button>}
+        {providers.facebook&&<button type="submit" name="provider" value="facebook" className="auth-oauth-btn">
+          <span>التسجيل باستخدام Facebook</span>
+        </button>}
       </form></>}
       {!enabled&&<p className="auth-status">يمكنك تصفح المحتوى العام دون تسجيل.</p>}
       <div className="auth-links">

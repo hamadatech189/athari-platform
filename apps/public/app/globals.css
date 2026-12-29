@@ -901,3 +901,8 @@ body,body:has(.c6-player-fixed:not(.c6-audio-hidden)){padding-bottom:var(--ath-p
 .series-episodes-section{min-width:0}
 .language-button{font-weight:700}
 @media(max-width:640px){.athari-reader-toolbar,.athari-reader-page-controls,.athari-reader-zoom{width:100%;justify-content:flex-start}.athari-reader-page-controls>*{flex:1 0 auto}.athari-reader-page-controls label{flex:1 1 100px}.athari-reader-page-controls input{width:min(76px,100%)}.athari-reader-search label,.athari-library-form label{flex-basis:100%}.athari-library-form button,.athari-reader-search button{flex:1 1 120px}.athari-book-reader .archive-pdf{height:min(60vh,60dvh)}.series-detail-header .archive-cover{max-width:none}}
+
+/* Keep the five section labels readable while the sticky header overlays content. */
+.site-header.ath-header{background:var(--surface);backdrop-filter:none}
+.ath-home-shortcuts a{min-height:56px}
+@media(max-width:480px){.ath-home-shortcuts a{min-height:52px}.ath-home-shortcuts a:last-child{justify-content:center}}

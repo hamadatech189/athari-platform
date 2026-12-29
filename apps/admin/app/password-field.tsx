@@ -13,6 +13,7 @@ export function PasswordField({ fresh = false }: { fresh?: boolean }) {
         <input
           id="admin-password-input"
           name="password"
+          dir="ltr"
           type={show ? 'text' : 'password'}
           autoComplete={fresh ? 'new-password' : 'current-password'}
           required

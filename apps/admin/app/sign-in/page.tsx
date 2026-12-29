@@ -12,7 +12,7 @@ export default async function Page({
   const q = await searchParams;
   return (
     <AuthFrame title="دخول لوحة الإدارة">
-      <p className="muted">للحسابات الإدارية المعتمدة فقط (محمي بالتحقق الثنائي).</p>
+      <p className="muted">أدخل بيانات الحساب الإداري المعتمد.</p>
       {q.error && (
         <p className="auth-alert auth-alert--error" role="alert">
           <AlertCircle size={18} aria-hidden="true" />
@@ -31,7 +31,8 @@ export default async function Page({
               required
               autoComplete="username"
               dir="ltr"
-              placeholder="اسم المستخدم أو البريد الإلكتروني"
+              placeholder="name@example.com"
+              autoCapitalize="none" spellCheck={false}
             />
           </div>
         </div>

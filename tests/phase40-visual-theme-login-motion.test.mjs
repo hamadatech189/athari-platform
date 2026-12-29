@@ -20,13 +20,13 @@ test('scholar introduction is always visible and public login does not advertise
  assert.doesNotMatch(login,/دوراتك|اختباراتك/);
  assert.doesNotMatch(frame,/دورات ومسارات تعليمية/);
 });
-test('motion respects reduced-motion and admin login has a dedicated visual panel',()=>{
+test('motion respects reduced-motion and admin login has a compact form-first panel',()=>{
  const motion=read('apps/public/app/motion.tsx');
  const css=read('apps/public/app/globals.css');
  const admin=read('apps/admin/app/auth-frame.tsx');
  assert.match(motion,/IntersectionObserver/);
  assert.match(motion,/prefers-reduced-motion: reduce/);
  assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
- assert.match(admin,/admin-auth-visual/);
+ assert.match(admin,/admin-auth-compact-card/);assert.doesNotMatch(admin,/admin-auth-portrait/);
  assert.match(admin,/admin-auth-form-panel/);
 });

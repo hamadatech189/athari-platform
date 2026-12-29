@@ -14,60 +14,15 @@ type DrawerProps = {
   displayName: string;
 };
 
-const GROUPS = [
-  {
-    id: 'heritage',
-    title: 'أقسام التراث العلمي',
-    links: [
-      { href: '/#sections', label: 'جميع أقسام التراث' },
-      { href: '/video', label: 'الدروس المرئية' },
-      { href: '/series', label: 'السلاسل العلمية' },
-      { href: '/transcripts', label: 'التفريغات العلمية' },
-      { href: '/ask-fatwa', label: 'إرسال سؤال شرعي' },
-    ],
-  },
-  {
-    id: 'learning',
-    title: 'التعلم والمتابعة',
-    links: [
-      { href: '/library', label: 'مكتبتي والمفضلة' },
-      { href: '/live', label: 'البث المباشر وجدول البرامج' },
-      { href: '/search', label: 'البحث العلمي الشامل' },
-      { href: '/account', label: 'حساب الطالب والملف العلمي' },
-      { href: '/tasbeeh', label: 'المسبحة الإلكترونية' },
-    ],
-  },
-  {
-    id: 'about',
-    title: 'عن المنصة والتواصل',
-    links: [
-      { href: '/contact', label: 'التواصل والدعم الفني' },
-      { href: '/privacy', label: 'سياسة الخصوصية' },
-      { href: '/terms', label: 'شروط الاستخدام' },
-      { href: '/copyright', label: 'حقوق المحتوى' },
-    ],
-  },
-];
-
 export function SiteDrawer({ brandName, isSignedIn, displayName }: DrawerProps) {
   const [open, setOpen] = useState(false);
   const drawerRef=useRef<HTMLElement>(null);
   const triggerRef=useRef<HTMLButtonElement>(null);
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({
-    heritage: true,
-    learning: true,
-    about: false,
-  });
-
   const pathname=usePathname();
   const [lastPath,setLastPath]=useState(pathname);
   if(lastPath!==pathname){setLastPath(pathname);if(open)setOpen(false);}
   const close=useCallback(()=>setOpen(false),[]);
   useModalFocus(open,drawerRef,close,triggerRef);
-
-  function toggleGroup(id: string) {
-    setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
-  }
 
   return (
     <>
@@ -118,39 +73,7 @@ export function SiteDrawer({ brandName, isSignedIn, displayName }: DrawerProps) 
         </div>
 
         <nav className="ath-drawer-body" aria-label="أقسام المنصة">
-          <Link href="/" className="ath-drawer-home" onClick={() => setOpen(false)}>
-            <span>الصفحة الرئيسية</span>
-            <span aria-hidden="true">←</span>
-          </Link>
-
-          <div className="ath-drawer-primary">{PUBLIC_MAIN_LINKS.filter(item=>item.href!=='/').map(item=><Link href={item.href} key={item.href} onClick={()=>setOpen(false)}>{item.label}<span aria-hidden="true">‹</span></Link>)}</div>
-          {GROUPS.map((group) => {
-            const isOpen = !!expanded[group.id];
-            return (
-              <div key={group.id} className="ath-drawer-group">
-                <button
-                  type="button"
-                  className="ath-drawer-group-btn"
-                  aria-expanded={isOpen}
-                  onClick={() => toggleGroup(group.id)}
-                >
-                  <span>{group.title}</span>
-                  <span className={`ath-chevron${isOpen ? ' is-open' : ''}`} aria-hidden="true">⌄</span>
-                </button>
-                {isOpen && (
-                  <ul className="ath-drawer-links">
-                    {group.links.map((item) => (
-                      <li key={item.href}>
-                        <Link href={item.href} onClick={() => setOpen(false)}>
-                          {item.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            );
-          })}
+          <div className="ath-drawer-primary">{PUBLIC_MAIN_LINKS.map(item=><Link href={item.href} key={item.href} onClick={close}>{item.label}<span aria-hidden="true">‹</span></Link>)}</div>
         </nav>
 
         <div className="ath-drawer-foot">

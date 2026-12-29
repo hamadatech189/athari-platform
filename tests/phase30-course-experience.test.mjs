@@ -7,9 +7,9 @@ test('new course pages implement approved free courses separate from legacy rout
 test('course administration calls new scoped APIs, not retired course actions',()=>{
  const a=read('apps/admin/app/(manage)/course-actions.ts');assert.match(a,/requirePermission\('courses\.manage'\)/);assert.match(a,/review_course_enrollment/);assert.match(a,/reorder_course_lessons/);
 });
-test('public and admin education links only point to functional courses',()=>{
- const nav=read('apps/public/lib/navigation.ts'),admin=read('apps/admin/app/(manage)/layout.tsx');assert.match(nav,/\/courses/);assert.match(admin,/\/courses/);assert.match(admin,/\/course-enrollments/);
+test('courses are removed from primary public navigation but admin education remains accessible',()=>{
+ const nav=read('apps/public/lib/navigation.ts'),admin=read('apps/admin/app/(manage)/layout.tsx');assert.doesNotMatch(nav,/href:'\/courses'/);assert.match(admin,/\/courses/);assert.match(admin,/\/course-enrollments/);
 });
 test('scientific books, lessons and published fatwas remain available',()=>{
- const publicNav=read('apps/public/app/site-drawer.tsx')+read('apps/public/lib/navigation.ts');for(const route of ['/books','/lessons','/fatwas','/ask-fatwa'])assert.ok(publicNav.includes(route),route);
+ const publicNav=read('apps/public/lib/navigation.ts');for(const route of ['/books','/lessons','/fatwas'])assert.ok(publicNav.includes(route),route);assert.match(read('apps/public/app/archive-ui.tsx'),/href="\/ask-fatwa"/);
 });

@@ -10,7 +10,7 @@ import {archive} from '../lib/archive';
 import {profileSchema,isSupportedCountry,needsPrivacy,profileFields,isSuspended} from '../lib/member-profile';
 import {authProviderSettings} from '../lib/auth-provider-settings';
 import {strongPassword} from '../lib/password-policy.mjs';
-const emailSchema=z.string().email().max(254);
+const emailSchema=z.string().trim().email().max(254);
 const credentials=z.object({email:emailSchema,password:z.string().min(1).max(128)});
 const fresh=z.string().min(12).max(128).refine(strongPassword);
 function callback(path:string){return siteUrl(path).toString();}

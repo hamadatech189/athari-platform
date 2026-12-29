@@ -16,19 +16,15 @@ test('Shared tokens use the navy, ivory and gold palette in both themes', () => 
   assert.match(layout, /<html lang="ar" dir="rtl"/);
 });
 
-test('homepage keeps live archive data and uses the redesigned editorial sections', () => {
+test('homepage keeps live archive data in the five approved sections', () => {
   assert.match(home, /identityArt\(\)/);
-  assert.match(home, /categories\(\)/);
-  assert.match(home, /liveSetting\(\)/);
-  assert.match(home, /content_views/);
-  assert.match(home, /<Cards rows=/);
+  assert.match(home, /homepage_sections/);
+  assert.match(home, /HOME_CONTENT_GROUPS.map/);
+  assert.match(home, /list\(source.kind/);
+  assert.match(home, /<Cards rows=\{group.rows\}/);
   assert.match(home, /home-hero/);
   assert.match(home, /home-shortcuts/);
-  assert.match(home, /home-fatwa/);
-  assert.match(home, /home-sections/);
-  assert.match(home, /transcripts:\s*'transcript'/);
-  assert.match(home, /Promise\.all\(SECTIONS\.map/);
-  assert.match(home, /<Cards rows=\{groups\[i\]\.rows\}/);
+  assert.match(home, /PUBLIC_MAIN_LINKS.map/);
   assert.doesNotMatch(home, /fake|demo data|بيانات تجريبية/i);
 });
 

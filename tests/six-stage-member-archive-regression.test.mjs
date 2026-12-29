@@ -23,10 +23,10 @@ test('geography lookup shares pagination and manual fallback in registration and
 test('guest homepage uses public archive searches without requiring an account',()=>{
  const home=read('apps/public/app/page.tsx');
  const archive=read('apps/public/lib/archive.ts');
- assert.match(home,/identityArt\(\),categories\(\),liveSetting\(\)/);
- assert.match(home,/SECTIONS\.map\(s=>list\(/);
- assert.match(home,/await db\.from\('content_views'\)/);
- assert.match(home,/تصفح المحتوى العام متاح دون تسجيل/);
+ assert.match(home,/identityArt\(\)/);
+ assert.match(home,/HOME_CONTENT_GROUPS.map/);
+ assert.match(home,/list\(source.kind/);
+ assert.match(home,/<Cards rows=/);
  assert.match(archive,/function archive\(\)\{return supabase\(\);\}/);
  assert.match(archive,/c\.rpc\('archive_search'/);
  assert.doesNotMatch(home,/requireMember|requireAccount|serviceRole/i);
