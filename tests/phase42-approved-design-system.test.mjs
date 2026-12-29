@@ -22,7 +22,7 @@ test('both apps use one local Arabic font and reusable UI styles',()=>{
 test('public navigation links only to functional routes and admin sidebar is permission-filtered',()=>{
  const nav=read('apps/public/lib/navigation.ts');for(const path of ['/about','/books','/lessons','/clips','/fatwas'])assert.ok(nav.includes(path));assert.match(read('apps/public/app/site-chrome.tsx'),/PublicMainNavigation/);
  const admin=read('apps/admin/app/(manage)/layout.tsx');assert.match(admin,/can\(identity,permission\)/);assert.match(admin,/requireAdmin/);
- const shell=read('apps/admin/app/(manage)/admin-shell.tsx');assert.match(shell,/aria-expanded=\{mobileOpen\}/);assert.match(shell,/event.key==='Escape'/);assert.match(shell,/data-collapsed/);
+ const shell=read('apps/admin/app/(manage)/admin-shell.tsx');assert.match(shell,/aria-expanded=\{mobileOpen\}/);assert.match(shell,/useModalFocus\(mobileOpen,panel,close,toggle\)/);assert.match(read('packages/shared/src/overlay.tsx'),/e.key==='Escape'/);assert.match(shell,/data-collapsed/);
 });
 test('appearance form shows stored values rather than overwriting owner preferences',()=>{
  const page=read('apps/admin/app/(manage)/operations/page.tsx');for(const k of ['primary','accent','surface','background','text','muted','font','radius','announcement_style'])assert.match(page,new RegExp('defaultValue=\\{visualTheme\\.'+k+'\\}'));

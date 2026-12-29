@@ -1,5 +1,6 @@
 'use client';
-import {useEffect,useRef,useState,type ReactNode} from 'react';
+import {useCallback,useEffect,useRef,useState,type ReactNode} from 'react';
+import {useModalFocus} from '@athari/shared/overlay';
 import {usePathname} from 'next/navigation';
 import {Breadcrumbs} from '@athari/shared/ui';
 import {AdminNavigation} from './admin-navigation';
@@ -11,24 +12,16 @@ export function AdminShell({navigation,brand,account,theme,notifications,logout,
  const panel=useRef<HTMLElement>(null);
  const toggle=useRef<HTMLButtonElement>(null);
  const active=navigation.flatMap(g=>g.items.map(x=>({group:g.title,href:x[0],label:x[1]}))).filter(x=>pathname===x.href||pathname.startsWith(x.href+'/')).sort((a,b)=>b.href.length-a.href.length)[0];
+ const close=useCallback(()=>setMobileOpen(false),[]);
+ const [lastPath,setLastPath]=useState(pathname);
+ if(lastPath!==pathname){setLastPath(pathname);if(mobileOpen)setMobileOpen(false);}
+ useModalFocus(mobileOpen,panel,close,toggle);
  useEffect(()=>{
-  if(!mobileOpen)return;
-  const trigger=toggle.current;
-  const old=document.body.style.overflow;document.body.style.overflow='hidden';
-  const targets=()=>Array.from(panel.current?.querySelectorAll<HTMLElement>('button:not([disabled]),input:not([disabled]),a[href]')??[]).filter(x=>x.getClientRects().length>0);
-  targets()[0]?.focus();
-  const handle=(event:KeyboardEvent)=>{
-   if(event.key==='Escape')setMobileOpen(false);
-   if(event.key==='Tab'){
-    const nodes=targets(),first=nodes[0],last=nodes.at(-1);
-    if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}
-    else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}
-   }
-  };
-  window.addEventListener('keydown',handle);
-  return()=>{document.body.style.overflow=old;window.removeEventListener('keydown',handle);trigger?.focus();};
- },[mobileOpen]);
- const close=()=>setMobileOpen(false);
+  const mq=window.matchMedia('(min-width: 901px)');
+  const changed=()=>{if(mq.matches)close();};
+  mq.addEventListener('change',changed);
+  return()=>mq.removeEventListener('change',changed);
+ },[close]);
  return <div className="manage-shell phase2-admin-shell" data-collapsed={collapsed} data-nav-open={mobileOpen}>
   <header className="phase2-admin-toolbar">
    <button ref={toggle} type="button" className="phase2-admin-mobile-trigger" aria-label="فتح قائمة الإدارة" aria-expanded={mobileOpen} aria-controls="phase2-admin-sidebar" onClick={()=>setMobileOpen(v=>!v)}>☰</button>
@@ -37,7 +30,7 @@ export function AdminShell({navigation,brand,account,theme,notifications,logout,
    <div className="phase2-admin-toolbar-tools">{theme}{notifications}{account}</div>
   </header>
   {mobileOpen&&<button type="button" aria-label="إغلاق خلفية القائمة" className="phase2-admin-backdrop" onClick={close}/>}
-  <aside id="phase2-admin-sidebar" ref={panel} role={mobileOpen?'dialog':undefined} aria-modal={mobileOpen||undefined} className="manage-nav phase2-admin-sidebar" aria-label="القائمة الجانبية للإدارة">
+  <aside id="phase2-admin-sidebar" ref={panel} role={mobileOpen?'dialog':undefined} tabIndex={mobileOpen?-1:undefined} aria-modal={mobileOpen||undefined} className="manage-nav phase2-admin-sidebar" aria-label="القائمة الجانبية للإدارة">
    <div className="phase2-admin-sidebar-top">{brand}<button type="button" className="phase2-admin-mobile-close" aria-label="إغلاق القائمة" onClick={close}>×</button></div>
    <AdminNavigation groups={navigation} onNavigate={close}/>
    <div className="phase2-admin-logout">{logout}</div>

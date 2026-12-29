@@ -39,3 +39,12 @@
 @media(prefers-reduced-motion:reduce){.admin-auth-card *{animation:none!important;transition:none!important}}
 
 .admin-auth-portrait{background:#132d40 url('/sheikh-imam-home.webp') center 15%/cover no-repeat}
+
+.admin-auth-card,.admin-auth-visual,.admin-auth-form-panel,.auth-input-wrap,.auth-field,.auth-form{min-width:0;max-width:100%}
+.admin-auth-card img,.admin-auth-card svg{max-width:100%}
+.admin-auth-brand{max-width:calc(100% - 32px)}
+.admin-auth-brand .brand{min-width:0;max-width:100%;line-height:1.4}
+.admin-auth-form-panel .auth-form :is(input,select,textarea){min-width:0;max-width:100%}
+.auth-alert--error>span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:800px){.admin-auth-card{grid-template-columns:minmax(0,1fr);min-height:0}.admin-auth-stage{place-items:start center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}}
+@media(max-width:480px){.admin-auth-form-panel{padding:18px;gap:16px}.admin-auth-visual{padding:65px 18px 18px;min-height:0}.admin-auth-brand{inset-inline-start:16px;top:15px}.admin-auth-card{border-radius:18px}.auth-form :is(input,textarea,select){font-size:16px}.auth-eye-btn{width:44px;height:44px}}

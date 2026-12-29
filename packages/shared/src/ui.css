@@ -24,3 +24,15 @@
 .ath-ui-dialog{max-width:min(94vw,500px);width:100%;max-height:85dvh;overflow:auto;margin:auto;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:var(--radius-lg);box-shadow:var(--shadow);padding:0}.ath-ui-dialog[open]{animation:ath-ui-pop var(--motion-base) var(--motion-ease)}.ath-ui-dialog::backdrop{background:rgba(17,28,50,.6)}.ath-ui-dialog>section{padding:24px;display:grid;gap:16px}.ath-ui-dialog header{display:flex;justify-content:space-between;gap:12px;align-items:center}.ath-ui-dialog-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:end}
 @keyframes ath-ui-pop{from{opacity:0;transform:translateY(5px) scale(.99)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.ath-ui-skeleton::after{animation:none}.ath-ui-dialog[open]{animation:none}.ath-ui-button{transition:none}}
+
+/* Viewport-bound overlays: they never depend on a sticky header's stacking context. */
+.ath-floating-popover{position:fixed;inset:auto;z-index:110;box-sizing:border-box;display:grid;align-content:start;gap:.65rem;min-width:0;padding:14px;border:1px solid var(--line);border-radius:var(--radius,14px);background:var(--surface);color:var(--text);box-shadow:var(--shadow);overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;scrollbar-width:thin;outline:none}
+.ath-floating-popover>*{min-width:0;max-width:100%}
+.ath-floating-popover a{display:grid;gap:.25rem;min-height:44px;padding:8px 2px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit;overflow-wrap:anywhere}
+.ath-floating-popover small{color:var(--muted);white-space:normal}
+.ath-ui-dialog{width:min(500px,calc(100% - 24px));max-width:calc(100% - 24px);max-height:min(85vh,calc(100dvh - 24px));overflow-y:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+.ath-ui-dialog>section,.ath-ui-dialog header{min-width:0}
+.ath-ui-dialog header h2{min-width:0;overflow-wrap:anywhere}
+.ath-ui-dialog header>button{flex:none;min-width:44px;min-height:44px}
+.ath-ui-dialog-actions>*{min-height:44px;max-width:100%}
+@media(max-width:480px){.ath-ui-dialog>section{padding:16px}.ath-ui-dialog-actions>*{flex:1 1 112px}.ath-ui-search{flex-wrap:wrap}.ath-ui-search input{flex:1 1 150px}.ath-ui-search button{flex:none}.ath-ui-tabs a{min-height:44px;display:flex;align-items:center}.ath-ui-card{padding:var(--space-4)}}

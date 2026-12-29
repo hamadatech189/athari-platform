@@ -412,3 +412,26 @@
 .auth-honeypot{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.auth-oauth-btn:disabled{opacity:.6;cursor:not-allowed}
 
 .auth-oauth-btn span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+
+/* Authentication and member forms on compact screens. */
+.auth-card,.auth-visual,.auth-form-panel,.auth-input-wrap,.auth-field,.auth-form,.ath-student-panel{min-width:0;max-width:100%}
+.auth-form :is(input,select,textarea){box-sizing:border-box;min-width:0;max-width:100%}
+.auth-alert{overflow-wrap:anywhere;min-width:0}
+.ath-student-stats>*,.ath-student-dashboard-grid>*,.ath-student-achievements>*{min-width:0;overflow-wrap:anywhere}
+@media(max-width:820px){.auth-card{grid-template-columns:minmax(0,1fr)}.auth-stage{place-items:start center;min-height:100dvh;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}}
+@media(max-width:480px){.auth-visual,.auth-form-panel{padding:16px;min-width:0}.auth-card{border-radius:18px}.auth-form input,.auth-form select,.auth-form textarea{font-size:16px}.auth-input-wrap{min-width:0}.auth-form :is(button,a){max-width:100%;overflow-wrap:anywhere}.ath-student-welcome{flex-wrap:wrap}}
+.auth-input-wrap{position:relative;display:flex;align-items:center;min-width:0}
+.auth-input-wrap .auth-input-icon{position:absolute;inset-inline-start:12px;color:var(--muted);pointer-events:none}
+.auth-input-wrap input{padding-inline:40px 46px;min-width:0;min-height:46px}
+.auth-form .auth-eye-btn{position:absolute;inset-inline-end:4px;display:inline-grid;place-items:center;width:44px;height:44px;padding:0!important;border:0!important;border-radius:10px;background:transparent!important;color:var(--muted)!important;transform:none!important}
+.auth-form .auth-submit-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;gap:8px;width:100%}
+.auth-form input[type=checkbox],.auth-form input[type=radio]{width:auto;flex:none;min-width:18px;min-height:18px;accent-color:var(--primary)}
+.gender-field{display:flex;gap:10px;flex-wrap:wrap}
+.edu-spin{animation:auth-spinner 1s linear infinite}
+@keyframes auth-spinner{to{transform:rotate(360deg)}}
+.ath-notification-item-row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;min-width:0}
+.ath-notification-item-copy{flex:1 1 180px;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.ath-notification-item-row>form{flex:0 0 auto;max-width:100%}
+.ath-notification-item-row>form>button{min-height:44px;max-width:100%;overflow-wrap:anywhere}
+.auth-panel-body{min-width:0;max-width:100%}
+@media(max-width:480px){.ath-notification-item-row>form{width:100%}.ath-notification-item-row>form>button{width:100%}}

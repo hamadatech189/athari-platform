@@ -20,7 +20,7 @@ export function ReadingModeText({
           <BookOpenText size={14} aria-hidden="true" />
           <span>وضع القراءة المريح</span>
         </span>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div className="reading-controls">
           <button type="button" className="edu-icon-btn" onClick={() => setFontSize(s => Math.max(15, s - 2))} aria-label="تصغير الخط">
             <Minus size={15} />
           </button>

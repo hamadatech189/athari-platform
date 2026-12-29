@@ -1,6 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
+import {createPortal} from 'react-dom';
+import {usePathname} from 'next/navigation';
+import {useModalFocus} from '@athari/shared/overlay';
 import Link from 'next/link';
 import { ThemeToggle } from '@athari/shared/theme-toggle';
 import {PUBLIC_MAIN_LINKS} from '../lib/navigation';
@@ -56,30 +59,11 @@ export function SiteDrawer({ brandName, isSignedIn, displayName }: DrawerProps) 
     about: false,
   });
 
-  useEffect(() => {
-    if (!open) return;
-    const trigger=triggerRef.current;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const focusable=()=>Array.from(drawerRef.current?.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled])')??[]).filter(el=>el.getClientRects().length>0);
-    focusable()[0]?.focus();
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-      if(e.key==='Tab'){
-        const items=focusable();const first=items[0],last=items.at(-1);
-        if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}
-        else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKeyDown);
-      trigger?.focus();
-    };
-  }, [open]);
+  const pathname=usePathname();
+  const [lastPath,setLastPath]=useState(pathname);
+  if(lastPath!==pathname){setLastPath(pathname);if(open)setOpen(false);}
+  const close=useCallback(()=>setOpen(false),[]);
+  useModalFocus(open,drawerRef,close,triggerRef);
 
   function toggleGroup(id: string) {
     setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -101,22 +85,20 @@ export function SiteDrawer({ brandName, isSignedIn, displayName }: DrawerProps) 
         </svg>
       </button>
 
-      {open && (
-        <div
+      {open && createPortal(<><div
           className="ath-drawer-backdrop"
           role="presentation"
           onClick={() => setOpen(false)}
         />
-      )}
 
       <aside
         ref={drawerRef}
         role="dialog"
         aria-modal={open||undefined}
         id="ath-site-drawer"
-        className={`ath-drawer${open ? ' is-open' : ''}`}
+        className="ath-drawer is-open"
         aria-label="القائمة الرئيسية للمنصة"
-        aria-hidden={!open}
+        tabIndex={-1}
       >
         <div className="ath-drawer-head">
           <div className="ath-drawer-title">
@@ -183,7 +165,7 @@ export function SiteDrawer({ brandName, isSignedIn, displayName }: DrawerProps) 
             <ThemeToggle />
           </div>
         </div>
-      </aside>
+      </aside></>,document.body)}
     </>
   );
 }

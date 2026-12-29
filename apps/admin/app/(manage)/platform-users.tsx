@@ -32,17 +32,17 @@ export async function PlatformUsers({sp}:{sp:Params}){
     {q&&<Link href="/users">إلغاء البحث</Link>}
    </form>
   </section>
-  <section className="m-card m-table">
+  <section className="m-card m-table" tabIndex={0} role="region" aria-label="جدول بيانات الإدارة، قابل للتمرير عند الحاجة">
    <h2>قائمة المستخدمين</h2>
    {!error&&<p>النتائج المعروضة: {filtered.length.toLocaleString('ar-EG')}</p>}
-   <table><thead><tr><th>الاسم</th><th>البريد الإلكتروني</th><th>نوع الحساب</th><th>تاريخ التسجيل</th><th>آخر تسجيل دخول</th><th>التفاصيل</th></tr></thead>
-   <tbody>{visible.map(u=><tr key={u.id}>
-    <td>{u.display_name||'بدون اسم'}</td>
-    <td dir="ltr">{u.email}</td>
-    <td>{u.role_name||'عضو'}</td>
-    <td>{new Date(u.created_at).toLocaleDateString('ar-EG')}</td>
-    <td>{u.last_sign_in_at?new Date(u.last_sign_in_at).toLocaleString('ar-EG'):'—'}</td>
-    <td><Link href={`/users?student=${u.id}`}>عرض</Link></td>
+   <table data-mobile-cards="true" role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">الاسم</th><th scope="col" role="columnheader">البريد الإلكتروني</th><th scope="col" role="columnheader">نوع الحساب</th><th scope="col" role="columnheader">تاريخ التسجيل</th><th scope="col" role="columnheader">آخر تسجيل دخول</th><th scope="col" role="columnheader">التفاصيل</th></tr></thead>
+   <tbody role="rowgroup">{visible.map(u=><tr role="row" key={u.id}>
+    <td data-label="الاسم" role="cell">{u.display_name||'بدون اسم'}</td>
+    <td data-label="البريد الإلكتروني" role="cell" dir="ltr">{u.email}</td>
+    <td data-label="نوع الحساب" role="cell">{u.role_name||'عضو'}</td>
+    <td data-label="تاريخ التسجيل" role="cell">{new Date(u.created_at).toLocaleDateString('ar-EG')}</td>
+    <td data-label="آخر تسجيل دخول" role="cell">{u.last_sign_in_at?new Date(u.last_sign_in_at).toLocaleString('ar-EG'):'—'}</td>
+    <td data-label="التفاصيل" role="cell"><Link href={`/users?student=${u.id}`}>عرض</Link></td>
    </tr>)}</tbody></table>
    {!visible.length&&!error&&<p>لا توجد حسابات مطابقة.</p>}
    {pages>1&&<div className="m-actions"><span>الصفحة {page} من {pages}</span>

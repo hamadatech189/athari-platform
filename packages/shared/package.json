@@ -12,7 +12,8 @@
     "./theme": "./src/theme.mjs",
     "./ui": "./src/ui.tsx",
     "./ui-interactive": "./src/ui-interactive.tsx",
-    "./ui.css": "./src/ui.css"
+    "./ui.css": "./src/ui.css",
+    "./overlay": "./src/overlay.tsx"
   },
   "peerDependencies": {
     "react": "^19.2.0"

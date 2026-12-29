@@ -1,7 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useSyncExternalStore, useMemo, useState } from 'react';
+import { useSyncExternalStore, useMemo, useState, useCallback, useRef } from 'react';
+import {createPortal} from 'react-dom';
+import {useModalFocus} from '@athari/shared/overlay';
 
 type Announcement = {
   id: string;
@@ -29,12 +31,14 @@ export function AnnouncementSpotlight({ announcements, displayStyle = 'card' }: 
     [announcements, dismissed],
   );
 
-  function close() {
+  const panel=useRef<HTMLElement>(null);
+  const close=useCallback(()=> {
     if (!current) return;
     const next = [...new Set([...dismissed, current.id])];
     setDismissed(next);
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* Storage may be unavailable. */ }
-  }
+  },[current,dismissed]);
+  useModalFocus(Boolean(ready&&current),panel,close);
 
   if (!ready || !current) return null;
   const rawHref = current.target_url ?? '/';
@@ -43,9 +47,9 @@ export function AnnouncementSpotlight({ announcements, displayStyle = 'card' }: 
   const background = /^#[\da-f]{6}$/i.test(current.background_color ?? '') ? current.background_color! : '#102b43';
   const color = /^#[\da-f]{6}$/i.test(current.text_color ?? '') ? current.text_color! : '#fffaf0';
 
-  return (
-    <div className={`ath-announcement-backdrop ath-announcement-${displayStyle}`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) close(); }}>
-      <section className="ath-announcement-card" role="dialog" aria-modal="true" aria-labelledby="ath-announcement-title" style={{ background, color }}>
+  return createPortal(
+    <div className={`ath-announcement-backdrop ath-announcement-${displayStyle==='card'?'mode-card':displayStyle}`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) close(); }}>
+      <section ref={panel} tabIndex={-1} className="ath-announcement-card" role="dialog" aria-modal="true" aria-labelledby="ath-announcement-title" style={{ background, color }}>
         <div className="ath-announcement-ornament" aria-hidden="true">✦</div>
         <button type="button" className="ath-announcement-close" onClick={close} aria-label="إغلاق الإعلان">×</button>
         <span className="ath-announcement-kicker">رسالة من إدارة المنصة</span>
@@ -57,6 +61,6 @@ export function AnnouncementSpotlight({ announcements, displayStyle = 'card' }: 
         </div>
         <span className="ath-announcement-footer">تراث الشيخ إمام بن علي الأثري</span>
       </section>
-    </div>
+    </div>,document.body
   );
 }
