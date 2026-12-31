@@ -69,3 +69,11 @@
 .admin-auth-compact-card .admin-auth-bottom{padding-top:13px;text-align:center}
 .admin-auth-compact-card .auth-form button[disabled]{opacity:.65;cursor:wait}
 @media(max-width:480px){.admin-auth-compact-stage{place-items:start center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}.admin-auth-compact-card{border-radius:16px}.admin-auth-compact-card .admin-auth-form-panel{padding:16px;gap:14px}.admin-auth-compact-card .admin-auth-toolbar{padding-bottom:12px}}
+
+/* MFA enrollment: the provider-generated QR stays inside the protected page. */
+.admin-mfa-enrollment{display:grid;gap:12px;min-width:0}
+.admin-mfa-enrollment h2{font-size:1.1rem;margin:0}
+.admin-mfa-enrollment p{margin:0;line-height:1.8}
+.admin-mfa-qr{display:block;justify-self:center;max-width:100%;height:auto;aspect-ratio:1;padding:12px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.admin-mfa-enrollment .auth-secret{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-alt);font-family:monospace;font-size:1rem;text-align:center}
+.admin-mfa-warning{font-size:.85rem;color:var(--muted);border-inline-start:3px solid var(--gold);padding-inline-start:10px}
