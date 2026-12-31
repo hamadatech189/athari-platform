@@ -59,19 +59,18 @@ export default async function Home(){
         </div>
         <div className="ath-home-portrait-wrap">
           <div className="ath-home-portrait">
-            <ScholarPortrait src={scholar.portrait||branding.hero||"/sheikh-imam-home.webp"} alt="صورة الشيخ إمام بن علي الأثري" priority className="ath-home-portrait-image"/>
+            <ScholarPortrait src="/sheikh-imam-home.webp" alt="صورة الشيخ إمام بن علي الأثري" priority className="ath-home-portrait-image"/>
           </div>
           <div className="ath-home-portrait-caption">
-            <span>التَّرَاثُ العِلْمِيُّ وَالدَّعَوِيُّ</span>
-            <strong>عِلْمٌ يُحْفَظُ، وَأَثَرٌ يُنْشَرُ</strong>
+            <span>الشيخ إمام بن علي الأثري</span>
+            <Link href="/about">التعريف بالشيخ <ArrowUpLeft size={16} aria-hidden="true"/></Link>
           </div>
-          <span className="ath-home-ornament" aria-hidden="true">۞</span>
         </div>
       </section>
 
       <section className="heritage-section-intro"><span className="eyebrow">تَصَفَّحِ التُّرَاثَ</span><h2>أبواب المعرفة</h2><p>انتقل إلى القسم الذي تبحث عنه، من التعريف بالشيخ إلى مؤلفاته ودروسه وفتاواه.</p></section>
       <nav id="sections" className="ath-home-shortcuts" aria-label="أقسام التراث العلمي">
-        {PUBLIC_MAIN_LINKS.map((section,i)=>{const Icon=sectionIcons[section.href];return <Link key={section.href} href={section.href}><span className="heritage-shortcut-icon"><Icon size={27} strokeWidth={1.5} aria-hidden="true"/></span><span className="heritage-shortcut-copy"><small>{(i+1).toLocaleString('ar-EG',{minimumIntegerDigits:2})}</small><strong>{section.label}</strong><span>{section.description}</span></span><ArrowUpLeft className="heritage-shortcut-arrow" size={18} aria-hidden="true"/></Link>})}
+        {PUBLIC_MAIN_LINKS.map((section)=>{const Icon=sectionIcons[section.href];return <Link key={section.href} href={section.href}><span className="heritage-shortcut-icon"><Icon size={27} strokeWidth={1.5} aria-hidden="true"/></span><span className="heritage-shortcut-copy"><strong>{section.label}</strong><span>{section.description}</span></span><ArrowUpLeft className="heritage-shortcut-arrow" size={18} aria-hidden="true"/></Link>})}
       </nav>
 
       {(

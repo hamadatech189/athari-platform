@@ -216,3 +216,109 @@ html[dir=ltr] .heritage-news-window[data-moving=true] .heritage-news-track{anima
 .education-catalog-card>a{align-self:start;margin-top:auto;font-weight:650}
 .course-study-layout{display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,3fr);gap:1.3rem;align-items:start}.course-study-layout aside{position:sticky;top:100px;max-height:75vh;overflow:auto}.course-study-layout aside nav a,.course-study-layout aside nav span{display:block;padding:.45rem .6rem;border-radius:.5rem}.course-study-layout aside nav a[aria-current=page]{background:var(--surface-accent,#d8c5a540);font-weight:700}.course-study-layout progress{width:100%}@media(max-width:760px){.course-study-layout{grid-template-columns:1fr}.course-study-layout aside{position:static;max-height:250px}}
 .education-exam-cover{width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;border-radius:12px}
+
+/* Clean editorial homepage: softly coloured paper, a real portrait and
+   restrained geometric ornament rather than a second logo inside the hero. */
+html:not([data-font=serif]) body{font-family:var(--font-arabic)}
+.ath-header .brand>span:last-child,.ath-footer-identity .brand>span:last-child{font-family:var(--font-display);font-weight:400;font-size:clamp(19px,2.2vw,28px);line-height:1.5}
+.site-header.ath-header{background:var(--surface);box-shadow:0 2px 14px #142f3510}
+.ath-header-row{padding-block:12px}
+.ath-header .ath-icon-btn,.ath-header .theme-button{background:transparent;border-color:var(--line);border-radius:12px;min-height:44px;color:var(--text)}
+.ath-header .ath-icon-btn:hover,.ath-header .theme-button:hover{background:var(--accent-soft)}
+.ath-main-nav{padding-block:5px;gap:clamp(5px,1.2vw,18px)}
+.ath-main-nav a{font-size:15px;border-radius:8px;padding:9px 13px;font-weight:700}
+.ath-home{width:min(1320px,calc(100% - 48px))}
+.ath-home-hero.hero{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr);padding:clamp(28px,4.8vw,64px);gap:clamp(24px,5vw,72px);align-items:center;min-height:0;margin-top:clamp(16px,3vw,36px);border-radius:28px;background:linear-gradient(125deg,#112c35,#194947 70%,#235853);border:1px solid #b38b4e65;box-shadow:0 22px 52px #112d3524}
+.ath-home-hero.hero::before{background-image:var(--athari-mosaic);background-size:112px;opacity:.23;mask-image:linear-gradient(90deg,#000,transparent 75%);animation:none}
+.ath-home-hero.hero::after{inset:14px;border-radius:19px;border:1px solid #ebd5a63b}
+.ath-home-eyebrow{font-family:var(--font-arabic);font-size:15px;color:#ebd5a6!important;font-weight:700}
+.ath-home-hero h1{font-family:var(--font-display);font-weight:400;font-size:clamp(44px,5.4vw,80px);line-height:1.35;text-wrap:balance;max-width:none;margin-block:10px 6px}
+.heritage-title-prefix{font-size:.56em;line-height:1.6;color:#fdf5df}
+.heritage-title-name{line-height:1.36;color:#ebd5a6;text-shadow:none}
+.heritage-divider{max-width:140px;margin-block:12px 14px}
+.ath-home-hero-copy>p{font-size:clamp(16px,1.6vw,20px);color:#eff6f2;line-height:1.8;max-width:46ch}
+.ath-home-search{margin-top:25px}
+.ath-home-search .archive-filter{background:#fdfbf4;border-radius:14px;box-shadow:none;padding:9px;gap:8px}
+.ath-home-search .archive-filter label{font-size:12px;color:#1c4545;padding-inline:2px}
+.ath-home-search .archive-filter input{border-radius:9px;min-height:48px;font-size:15px}
+.ath-home-search .archive-filter button{background:#184b49!important;border-color:#184b49;color:#fff;min-height:48px;border-radius:10px}
+.ath-home-actions{gap:10px;margin-block:16px 0}
+:root .ath-home-hero .ath-home-primary{background:#ebd5a6!important;color:#122e36!important;border:1px solid #ebd5a6;border-radius:12px;padding:10px 17px}
+.ath-home-hero .ath-home-secondary{border:1px solid #e7d7b282;border-radius:12px;padding:10px 17px;color:#fff!important}
+.ath-home-trustline{font-size:13px;margin-top:18px;color:#eff6f2;gap:16px}
+.ath-home-portrait-wrap{width:min(100%,435px);padding:0;align-self:center;isolation:isolate;filter:none}
+.ath-home-portrait-wrap::before{inset:-13px -13px 36px;border-radius:220px 220px 17px 17px;background:none;border:1px solid #ebd5a65c;box-shadow:none}
+.ath-home-portrait{aspect-ratio:1/1.13;border-radius:220px 220px 14px 14px;border:2px solid #ebd5a6;box-shadow:0 20px 50px #081b2860;background:#142f35}
+.ath-home-portrait::after{display:none}
+.ath-home-portrait-image{object-fit:cover;object-position:center 28%}
+.ath-home-portrait-caption{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:16px 0 0;text-align:start}
+.ath-home-portrait-caption>span{color:#e8e6dc;font-family:var(--font-arabic);font-size:14px;font-weight:700}
+.ath-home-portrait-caption>a{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:13px;color:#ebd5a6;white-space:nowrap}
+.heritage-section-intro{margin:clamp(32px,5vw,65px) auto 20px}
+.heritage-section-intro h2,.ath-home-content-section .archive-heading h2,.home-scholar h2,.scholar-about-header h1{font-family:var(--font-display);font-weight:400;font-size:clamp(36px,4vw,50px);line-height:1.5}
+.heritage-section-intro .eyebrow{font-family:var(--font-arabic);font-size:14px}
+.heritage-section-intro p{font-size:16px}
+.ath-home-shortcuts{grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;margin:24px 0 42px}
+.ath-home-shortcuts a{grid-column:span 3;display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;align-content:center;text-align:start;gap:12px;min-height:120px;padding:18px 16px;background:var(--surface);border:1px solid var(--line);border-radius:17px;box-shadow:0 6px 22px #1634350a}
+.ath-home-shortcuts a:nth-child(n+5){grid-column:span 4}
+.ath-home-shortcuts a:last-child{grid-column:span 4}
+.ath-home-shortcuts a>span:first-child{width:48px;height:48px;border-radius:14px;background:var(--accent-soft);color:var(--accent-text);border:0}
+.heritage-shortcut-copy{gap:3px}
+.heritage-shortcut-copy strong{font-family:var(--font-arabic);font-weight:700;font-size:18px;line-height:1.5}
+.heritage-shortcut-copy>span{font-size:13px;line-height:1.55}
+.heritage-shortcut-arrow{top:12px;inset-inline-end:12px;width:15px}
+.home-scholar,.royal-scholar-page,.royal-policy-page{background:var(--surface);border-radius:20px;border:1px solid var(--line);box-shadow:var(--royal-shadow)}
+.home-scholar::after{opacity:.08;background-image:var(--athari-mosaic)}
+.home-scholar-photo,.scholar-about-portrait{border-radius:140px 140px 16px 16px;border:1px solid var(--athari-brass)}
+.royal-archive-masthead[data-kind],.royal-archive-masthead{background:linear-gradient(125deg,#112e36,#194b49);border-radius:20px;border:1px solid #b38b4e66;min-height:180px;gap:18px}
+.royal-archive-masthead::before{background-image:var(--athari-mosaic);opacity:.23;animation:none}
+.royal-archive-masthead::after{border-radius:12px}
+.royal-archive-masthead h1,.royal-results-heading h2,.royal-archive-detail h1,.royal-scholar-page section h2,.royal-policy-page h1,.royal-policy-page h2{font-family:var(--font-display);font-weight:400;line-height:1.5}
+.royal-archive-masthead-art{border-radius:100px 100px 15px 15px;background:#f1d7a32a;box-shadow:none}
+.royal-inner-page .section-grid .section-card,.ath-home .section-grid .section-card,.education-catalog-card,.archive-card,.edu-video-card{border:1px solid var(--line);border-radius:16px;box-shadow:var(--royal-shadow)}
+.c6-art[data-kind],.royal-inner-page .c6-art[data-kind]{background:linear-gradient(135deg,#163b3f,#285b54)}
+.c6-art[data-kind]::before{background-image:var(--athari-mosaic);opacity:.22}
+.footer{border-block-start:1px solid var(--line);background:var(--surface)}
+@media(max-width:1080px){.ath-home-shortcuts{grid-template-columns:repeat(6,minmax(0,1fr))}.ath-home-shortcuts a,.ath-home-shortcuts a:nth-child(n+5),.ath-home-shortcuts a:last-child{grid-column:span 2}.ath-home-shortcuts a:last-child{grid-column:span 6}.ath-home-shortcuts a{min-height:105px;padding:14px 12px;grid-template-columns:42px minmax(0,1fr)}.ath-home-shortcuts a>span:first-child{width:42px;height:42px}.heritage-shortcut-copy strong{font-size:16px}}
+@media(max-width:760px){
+ .ath-home{width:calc(100% - 24px)}
+ .ath-home-hero.hero{grid-template-columns:minmax(0,1fr);padding:24px 20px;gap:15px;text-align:center;border-radius:22px}
+ .ath-home-hero.hero::after{inset:8px;border-radius:16px}
+ .ath-home-hero h1{font-size:clamp(48px,10vw,66px);line-height:1.3}
+ .heritage-title-prefix{font-size:.55em}
+ .ath-home-hero-copy>p{font-size:16px}
+ .ath-home-portrait-wrap{width:min(84%,300px);margin-top:12px;padding:0}
+ .ath-home-portrait-wrap::before{inset:-8px -8px 28px}
+ .ath-home-portrait{aspect-ratio:1.05/1;max-height:320px}
+ .ath-home-portrait-caption{padding-top:10px;gap:5px}
+ .ath-home-portrait-caption>span{font-size:12px}
+ .ath-home-portrait-caption>a{font-size:12px}
+ .ath-home-search{margin:4px auto 0}
+ .ath-home-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-block:16px 30px}
+ .ath-home-shortcuts a,.ath-home-shortcuts a:nth-child(n+5){grid-column:span 1;min-height:140px;display:flex;flex-direction:column;align-items:start;justify-content:start;padding:13px 11px}
+ .ath-home-shortcuts a:last-child{grid-column:1/-1;min-height:82px;display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center}
+ .ath-home-shortcuts a>span:first-child{width:38px;height:38px;border-radius:11px}
+ .heritage-shortcut-copy>span{font-size:12px}
+ .heritage-shortcut-copy strong{font-size:16px}
+ .ath-header .brand>span:last-child{font-family:var(--font-arabic);font-weight:700;font-size:14px;line-height:1.4}
+ .royal-archive-masthead{min-height:145px;padding:20px}
+}
+@media(max-width:390px){.ath-home-hero.hero{padding:22px 16px}.ath-home-hero h1{font-size:44px}.ath-home-portrait-caption{flex-wrap:wrap;justify-content:center}.ath-home-search .archive-filter label{font-size:12px}.ath-home-search .archive-filter input{font-size:14px}.ath-header .brand>span:last-child{font-size:12px}}
+.ath-home-hero h1{-webkit-text-stroke:.45px currentColor}
+.ath-header .brand>span:last-child,.heritage-section-intro h2,.ath-home-content-section .archive-heading h2,.home-scholar h2,.royal-archive-masthead h1,.royal-results-heading h2,.royal-archive-detail h1,.royal-scholar-page section h2,.royal-policy-page h1,.royal-policy-page h2{-webkit-text-stroke:.35px currentColor}
+@media(max-width:760px){
+ .ath-home-hero.hero{gap:10px}
+ .ath-home-hero h1{font-size:clamp(46px,10vw,63px)}
+ .heritage-title-prefix{font-size:.64em;line-height:1.35}
+ .heritage-title-name{line-height:1.26}
+ .heritage-divider{margin-block:4px}
+ .ath-home-hero-copy>p{font-size:15px;line-height:1.7}
+ .ath-home-portrait-wrap{width:min(76%,264px);margin-top:9px}
+ .ath-home-portrait{aspect-ratio:1.1/1;max-height:252px}
+ .ath-home-portrait-caption{justify-content:center;text-align:center;flex-wrap:wrap}
+ .ath-header .brand>span:last-child{-webkit-text-stroke:0}
+}
+/* The older mode reset used the background shorthand. Keep the manuscript
+   wallpaper in both modes without changing owner-managed colour values. */
+:root:not([data-theme=dark]) body,html[data-theme=dark] body{background-image:var(--athari-wallpaper),radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--gold) 8%,var(--bg)),var(--bg) 56rem);background-size:128px 128px,auto;background-repeat:repeat,no-repeat}
+.ath-home-search .archive-filter input::placeholder{color:#66777b!important;opacity:1}

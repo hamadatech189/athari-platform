@@ -116,3 +116,34 @@
 .education-choice-row>input,.education-order-row>span{flex:1 1 150px;min-width:0;overflow-wrap:anywhere}.education-choice-row label{display:flex;align-items:center;gap:5px;flex:none}.education-order-row svg{flex:none;color:var(--accent-text)}.education-order-row button,.education-choice-row button{min-width:36px;min-height:36px;padding:6px}
 .education-order-row[draggable=true]{cursor:grab}
 .education-editor .m-check-row{display:flex;flex-direction:row;align-items:center;gap:7px;min-height:39px}
+
+/* Modern editorial control centre, using the same calligraphy selectively.
+   Dense data, controls and labels stay in the legible Tajawal family. */
+.phase2-admin-shell.manage-shell{background:linear-gradient(135deg,color-mix(in srgb,var(--bg) 93%,transparent),var(--bg)),var(--athari-mosaic);background-size:auto,96px 96px}
+.phase2-admin-shell .phase2-admin-sidebar.manage-nav{background:linear-gradient(160deg,#102d34,#184544);border:1px solid #b38b4e60;border-radius:18px;padding:16px 12px;box-shadow:0 14px 32px #19353720}
+.phase2-admin-sidebar .manage-brand strong{font-family:var(--font-display);font-weight:400;font-size:23px;line-height:1.5;color:#f3dfb9}
+.phase2-admin-sidebar .manage-brand-mark{border-radius:12px;background:#ffffff0d;color:#ebd5a6;border-color:#ebd5a65c}
+.phase2-admin-sidebar .manage-nav-group-title{font-size:13px;color:#e8cca0!important;font-weight:700}
+.phase2-admin-sidebar .manage-nav-group-links a{font-size:15px;min-height:43px;border-radius:10px}
+.phase2-admin-sidebar .manage-nav-group-links a.is-active{background:#ead5ac;color:#122f35;border-color:#ead5ac;border-inline-start:3px solid #b38b4e}
+.phase2-admin-shell .phase2-admin-toolbar{box-shadow:0 3px 17px #142f3508}
+.phase2-admin-toolbar-title strong{font-family:var(--font-display);font-weight:400;font-size:29px;line-height:1.4}
+.phase2-admin-shell .manage-main h1,.phase2-admin-shell .manage-main .edition-admin-intro h1{font-family:var(--font-display);font-weight:400;font-size:clamp(34px,4vw,45px);line-height:1.45}
+.edition-admin-intro{background:linear-gradient(125deg,#102d35,#21534e);border:1px solid #b38b4e61;border-radius:20px;padding:26px 32px}
+.edition-admin-intro::before{content:"";position:absolute;inset:0;background-image:var(--athari-mosaic);background-size:110px;opacity:.18;mask-image:linear-gradient(90deg,#000,transparent 75%);z-index:-1}
+.edition-admin-intro::after{display:none}
+.heritage-admin-quick-grid>a,.phase2-admin-shell .manage-main :is(.m-card,.m-stat),.phase2-admin-shell .manage-main .m-page-heading,.phase2-admin-shell .manage-main>h1{border-radius:15px;border:1px solid var(--line);box-shadow:var(--royal-shadow)}
+.heritage-admin-quick-grid>a{border-inline-start:1px solid var(--line)!important;padding:17px 14px}
+.heritage-admin-quick-icon,.royal-stat-icon{border-radius:13px}
+.heritage-admin-quick-grid strong{font-size:15px}
+.heritage-admin-quick-grid small{font-size:12px}
+.phase2-admin-shell .manage-main .m-stat{border-block-start:1px solid var(--line)}
+.phase2-admin-shell .manage-main .m-stat strong{font-family:var(--font-arabic);font-weight:700}
+.phase2-admin-shell .m-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea){border-radius:11px;font-size:15px}
+.phase2-admin-shell .manage-main :is(.m-btn,button[type=submit]){border-radius:10px}
+.phase2-admin-shell .manage-main .m-table{border-top:1px solid var(--line)}
+.phase2-admin-shell .manage-main .m-table th{font-weight:700}
+.phase2-admin-shell .manage-main .ath-ui-state>h2{font-family:var(--font-display);font-weight:400;font-size:32px}
+@media(max-width:900px){.phase2-admin-shell .phase2-admin-sidebar.manage-nav{border-radius:0}.phase2-admin-toolbar-title strong{font-size:24px}.edition-admin-intro{padding:20px}.heritage-admin-quick-grid>a{padding:12px 8px}.heritage-admin-quick-grid strong{font-size:14px}.heritage-admin-quick-grid small{font-size:11px}}
+.phase2-admin-shell.manage-shell{background-image:var(--athari-wallpaper),linear-gradient(140deg,color-mix(in srgb,var(--gold) 5%,var(--bg)),var(--bg));background-size:128px 128px,auto}
+.phase2-admin-shell .manage-main h1,.phase2-admin-toolbar-title strong,.phase2-admin-sidebar .manage-brand strong{-webkit-text-stroke:.35px currentColor}

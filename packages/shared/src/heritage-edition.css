@@ -85,3 +85,62 @@ body{background-image:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,var(--g
 .ath-ui-dropdown[open]>div{animation:royal-dropdown .22s var(--royal-motion) both}
 @keyframes royal-dropdown{from{opacity:.4;translate:0 -4px}to{opacity:1;translate:0 0}}
 @media(prefers-reduced-motion:reduce){.ath-developer-credit,.ath-ui-dropdown[open]>div{transition:none;animation:none}}
+
+/* Andalusian manuscript edition. Licensed local Thuluth for prominent Arabic
+   lettering; Tajawal for dense interfaces, navigation and accessibility. */
+@font-face{font-family:"Athari Thuluth";src:url("./fonts/LaylaThuluthRegular.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Athari UI";src:url("./fonts/Tajawal-Regular.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Athari UI";src:url("./fonts/Tajawal-Bold.ttf") format("truetype");font-style:normal;font-weight:700;font-display:swap}
+:root{
+ --font-arabic:"Athari UI","IBM Plex Sans Arabic",Tahoma,sans-serif;
+ --font-display:"Athari Thuluth","Noto Naskh Arabic",Georgia,serif;
+ --athari-ink:#122e36;--athari-forest:#184b49;--athari-paper:#fcfaf4;--athari-brass:#b38b4e;--athari-champagne:#ebd5a6;
+ --athari-mosaic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23b38b4e' stroke-width='.65'%3E%3Cpath d='M48 1 60 29 95 48 60 67 48 95 36 67 1 48 36 29Z M48 12 84 48 48 84 12 48Z M24 24H72V72H24Z M0 0 24 24 M72 24 96 0 M0 96 24 72 M72 72 96 96'/%3E%3Ccircle cx='48' cy='48' r='13'/%3E%3C/g%3E%3C/svg%3E");
+ --royal-ink:#112d35;--royal-navy:#194747;--royal-blue:#255e5a;--royal-brass:#b38b4e;
+ --royal-shadow:0 10px 30px #142b3510;--royal-radius:16px;
+}
+html body{font-family:var(--font-arabic);background-image:linear-gradient(90deg,transparent 0,var(--bg) 25%,var(--bg) 75%,transparent 100%),linear-gradient(180deg,color-mix(in srgb,var(--bg) 78%,transparent),color-mix(in srgb,var(--bg) 90%,transparent)),var(--athari-mosaic);background-size:auto,auto,96px 96px;background-attachment:scroll;background-repeat:no-repeat,no-repeat,repeat;line-height:1.8}
+html[data-font=serif] body{font-family:var(--font-serif)}
+:root[data-theme=dark]{--royal-shadow:0 12px 32px #0003}
+:where(h1,h2,h3){letter-spacing:0}
+:where(button,input,select,textarea){font-family:inherit}
+.ath-ui-dialog h2,.ath-ui-state h2{font-family:var(--font-display);font-weight:400;line-height:1.5}
+:is(.auth-compact-stage,.admin-auth-compact-stage){background:linear-gradient(135deg,color-mix(in srgb,var(--bg) 84%,transparent),var(--bg)),var(--athari-mosaic);background-size:auto,100px 100px;padding:clamp(14px,4vw,50px)}
+:is(.auth-compact-card.auth-card,.admin-auth-compact-card.admin-auth-card){border:1px solid var(--line);border-top:0;border-radius:24px;box-shadow:0 24px 80px #112d3520;isolation:isolate}
+.edition-auth-aside{background:radial-gradient(ellipse at 30% 8%,#42685a 0%,transparent 65%),linear-gradient(145deg,#112d35,#173e40);color:#fcf7e8;padding:clamp(36px,5vw,65px);gap:17px}
+.edition-auth-aside::before{inset:22px;border-radius:125px 125px 12px 12px;border:1px solid #ebd5a65e;box-shadow:none}
+.edition-auth-aside::after{background-image:var(--athari-mosaic);background-size:94px;opacity:.24;mask-image:linear-gradient(140deg,#000,transparent 87%)}
+.edition-auth-monogram{width:68px;height:68px;border-radius:20px;border-color:#ebd5a678;color:#f2dbad;box-shadow:none;background:#ffffff0b}
+.edition-auth-kicker{font-family:var(--font-display);font-weight:400;line-height:1.75;font-size:clamp(24px,2.8vw,34px);color:#f6e5be;max-width:15ch}
+.edition-auth-aside strong{font-family:var(--font-arabic);font-size:clamp(29px,3.4vw,44px);line-height:1.35;font-weight:700;color:#fff}
+.edition-auth-aside p{font-size:16px;max-width:32ch}
+.auth-aside-features{display:grid;gap:12px;padding-top:10px;font-size:14px;color:#f4eddb}
+.auth-aside-features>span{display:flex;align-items:center;gap:10px}
+.auth-aside-features svg{flex:none;color:#ebd5a6}
+:is(.auth-compact-card,.admin-auth-compact-card) :is(.auth-heading h1,.admin-auth-heading h1){font-family:var(--font-display);font-weight:400;font-size:clamp(34px,4vw,46px);line-height:1.5;margin-block:0 4px}
+:is(.auth-compact-card,.admin-auth-compact-card) .brand>span:last-child{font-family:var(--font-arabic);font-size:15px;font-weight:700;line-height:1.55}
+:is(.auth-compact-card,.admin-auth-compact-card) .brand-mark{background:var(--athari-ink);color:#ebd5a6;border-color:#9b7948;border-radius:11px}
+:is(.auth-compact-card,.admin-auth-compact-card) :is(.auth-panel-head,.admin-auth-toolbar){padding-block-end:16px;gap:12px}
+:is(.auth-compact-card,.admin-auth-compact-card) .auth-form :is(input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea){border-radius:12px;min-height:54px;padding-block:12px;background:var(--surface-subtle);font-family:var(--font-arabic)}
+:root:not([data-theme=dark]) :is(.auth-compact-card,.admin-auth-compact-card) .auth-form button[type=submit]{background:#184b49!important;color:#fff!important;border-color:#184b49}
+:root[data-theme=dark] :is(.auth-compact-card,.admin-auth-compact-card) .auth-form button[type=submit]{background:#e4c993!important;color:#112d35!important;border-color:#e4c993}
+:is(.auth-compact-card,.admin-auth-compact-card) .auth-form button[type=submit]{border-radius:12px;min-height:54px;font-size:16px;box-shadow:0 8px 18px #12363921}
+:is(.auth-compact-card,.admin-auth-compact-card) :is(input,select,textarea):focus-visible{outline:2px solid var(--athari-brass);outline-offset:2px}
+@media(min-width:900px){
+ :is(.auth-compact-card.auth-card,.admin-auth-compact-card.admin-auth-card){grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);min-height:620px}
+ :is(.auth-compact-card,.admin-auth-compact-card) :is(.auth-panel-body,.admin-auth-form-panel){padding:clamp(30px,4.8vw,64px)}
+}
+@media(max-width:899px){
+ :is(.auth-compact-card.auth-card,.admin-auth-compact-card.admin-auth-card){position:relative;overflow:hidden;border-radius:22px;border:1px solid var(--line);border-top:4px solid var(--athari-brass)}
+ :is(.auth-compact-card,.admin-auth-compact-card) :is(.auth-panel-body,.admin-auth-form-panel){padding:clamp(19px,5vw,36px)}
+ :is(.auth-compact-card,.admin-auth-compact-card) .edition-auth-aside{display:none}
+}
+
+/* A quiet illuminated-manuscript background throughout the whole platform,
+   not only inside the featured panels. The repeating linework is transparent
+   so the site-owner's light palette and the dark theme remain intact. */
+:root{--athari-wallpaper:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cg fill='none' stroke='%23b38b4e' stroke-width='.8' stroke-opacity='.19'%3E%3Cpath d='M64 0 80 38 128 64 80 90 64 128 48 90 0 64 48 38Z M64 16 112 64 64 112 16 64Z M32 32H96V96H32Z M0 0 32 32 M96 32 128 0 M0 128 32 96 M96 96 128 128'/%3E%3Ccircle cx='64' cy='64' r='18'/%3E%3C/g%3E%3C/svg%3E")}
+html body{background-image:var(--athari-wallpaper),radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--gold) 9%,var(--bg)),var(--bg) 56rem);background-size:128px 128px,auto;background-repeat:repeat,no-repeat}
+:is(.auth-compact-stage,.admin-auth-compact-stage){background-image:var(--athari-wallpaper),radial-gradient(ellipse at 50% 35%,var(--surface),var(--bg) 65%);background-size:128px 128px,auto}
+:is(.auth-compact-card,.admin-auth-compact-card) :is(.auth-heading h1,.admin-auth-heading h1),.edition-auth-kicker,.ath-ui-dialog h2,.ath-ui-state h2{-webkit-text-stroke:.35px currentColor}
+:root[data-theme=dark]{--bg:#102027;--ivory:#102027;--surface:#1a3037;--surface-alt:#213a40;--surface-subtle:#172b32;--line:#36515a;--text:#f4f3eb;--muted:#becdd0}
