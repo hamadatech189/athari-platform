@@ -1,0 +1,6 @@
+'use client';
+import {useState} from 'react';
+import {GripVertical,ArrowUp,ArrowDown} from 'lucide-react';
+import {reorderQuestions} from '../assessment-actions';
+export function QuestionOrder({assessment,items}:{assessment:string;items:{id:string;title:string}[]}){const [rows,setRows]=useState(items),[drag,setDrag]=useState<string|null>(null);function move(from:number,to:number){if(from<0||to<0||to>=rows.length)return;setRows(r=>{const x=[...r];const [row]=x.splice(from,1);x.splice(to,0,row);return x})}
+return <form action={reorderQuestions} className="m-form"><input name="assessment_id" type="hidden" value={assessment}/><input name="order" type="hidden" value={JSON.stringify(rows.map(x=>x.id))}/>{rows.map((x,i)=><div className="education-order-row" draggable key={x.id} onDragStart={()=>setDrag(x.id)} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(drag)move(rows.findIndex(y=>y.id===drag),i);setDrag(null)}}><GripVertical size={18}/><span>{i+1}. {x.title}</span><button type="button" aria-label="تحريك السؤال لأعلى" disabled={i===0} onClick={()=>move(i,i-1)}><ArrowUp size={15}/></button><button type="button" aria-label="تحريك السؤال لأسفل" disabled={i===rows.length-1} onClick={()=>move(i,i+1)}><ArrowDown size={15}/></button></div>)}<button>حفظ ترتيب الأسئلة</button></form>}

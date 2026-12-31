@@ -109,3 +109,10 @@
 .phase2-admin-shell .manage-main .ath-ui-state{margin-block:12px;min-height:160px;padding:clamp(16px,3vw,26px);border:1px dashed var(--royal-rule);border-radius:var(--royal-radius);box-shadow:none}
 .phase2-admin-shell .manage-main .ath-ui-state>h2{font-family:var(--font-display);font-size:25px;margin:0}
 .phase2-admin-shell .manage-main .ath-ui-state>p{font-size:14px;line-height:1.9}
+.education-editor fieldset{display:grid;gap:13px;border:1px solid var(--royal-rule);border-radius:11px;padding:17px;min-width:0;margin:0}
+.education-editor legend{font-weight:700;padding:0 8px;color:var(--accent-text);font-size:16px}
+.education-editor legend svg{display:inline-block;vertical-align:middle;margin-inline-end:5px}
+.education-choice-row,.education-order-row{display:flex;align-items:center;gap:10px;background:var(--surface-subtle);border:1px solid var(--line);border-radius:9px;padding:10px;min-width:0;flex-wrap:wrap}
+.education-choice-row>input,.education-order-row>span{flex:1 1 150px;min-width:0;overflow-wrap:anywhere}.education-choice-row label{display:flex;align-items:center;gap:5px;flex:none}.education-order-row svg{flex:none;color:var(--accent-text)}.education-order-row button,.education-choice-row button{min-width:36px;min-height:36px;padding:6px}
+.education-order-row[draggable=true]{cursor:grab}
+.education-editor .m-check-row{display:flex;flex-direction:row;align-items:center;gap:7px;min-height:39px}

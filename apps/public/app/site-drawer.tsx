@@ -7,8 +7,8 @@ import {useModalFocus} from '@athari/shared/overlay';
 import Link from 'next/link';
 import { ThemeToggle } from '@athari/shared/theme-toggle';
 import {PUBLIC_MAIN_LINKS} from '../lib/navigation';
-import {UserRound,BookOpen,Headphones,Clapperboard,MessageCircleQuestion,ChevronLeft} from 'lucide-react';
-const drawerIcons={'/about':UserRound,'/books':BookOpen,'/lessons':Headphones,'/clips':Clapperboard,'/fatwas':MessageCircleQuestion};
+import {UserRound,BookOpen,Headphones,Clapperboard,MessageCircleQuestion,ChevronLeft,GraduationCap,ClipboardCheck} from 'lucide-react';
+const drawerIcons={'/about':UserRound,'/books':BookOpen,'/lessons':Headphones,'/clips':Clapperboard,'/fatwas':MessageCircleQuestion,'/courses':GraduationCap,'/exams':ClipboardCheck};
 
 type DrawerProps = {
   brandName: string;

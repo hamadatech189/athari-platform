@@ -201,3 +201,16 @@ html[dir=ltr] .heritage-news-window[data-moving=true] .heritage-news-track{anima
    The full text is available by pressing the banner, never injected on load. */
 .heritage-news-controls button[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.heritage-news-motion-toggle{display:none!important}.heritage-news-window .heritage-news-track{animation:none!important;width:100%;display:block;overflow:hidden;text-overflow:ellipsis}.heritage-news-window .heritage-news-message{min-width:0;padding:0}.heritage-news-window .heritage-news-message[aria-hidden=true]{display:none}}
+
+/* Seven destinations: the two new educational modules retain full hierarchy. */
+.ath-home-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ath-home-shortcuts a:last-child{grid-column:auto}
+@media(min-width:1100px){.ath-home-shortcuts{grid-template-columns:repeat(7,minmax(0,1fr))}.ath-home-shortcuts a{padding:18px 12px;min-height:190px}.heritage-shortcut-copy strong{font-size:15px}}
+@media(max-width:760px){.ath-home-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.ath-home-shortcuts a:last-child{grid-column:1/-1}}
+.education-catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(275px,100%),1fr));gap:18px;margin-block:20px}
+.education-catalog-card{display:flex;flex-direction:column;gap:9px;border-block-start:2px solid var(--gold);min-width:0;box-shadow:var(--royal-shadow)}
+.education-catalog-card h2{font-size:22px;line-height:1.6;overflow-wrap:anywhere}.education-catalog-card>p{color:var(--muted);overflow-wrap:anywhere}
+.education-card-icon{display:grid;place-items:center;width:58px;height:58px;background:var(--accent-soft);color:var(--accent-text);border-radius:32px 32px 7px 7px;border:1px solid var(--royal-rule)}
+.education-card-meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:13px}
+.education-card-meta span,.education-catalog-card>p{display:flex;gap:5px;align-items:baseline}
+.education-catalog-card>a{align-self:start;margin-top:auto;font-weight:650}

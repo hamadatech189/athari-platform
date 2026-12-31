@@ -1,0 +1,4 @@
+import {archive} from '../../../../lib/archive';
+import {temporaryCourseAsset} from '../../../../lib/courses';
+export const dynamic='force-dynamic';
+export async function GET(req:Request){const q=new URL(req.url).searchParams,a=q.get('assessment'),attempt=q.get('attempt'),question=q.get('question');if(!a||![a,attempt,question].every(id=>id===null||/^[a-f0-9-]{36}$/i.test(id)))return new Response('Invalid',{status:400});const c=await archive(),r=await c.rpc('exam_image_asset',{p_assessment:a,p_attempt:attempt,p_question:question}).maybeSingle();if(r.error||!r.data)return new Response('Not found',{status:404});const url=await temporaryCourseAsset(c,r.data as {provider:string;bucket:string;object_path:string;mime_type:string},300);return url?new Response(null,{status:307,headers:{Location:url,'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer'}}):new Response('Unavailable',{status:503});}

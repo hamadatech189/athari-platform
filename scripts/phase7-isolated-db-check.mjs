@@ -137,4 +137,7 @@ assert.equal((await db.query('select count(*)::int n from public.education_email
 await db.query("insert into public.site_settings values('education_defaults',$1::jsonb,true)",[JSON.stringify({email_enabled:true})]);
 await db.query("insert into public.user_notifications(user_id,event_key,notification_type,title,body,href) values($1,'certificate:test2:issued','certificate','Test','','/account')",[ids.student]);
 assert.equal((await db.query('select count(*)::int n from public.education_email_outbox')).rows[0].n,1);
-console.log('PASS: scoped directory, exact aggregates, audited member status, certificate reissue, admin alerts and deduplicated educational notifications.');await db.close();
+console.log('PASS: scoped directory, exact aggregates, audited member status, certificate reissue, admin alerts and deduplicated educational notifications.');if(process.env.ATHARI_PRO_TEST==='1'){
+ const {runEducationProTests}=await import('./education-pro-isolated-check.mjs');await runEducationProTests(db,role,ids);
+}
+await db.close();

@@ -3,7 +3,7 @@ import {publicMetadata} from '../lib/seo';
 import Link from 'next/link';
 import {ScholarPortrait} from './scholar-portrait';
 import {SITE_NAME} from '@athari/shared';
-import {BookOpen,Headphones,ScrollText,MessageCircleQuestion,UserRound,ArrowUpLeft} from 'lucide-react';
+import {BookOpen,Headphones,ScrollText,MessageCircleQuestion,UserRound,ArrowUpLeft,GraduationCap,ClipboardCheck} from 'lucide-react';
 import {Header,Footer} from './site-chrome';
 import {Cards} from './archive-ui';
 import {SearchBox} from './search-box';
@@ -11,7 +11,7 @@ import {cardMedia} from '../lib/experience';
 import {archive,list} from '../lib/archive';
 import {PUBLIC_MAIN_LINKS,HOME_CONTENT_GROUPS} from '../lib/navigation';
 import {T} from './components/language-ui';
-const sectionIcons={'/about':UserRound,'/books':BookOpen,'/lessons':Headphones,'/clips':ScrollText,'/fatwas':MessageCircleQuestion};
+const sectionIcons={'/about':UserRound,'/books':BookOpen,'/lessons':Headphones,'/clips':ScrollText,'/fatwas':MessageCircleQuestion,'/courses':GraduationCap,'/exams':ClipboardCheck};
 export const dynamic="force-dynamic";
 export async function generateMetadata(){const b=await identity();return publicMetadata('/',b.name,b.description);}
 export default async function Home(){
@@ -19,7 +19,7 @@ export default async function Home(){
  const [branding,settings,scholar]=await Promise.all([identityArt(),db.from('site_settings').select('value').eq('key','homepage_sections').eq('is_public',true).maybeSingle(),scholarProfileArt()]);
  const configured:unknown=settings.data?.value;
  const keys=Array.isArray(configured)?new Set(configured.filter((key):key is string=>typeof key==='string')):null;
- // Admin preferences govern which material previews appear, but never change the five main sections.
+ // Admin preferences govern which material previews appear, but never change the approved main sections.
  const groups=await Promise.all(HOME_CONTENT_GROUPS.map(async group=>{
    const sources=await Promise.all(group.kinds.filter(source=>!keys||keys.has(source.key)).map(source=>list(source.kind,{},3)));
    const rows=sources.flatMap(source=>source.rows).sort((a,b)=>(b.published_at??'').localeCompare(a.published_at??'')).slice(0,3);
@@ -71,7 +71,7 @@ export default async function Home(){
 
       <section className="heritage-section-intro"><span className="eyebrow">تَصَفَّحِ التُّرَاثَ</span><h2>أبواب المعرفة</h2><p>انتقل إلى القسم الذي تبحث عنه، من التعريف بالشيخ إلى مؤلفاته ودروسه وفتاواه.</p></section>
       <nav id="sections" className="ath-home-shortcuts" aria-label="أقسام التراث العلمي">
-        {PUBLIC_MAIN_LINKS.map((section,i)=>{const Icon=sectionIcons[section.href];return <Link key={section.href} href={section.href}><span className="heritage-shortcut-icon"><Icon size={27} strokeWidth={1.5} aria-hidden="true"/></span><span className="heritage-shortcut-copy"><small>٠{['١','٢','٣','٤','٥'][i]}</small><strong>{section.label}</strong><span>{section.description}</span></span><ArrowUpLeft className="heritage-shortcut-arrow" size={18} aria-hidden="true"/></Link>})}
+        {PUBLIC_MAIN_LINKS.map((section,i)=>{const Icon=sectionIcons[section.href];return <Link key={section.href} href={section.href}><span className="heritage-shortcut-icon"><Icon size={27} strokeWidth={1.5} aria-hidden="true"/></span><span className="heritage-shortcut-copy"><small>{(i+1).toLocaleString('ar-EG',{minimumIntegerDigits:2})}</small><strong>{section.label}</strong><span>{section.description}</span></span><ArrowUpLeft className="heritage-shortcut-arrow" size={18} aria-hidden="true"/></Link>})}
       </nav>
 
       {(

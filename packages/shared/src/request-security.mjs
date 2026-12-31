@@ -48,7 +48,7 @@ export function consumeSensitiveRequest(key,now=Date.now(),limit=12,windowMs=600
  buckets.set(digest,{count:1,until:now+windowMs});return true;
 }
 
-const publicRoots=new Set(['about','account','achievements','ask-fatwa','audio','auth','articles','books','clips','contact','copyright','courses','fatwas','forgot-password','lessons','library','live','login','notifications','privacy','register','reset-password','search','series','tasbeeh','terms','transcripts','verify-certificate','video','api','icon.png','robots.txt','sitemap.xml','manifest.webmanifest','offline.html','athari-sw.js','offline-library.js','sw.js','.well-known','_next']);
+const publicRoots=new Set(['about','account','achievements','ask-fatwa','audio','auth','articles','books','clips','contact','copyright','courses','exams','fatwas','forgot-password','lessons','library','live','login','notifications','privacy','register','reset-password','search','series','tasbeeh','terms','transcripts','verify-certificate','video','api','icon.png','robots.txt','sitemap.xml','manifest.webmanifest','offline.html','athari-sw.js','offline-library.js','sw.js','.well-known','_next']);
 export function knownPublicPath(path){return path==='/'||publicRoots.has(path.split('/')[1]);}
 export function errorDocument(code){
  const title=code===404?'الصفحة غير موجودة':code===403?'الوصول مرفوض':'تعذر إتمام الطلب';

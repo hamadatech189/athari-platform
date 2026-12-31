@@ -16,7 +16,8 @@
     "./overlay": "./src/overlay.tsx",
     "./request-security": "./src/request-security.mjs",
     "./heritage-edition.css": "./src/heritage-edition.css",
-    "./edition-status": "./src/edition-status.tsx"
+    "./edition-status": "./src/edition-status.tsx",
+    "./cairo-time": "./src/cairo-time.mjs"
   },
   "peerDependencies": {
     "react": "^19.2.0"
