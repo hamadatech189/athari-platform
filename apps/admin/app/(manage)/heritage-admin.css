@@ -1,0 +1,64 @@
+/* A real workspace: anchored sidebar, clear hierarchy, visible actions and unified Arabic UI. */
+.phase2-admin-shell.manage-shell{max-width:none;width:100%;gap:0 24px;padding:0 24px 24px;grid-template-columns:258px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100dvh;background:var(--bg)}
+.phase2-admin-shell[data-collapsed=true]{grid-template-columns:minmax(0,1fr)}
+.phase2-admin-toolbar{margin-inline:-24px;padding:12px 24px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--surface);min-height:78px;box-shadow:0 5px 20px #13291f09}
+.phase2-admin-toolbar-title small{font-size:11px;color:var(--muted)}
+.phase2-admin-toolbar-title strong{font-size:19px;font-weight:700}
+.phase2-admin-shell .phase2-admin-sidebar.manage-nav{margin-top:19px;top:96px;max-height:calc(100dvh - 112px);border-radius:6px 6px 17px 17px;background:linear-gradient(160deg,#082c29,#103e35 65%,#193d32);color:#f8f5ea;box-shadow:0 14px 45px #082c2922;border:1px solid #d8b87855;padding:15px 12px;gap:13px;overflow:auto;scrollbar-width:thin;scrollbar-color:#d8b87870 transparent}
+.phase2-admin-sidebar .manage-brand{padding:4px 0 14px;gap:9px}
+.phase2-admin-sidebar .manage-brand strong{font-family:"Noto Naskh Arabic",serif;font-size:19px;line-height:1.45;color:#f7e3b4;white-space:normal;font-weight:700}
+.phase2-admin-sidebar .manage-brand small{font-size:11px;color:#d8dfd5}
+.phase2-admin-sidebar .manage-brand-mark{color:#f1d69c;background:#d8b87814;border:1px solid #d8b87888;border-radius:24px 24px 5px 5px;font-family:"Noto Naskh Arabic",serif;font-size:31px;min-width:42px;flex-shrink:0}
+.phase2-admin-sidebar .manage-nav-search{background:#ffffff0b;border-color:#d8b87850}
+.phase2-admin-sidebar .manage-nav-search input{color:#fff;min-width:0}
+.phase2-admin-sidebar .manage-nav-search input::placeholder{color:#d5dfd6}
+.phase2-admin-sidebar .manage-group-list{gap:3px;margin:5px 0}
+.phase2-admin-sidebar .manage-nav-group{padding-block:3px;border-bottom:1px solid #ffffff12}
+.phase2-admin-sidebar .manage-nav-group-title{background:transparent!important;border:0!important;color:#f0d6a0!important;padding:8px 9px;font-size:12px;min-height:38px;box-shadow:none;letter-spacing:.01em}
+.manage-nav-group-title .nav-chevron{transition:transform .2s}.manage-nav-group-title .nav-chevron.is-open{transform:rotate(180deg)}
+.phase2-admin-sidebar .manage-nav-group-links{margin:0;padding:0 1px 5px;gap:3px}
+.phase2-admin-sidebar .manage-nav-group-links a{min-height:40px;padding:8px 10px;gap:9px;color:#eff6f0;border:1px solid transparent;border-radius:6px;font-size:13px;font-weight:500}
+.phase2-admin-sidebar .manage-nav-symbol{color:inherit;background:transparent;display:grid;place-items:center;width:22px;height:24px;flex:none}
+.phase2-admin-sidebar .manage-nav-group-links a.is-active{background:#f1dfb5;color:#153d31;border:1px solid #f1dfb5;border-inline-start:4px solid #ba9350}
+.phase2-admin-sidebar .manage-nav-group-links a:hover:not(.is-active){background:#ffffff12;border-color:#d8b87855}
+.phase2-admin-shell .phase2-admin-content.manage-main{padding-top:19px;min-width:0}
+.phase2-admin-content>.ath-ui-breadcrumbs{font-size:12px;margin-bottom:16px}
+.phase2-admin-shell .manage-main h1{font-family:"IBM Plex Sans Arabic",sans-serif;font-weight:700;font-size:clamp(25px,3vw,37px);letter-spacing:0}
+.edition-admin-intro{position:relative;isolation:isolate;overflow:hidden;border:1px solid #d8b87870;border-radius:5px 5px 20px 20px;background:linear-gradient(135deg,#0a2926,#16483d);color:#f8f3e5;padding:clamp(23px,3vw,40px);box-shadow:0 14px 34px #0b30201c;margin-bottom:22px}
+.edition-admin-intro::after{content:"۞";font-family:"Noto Naskh Arabic",serif;font-size:clamp(130px,17vw,230px);line-height:1;position:absolute;inset-inline-end:6%;top:50%;transform:translateY(-50%);opacity:.11;color:#e5c17d;z-index:-1}
+.edition-admin-intro .eyebrow{color:#edd29a}
+.phase2-admin-shell .manage-main .edition-admin-intro h1{color:#fff9ed;font-family:"Noto Naskh Arabic",serif;font-size:clamp(35px,4vw,52px);line-height:1.4}
+.edition-admin-intro p{color:#e1eee4;max-width:54ch}
+.phase2-admin-shell .manage-main .edition-admin-intro .m-actions>a{color:#fff8e7}
+.phase2-admin-shell .manage-main .edition-admin-intro .m-btn{background:#efd6a1;color:#143529;border-color:#efd6a1;text-decoration:none}
+.heritage-admin-quick{margin-block:20px 27px}
+.heritage-admin-section-title{display:flex;flex-wrap:wrap;column-gap:15px;align-items:baseline;justify-content:space-between}
+.heritage-admin-section-title .eyebrow{order:2}
+.heritage-admin-quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.heritage-admin-quick-grid>a{display:flex;align-items:center;min-width:0;gap:10px;background:var(--surface);border:1px solid var(--line);border-inline-start:3px solid var(--gold);border-radius:8px;padding:16px 12px;min-height:87px;text-decoration:none!important;box-shadow:0 4px 20px #0c2f1909;transition:transform .2s,box-shadow .2s,border-color .2s}
+.heritage-admin-quick-grid>a:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:var(--shadow-soft)}
+.heritage-admin-quick-grid>a>span:nth-child(2){min-width:0;flex:1;display:grid;gap:3px}
+.heritage-admin-quick-grid strong{font-size:14px;line-height:1.5;color:var(--text)}
+.heritage-admin-quick-grid small{color:var(--muted);font-size:11px;line-height:1.6}
+.heritage-admin-quick-icon{display:grid;place-items:center;flex:none;width:43px;height:43px;background:var(--accent-soft);color:var(--accent-text);border:1px solid var(--line);border-radius:22px 22px 5px 5px}
+.heritage-admin-arrow{flex:none;color:var(--accent-text)}
+.phase2-admin-shell .manage-main :is(.m-card,.m-stat){border-radius:8px 8px 17px 17px}
+.phase2-admin-shell .manage-main .m-stat{border-block-start:2px solid var(--gold);padding:17px;min-width:0}
+.phase2-admin-shell .manage-main .m-stat strong{font-size:clamp(23px,3vw,37px);font-variant-numeric:tabular-nums;line-height:1.3;margin-top:5px}
+.edition-dashboard-group{box-shadow:0 6px 24px #13291f07!important}
+.phase2-admin-shell .m-form{gap:16px}
+.phase2-admin-shell .m-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-family:inherit;min-height:44px;border-radius:7px}
+.phase2-admin-shell .m-table th{font-size:13px}
+.phase2-admin-shell .m-table td{font-size:14px}
+.phase2-admin-shell .manage-main :is(.m-btn,button[type=submit]){border-radius:7px;font-weight:650;min-height:43px}
+.heritage-announcement-preview{border-radius:5px;display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:13px!important}
+.heritage-announcement-preview>span{border-inline-end:1px solid currentColor;padding-inline-end:10px}
+@media(max-width:1100px){.heritage-admin-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.phase2-admin-shell.manage-shell{grid-template-columns:230px minmax(0,1fr);gap:0 16px;padding-inline:16px}.phase2-admin-toolbar{margin-inline:-16px;padding-inline:16px}}
+@media(max-width:900px){.phase2-admin-shell.manage-shell,.phase2-admin-shell[data-collapsed=true]{grid-template-columns:minmax(0,1fr);padding:0 12px 16px;gap:0}.phase2-admin-toolbar{margin-inline:-12px;padding-inline:12px;min-height:65px}.phase2-admin-shell .phase2-admin-sidebar.manage-nav{margin:0;top:0;max-height:100dvh;border-radius:0;width:min(345px,calc(100% - 20px));padding:15px}.phase2-admin-shell .phase2-admin-content.manage-main{padding-top:12px}.edition-admin-intro{padding:20px}.heritage-admin-quick-grid>a{padding:12px 8px;min-height:75px}.heritage-admin-quick-icon{width:34px;height:34px}.heritage-admin-quick-icon svg{width:20px}.heritage-admin-arrow{display:none}.heritage-admin-quick-grid small{font-size:10px}.heritage-admin-quick-grid strong{font-size:13px}}
+@media(max-width:460px){.phase2-admin-toolbar{display:grid;grid-template-columns:44px minmax(0,1fr);padding:7px 12px}.heritage-admin-quick-grid{gap:7px}.heritage-admin-quick-icon{width:30px;height:30px}.heritage-admin-quick-grid>a{gap:6px}.phase2-admin-shell .manage-main .m-stat{padding:13px}.edition-admin-intro::after{font-size:145px}}
+@media(prefers-reduced-motion:reduce){.heritage-admin-quick-grid>a,.nav-chevron{transition:none;transform:none}}
+
+/* Override old generic navigation button styling and preserve contrast. */
+.phase2-admin-sidebar .manage-nav-group-title{display:flex!important;align-items:center;justify-content:space-between;text-align:start}
+.phase2-admin-shell .manage-main .edition-admin-intro .m-actions>a.m-btn{background:#efd6a1!important;color:#173328!important;border-color:#efd6a1!important}
+.phase2-admin-shell .manage-main .heritage-admin-quick-grid>a{border-inline-start:3px solid var(--gold)}

@@ -10,7 +10,7 @@ export function AuthFrame({title,subtitle,children,variant="form"}:{title:string
   <div className={`auth-card auth-compact-card${variant==="account"?" edition-account-card":""}`}>
    {variant==="form"&&<aside className="edition-auth-aside" aria-hidden="true">
     <span className="edition-auth-monogram">۞</span>
-    <span className="edition-auth-kicker">تراث الشيخ إمام بن علي الأثري</span>
+    <span className="edition-auth-kicker">مَنَصَّةُ تُرَاثِ الشَّيْخِ إِمَامِ بْنِ عَلِيٍّ الأَثَرِيِّ</span>
     <strong>العلم أمانة<br/>والأثر باقٍ</strong>
     <span className="edition-auth-rule"/>
     <p>منصة لحفظ التراث العلمي والدعوي ونشره.</p>

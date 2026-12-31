@@ -1,4 +1,5 @@
-import { AlertCircle, Mail } from 'lucide-react';
+import { AlertCircle, Mail, KeyRound } from 'lucide-react';
+import Link from 'next/link';
 import { AuthFrame } from '../auth-frame';
 import { PasswordField } from '../password-field';
 import { AdminSubmitButton } from '../auth-submit';
@@ -39,6 +40,7 @@ export default async function Page({
         <PasswordField />
         <AdminSubmitButton />
       </form>
+      <div className="admin-auth-recovery"><KeyRound size={18} aria-hidden="true"/><div><Link href="https://imam-alathri.cc/forgot-password?from=admin">نسيت كلمة المرور؟</Link><p>استعدها عبر بريد حسابك المسجّل. إذا كان حسابك الإداري باسم مستخدم فقط، تواصل مع مالك المنصة. التحقق الثنائي يبقى مطلوبًا بعد الاستعادة.</p></div></div>
     </AuthFrame>
   );
 }

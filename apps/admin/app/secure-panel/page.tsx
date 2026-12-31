@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import {Library,Users,Megaphone,GraduationCap,ShieldCheck,Settings,ArrowUpLeft} from 'lucide-react';
 import Layout from '../(manage)/layout';
 import {requirePermission,can} from '../../lib/access';
 import {checked,kinds} from '../../lib/manage';
@@ -31,8 +32,17 @@ export default async function Page(){
  const stats:[string,number][]=[...counts];
  if(series!==null)stats.unshift(['السلاسل العلمية',series]);
  if(member!==null)stats.push(['المستخدمون المسجلون',member]);
+ const quickLinks=[
+  {href:"/content",label:"إدارة المحتوى",description:"المواد العلمية والنشر",permission:"content.view_all",icon:Library},
+  {href:"/users",label:"المستخدمون",description:"الحسابات والأدوار",permission:"users.view",icon:Users},
+  {href:"/announcements",label:"الشريط الإعلاني",description:"الحملات والتنبيهات",permission:"announcements.manage",icon:Megaphone},
+  {href:"/courses",label:"التعليم",description:"الدورات والطلاب",permission:"courses.manage",icon:GraduationCap},
+  {href:"/administrators",label:"المشرفون",description:"الإدارة والصلاحيات",permission:"admins.manage",icon:ShieldCheck},
+  {href:"/operations",label:"الهوية والمظهر",description:"الصور والألوان وإعدادات الموقع",permission:null,icon:Settings},
+ ].filter(x=>x.permission?can(identity,x.permission):role==="OWNER");
  return <Layout>
   <header className="edition-admin-intro"><span className="eyebrow">مركز إدارة التراث</span><h1>لوحة المعلومات</h1><p>{role==='OWNER'?'نظرة على إحصائيات المنصة الحالية من قاعدة البيانات.':'إحصائيات الأقسام التي تملك صلاحية إدارتها.'}</p><div className="m-actions">{allowedKinds[0]&&<Link className="m-btn" href={`/content/new?kind=${allowedKinds[0]}`}>إضافة مادة جديدة</Link>}{can(identity,'users.view')&&<Link href="/users">إدارة المستخدمين ←</Link>}</div></header>
+  {quickLinks.length>0&&<section className="heritage-admin-quick"><div className="heritage-admin-section-title"><span className="eyebrow">مَسَاحَةُ العَمَلِ</span><h2>الوصول السريع</h2></div><div className="heritage-admin-quick-grid">{quickLinks.map(({icon:Icon,...item})=><Link href={item.href} key={item.href}><span className="heritage-admin-quick-icon"><Icon size={24} strokeWidth={1.6}/></span><span><strong>{item.label}</strong><small>{item.description}</small></span><ArrowUpLeft size={17} className="heritage-admin-arrow"/></Link>)}</div></section>}
   {stateCounts.length>0&&<section className="m-card edition-dashboard-group"><h2>حالات النشر</h2><div className="m-grid">{statesLabels.map((label,i)=><div className="m-stat" key={label}>{label}<strong>{stateCounts[i].toLocaleString('ar-EG')}</strong></div>)}</div></section>}
   {stats.length>0&&<section className="m-card edition-dashboard-group"><h2>مؤشرات الأرشيف والحسابات</h2><div className="m-grid">{stats.map(([label,n])=><div className="m-stat" key={label}>{label}<strong>{n.toLocaleString('ar-EG')}</strong></div>)}</div></section>}
   <EducationOverview identity={identity}/>

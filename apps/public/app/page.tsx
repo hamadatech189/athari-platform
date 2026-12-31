@@ -1,7 +1,9 @@
 import {identityArt,identity,scholarProfileArt} from '../lib/identity';
 import {publicMetadata} from '../lib/seo';
 import Link from 'next/link';
-import Image from 'next/image';
+import {ScholarPortrait} from './scholar-portrait';
+import {SITE_NAME} from '@athari/shared';
+import {BookOpen,Headphones,ScrollText,MessageCircleQuestion,UserRound,ArrowUpLeft} from 'lucide-react';
 import {Header,Footer} from './site-chrome';
 import {Cards} from './archive-ui';
 import {SearchBox} from './search-box';
@@ -9,6 +11,7 @@ import {cardMedia} from '../lib/experience';
 import {archive,list} from '../lib/archive';
 import {PUBLIC_MAIN_LINKS,HOME_CONTENT_GROUPS} from '../lib/navigation';
 import {T} from './components/language-ui';
+const sectionIcons={'/about':UserRound,'/books':BookOpen,'/lessons':Headphones,'/clips':ScrollText,'/fatwas':MessageCircleQuestion};
 export const dynamic="force-dynamic";
 export async function generateMetadata(){const b=await identity();return publicMetadata('/',b.name,b.description);}
 export default async function Home(){
@@ -32,7 +35,8 @@ export default async function Home(){
           <span className="eyebrow ath-home-eyebrow">
             <T ar="منارة علمية لحفظ التراث ونشره" en="A scholarly home for preserving and sharing heritage" />
           </span>
-          <h1 id="ath-home-title">{branding.name}</h1>
+          <h1 id="ath-home-title">{branding.name===SITE_NAME ? <><span className="heritage-title-prefix">مَنَصَّةُ تُرَاثِ الشَّيْخِ</span><span className="heritage-title-name">إِمَامِ بْنِ عَلِيٍّ الأَثَرِيِّ</span></> : branding.name}</h1>
+          <div className="heritage-divider" aria-hidden="true"><span/>✦<span/></div>
           <p>
             <T
               ar={branding.description}
@@ -55,25 +59,24 @@ export default async function Home(){
         </div>
         <div className="ath-home-portrait-wrap">
           <div className="ath-home-portrait">
-            <Image src={branding.hero||"/sheikh-imam-home.webp"} unoptimized={Boolean(branding.hero)} alt="صورة الشيخ إمام بن علي الأثري" fill
-              sizes="(max-width: 600px) 260px, (max-width: 1024px) 350px, 390px"
-              priority className="ath-home-portrait-image"/>
+            <ScholarPortrait src={scholar.portrait||branding.hero||"/sheikh-imam-home.webp"} alt="صورة الشيخ إمام بن علي الأثري" priority className="ath-home-portrait-image"/>
           </div>
           <div className="ath-home-portrait-caption">
-            <span>التراث العلمي والدعوي</span>
-            <strong>علمٌ يُحفظ، وأثرٌ يُنشر</strong>
+            <span>التَّرَاثُ العِلْمِيُّ وَالدَّعَوِيُّ</span>
+            <strong>عِلْمٌ يُحْفَظُ، وَأَثَرٌ يُنْشَرُ</strong>
           </div>
           <span className="ath-home-ornament" aria-hidden="true">۞</span>
         </div>
       </section>
 
+      <section className="heritage-section-intro"><span className="eyebrow">تَصَفَّحِ التُّرَاثَ</span><h2>أبواب المعرفة</h2><p>انتقل إلى القسم الذي تبحث عنه، من التعريف بالشيخ إلى مؤلفاته ودروسه وفتاواه.</p></section>
       <nav id="sections" className="ath-home-shortcuts" aria-label="أقسام التراث العلمي">
-        {PUBLIC_MAIN_LINKS.map(section=><Link key={section.href} href={section.href}><span aria-hidden="true">{section.symbol}</span><span>{section.label}</span></Link>)}
+        {PUBLIC_MAIN_LINKS.map((section,i)=>{const Icon=sectionIcons[section.href];return <Link key={section.href} href={section.href}><span className="heritage-shortcut-icon"><Icon size={27} strokeWidth={1.5} aria-hidden="true"/></span><span className="heritage-shortcut-copy"><small>٠{['١','٢','٣','٤','٥'][i]}</small><strong>{section.label}</strong><span>{section.description}</span></span><ArrowUpLeft className="heritage-shortcut-arrow" size={18} aria-hidden="true"/></Link>})}
       </nav>
 
       {(
         <section className="home-scholar section-block" aria-labelledby="home-scholar-title"><div className="home-scholar-crest" aria-hidden="true">۞</div>
-          <div className="home-scholar-photo"><Image src={scholar.portrait||"/sheikh-imam-home.webp"} unoptimized={Boolean(scholar.portrait)} alt="الشيخ إمام بن علي الأثري" fill sizes="(max-width:640px) 240px, 320px" className="home-scholar-img"/></div>
+          <div className="home-scholar-photo"><ScholarPortrait src={scholar.portrait||"/sheikh-imam-home.webp"} alt="الشيخ إمام بن علي الأثري" className="home-scholar-img"/></div>
           <div>
             {scholar.title && <span className="eyebrow">{scholar.title}</span>}
             <h2 id="home-scholar-title">{scholar.name}</h2>

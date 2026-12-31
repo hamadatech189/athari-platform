@@ -2,15 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-test('public drawer and announcements mount outside the sticky header and restore scrolling',()=>{
- for(const file of ['site-drawer','announcement-spotlight']){
+test('public drawer mounts outside the sticky header; inline announcements never lock scrolling',()=>{
+ for(const file of ['site-drawer']){
   const src=read('apps/public/app/'+file+'.tsx');
   assert.match(src,/createPortal/);
   assert.match(src,/document\.body/);
   assert.match(src,/useModalFocus/);
  }
  const shared=read('packages/shared/src/overlay.tsx');
- assert.match(shared,/lockPageScroll/);assert.match(read('apps/public/app/announcement-spotlight.tsx'),/mode-card/);assert.match(shared,/saved\.body/);assert.match(shared,/e\.key==='Escape'/);
+ assert.match(shared,/lockPageScroll/);assert.doesNotMatch(read('apps/public/app/announcement-spotlight.tsx'),/useModalFocus|createPortal/);assert.match(shared,/saved\.body/);assert.match(shared,/e\.key==='Escape'/);
 });
 test('notification popovers are viewport-clamped in both applications',()=>{
  for(const file of ['apps/public/app/notification-bell.tsx','apps/admin/app/(manage)/admin-alert-bell.tsx'])assert.match(read(file),/FloatingPopover/);

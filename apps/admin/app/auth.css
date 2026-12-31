@@ -77,3 +77,5 @@
 .admin-mfa-qr{display:block;justify-self:center;max-width:100%;height:auto;aspect-ratio:1;padding:12px;background:#fff;border:1px solid var(--line);border-radius:14px}
 .admin-mfa-enrollment .auth-secret{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-alt);font-family:monospace;font-size:1rem;text-align:center}
 .admin-mfa-warning{font-size:.85rem;color:var(--muted);border-inline-start:3px solid var(--gold);padding-inline-start:10px}
+
+.admin-auth-recovery{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-subtle);color:var(--muted);font-size:12px;line-height:1.7}.admin-auth-recovery svg{flex:none;color:var(--accent-text);margin-top:3px}.admin-auth-recovery a{font-weight:700;color:var(--accent-text);text-decoration:underline;text-underline-offset:3px}.admin-auth-recovery p{margin:3px 0 0}

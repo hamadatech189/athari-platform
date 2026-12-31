@@ -5,6 +5,7 @@ import type { ReactNode, CSSProperties } from 'react';
 import { SITE_NAME } from '@athari/shared';
 import './globals.css';
 import '@athari/shared/heritage-edition.css';
+import './heritage-v3.css';
 import {MotionPage} from './motion';
 import {ExperienceProvider} from './experience-client';
 import {visualTheme} from '../lib/identity';

@@ -9,7 +9,7 @@ export function AuthFrame({title,children}:{title:string;children:ReactNode}){
   <div className="admin-auth-card admin-auth-compact-card">
    <aside className="edition-auth-aside" aria-hidden="true">
     <span className="edition-auth-monogram">۞</span>
-    <span className="edition-auth-kicker">تراث الشيخ إمام بن علي الأثري</span>
+    <span className="edition-auth-kicker">مَنَصَّةُ تُرَاثِ الشَّيْخِ إِمَامِ بْنِ عَلِيٍّ الأَثَرِيِّ</span>
     <strong>مساحة إدارة<br/>موثوقة ومنظمة</strong>
     <span className="edition-auth-rule"/>
     <p>للمسؤولين المعتمدين فقط.</p>

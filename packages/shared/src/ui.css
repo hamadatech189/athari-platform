@@ -1,3 +1,5 @@
+@import '@fontsource/noto-naskh-arabic/400.css';
+@import '@fontsource/noto-naskh-arabic/700.css';
 @import '@fontsource/ibm-plex-sans-arabic/400.css';
 @import '@fontsource/ibm-plex-sans-arabic/500.css';
 @import '@fontsource/ibm-plex-sans-arabic/600.css';
@@ -36,3 +38,5 @@
 .ath-ui-dialog header>button{flex:none;min-width:44px;min-height:44px}
 .ath-ui-dialog-actions>*{min-height:44px;max-width:100%}
 @media(max-width:480px){.ath-ui-dialog>section{padding:16px}.ath-ui-dialog-actions>*{flex:1 1 112px}.ath-ui-search{flex-wrap:wrap}.ath-ui-search input{flex:1 1 150px}.ath-ui-search button{flex:none}.ath-ui-tabs a{min-height:44px;display:flex;align-items:center}.ath-ui-card{padding:var(--space-4)}}
+
+/* Embedded Arabic typefaces: no external font requests or platform dependency. */

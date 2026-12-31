@@ -5,6 +5,7 @@ import {ThemeToggle} from '@athari/shared/theme-toggle';
 import {AdminShell} from './admin-shell';
 import {AdminAlertBell} from './admin-alert-bell';
 import './manage.css';
+import './heritage-admin.css';
 
 export default async function Layout({children}:{children:ReactNode}){
  const identity=await requireAdmin();
@@ -36,14 +37,14 @@ export default async function Layout({children}:{children:ReactNode}){
    ['/certificates','الشهادات','certificates.manage'],
   ]],
   ['المستخدمون والتقارير',[
-   ['/users','إدارة الطلاب','users.view'],
+   ['/users','إدارة المستخدمين','users.view'],
    ['/member-settings','العضويات والتسجيل','users.view'],
    ['/rewards-settings','التحفيز والتحديات','users.view'],
    ['/reports','التقارير والتحليلات','users.view'],
   ]],
   ['التواصل والنشر',[
    ['/admin-notifications','إشعارات الإدارة'],
-   ['/announcements','إعلانات ورسائل المنصة','announcements.manage'],
+   ['/announcements','الشريط الإعلاني والإعلانات','announcements.manage'],
    ['/push-broadcast','إشعارات المتصفح','notifications.manage'],
    ['/fatwa-inbox','صندوق أسئلة الفتاوى','fatwa_inbox.manage'],
    ['/community','التعليقات والبلاغات','community.manage'],
@@ -54,12 +55,12 @@ export default async function Layout({children}:{children:ReactNode}){
    ['/roles','الأدوار والصلاحيات','roles.manage'],
    ['/audit-logs','سجل العمليات','audit.view'],
    ['/settings','إعدادات العرض','settings.manage'],
-   ...(role==='OWNER'?[['/operations','التشغيل والصيانة'] as [string,string],['/education-settings','إعدادات التعليم'] as [string,string]]:[]),
+   ...(role==='OWNER'?[['/operations','الهوية والمظهر والصيانة'] as [string,string],['/education-settings','إعدادات التعليم'] as [string,string]]:[]),
   ]],
  ];
  const navigation=groups.map(([title,items])=>({title,items:items.filter(([, ,permission])=>!permission||can(identity,permission))})).filter(group=>group.items.length>0);
  return <AdminShell navigation={navigation}
-  brand={<div className="manage-brand"><span className="manage-brand-mark" aria-hidden="true">أ</span><div><strong>تراث الشيخ إمام بن علي الأثري</strong><small>مركز إدارة المنصة</small></div></div>}
+  brand={<div className="manage-brand"><span className="manage-brand-mark" aria-hidden="true">۞</span><div><strong>تُرَاثُ الشَّيْخِ إِمَامِ بْنِ عَلِيٍّ الأَثَرِيِّ</strong><small>مركز إدارة المنصة</small></div></div>}
   account={<div className="manage-user"><span className="manage-user-avatar" aria-hidden="true">{(user.email??"م").slice(0,1).toUpperCase()}</span><div><strong>{roleName}</strong><small dir="ltr">{user.email}</small></div></div>}
   theme={<ThemeToggle/>}
   notifications={<AdminAlertBell identity={identity}/>}

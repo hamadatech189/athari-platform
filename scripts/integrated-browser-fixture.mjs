@@ -24,6 +24,10 @@ function token(email,u){
 }
 const identify=req=>{try{const raw=(req.headers.authorization??'').replace(/^Bearer /,'');const [h,p,s]=raw.split('.');if(s!==hash(h+'.'+p))return null;const c=JSON.parse(Buffer.from(p,'base64url'));return byId(c.sub)??null;}catch{return null;}};
 const settings={site_identity:{maintenance:false},homepage_sections:['books','audio','video','fatwas','series','clips','transcripts','articles'],registration_settings:{enabled:true,allow_social:false}};
+const announcements=[
+ {id:uid(60),title:'إعلان اختباري من إدارة المنصة',body:'هذا نص اختباري طويل للتحقق من الشريط المتحرك وإمكانية الإيقاف والتنقل.',target_url:'/books',background_color:'#123d34',text_color:'#fffaf0',is_active:true,display_order:0,starts_at:null,ends_at:null},
+ {id:uid(61),title:'رسالة اختبارية ثانية',body:'تجربة إعلان آخر',target_url:'/lessons',background_color:'#274053',text_color:'#fffaf0',is_active:true,display_order:1,starts_at:null,ends_at:null}
+];
 const read=async req=>{let body='';for await(const x of req){body+=x;if(body.length>100000)throw Error('Fixture input too large');}try{return JSON.parse(body||'{}')}catch{return {}}};
 const people=[...users.entries()].map(([email,u])=>({id:u.id,email,display_name:u.name,role_name:u.owner?'مالك المنصة':null,role_slug:u.owner?'owner':null,role_id:null,active:u.owner?true:null,account_suspended:false,confirmed:true,last_sign_in_at:today,created_at:today}));
 http.createServer(async(req,res)=>{
@@ -35,6 +39,7 @@ http.createServer(async(req,res)=>{
  try{
  if(route==='/auth/v1/token'&&method==='POST'){const b=await read(req),member=users.get(b.email);return member&&b.password===pwd?send(200,token(b.email,member)):send(400,{code:'invalid_credentials',msg:'Invalid credentials'});}
  if(route==='/auth/v1/user')return actor?send(200,shape(...actor)):send(401,{code:'session_not_found',msg:'No test session'});
+ if(route==='/auth/v1/recover'&&method==='POST'){const b=await read(req);if(typeof b.email!=='string'||!b.email.endsWith('@example.test'))return send(400,{msg:'Fixture only'});return send(200,{});}
  if(route==='/auth/v1/logout')return send(204,null);
  if(route==='/auth/v1/signup'&&method==='POST'){const b=await read(req);if(typeof b.email!=='string'||!b.email.endsWith('@example.test'))return send(400,{msg:'Fixture only'});return send(200,shape(b.email,{id:uid(9),name:'تسجيل اختباري'}));}
  if(route.startsWith('/auth/'))return send(401,{code:'session_not_found',msg:'No test session'});
@@ -50,10 +55,17 @@ http.createServer(async(req,res)=>{
   if(name==='admin_my_permissions')return send(200,isOwner?['*']:[]);
   if(name==='admin_user_directory')return isOwner?send(200,people.filter(p=>!b.p_user||p.id===b.p_user).filter(p=>!b.p_query||p.email.includes(b.p_query)||p.display_name.includes(b.p_query)).slice(0,41)):send(403,{code:'42501',message:'Access denied'});
   if(name==='admin_roles_catalog')return isOwner?send(200,[{id:uid(12),slug:'moderator',name:'مشرف',active:true,assignable:true,permissions:['content.review']} ]):send(403,{code:'42501'});
+  if(name==='active_announcements')return send(200,announcements.filter(a=>a.is_active).sort((a,b)=>a.display_order-b.display_order));
   if(name==='record_engagement'||name==='record_member_login')return send(200,null);
   if(name==='admin_unread_notifications')return send(200,0);
   if(isOwner&&['admin_education_overview','admin_education_summary','admin_platform_summary'].includes(name))return send(200,{});
   return send(200,[]);
+ }
+ if(route==='/rest/v1/announcements'){
+  if(!isOwner)return send(403,{code:'42501'});
+  if(method==='GET')return send(200,announcements);
+  if(method==='POST'){const b=await read(req);announcements.push({...b,id:uid(80+announcements.length)});return send(201,[]);}
+  if(method==='PATCH'){const b=await read(req);const id=(url.searchParams.get('id')??'').replace(/^eq\./,'');const row=announcements.find(a=>a.id===id);if(row)Object.assign(row,b);return send(200,[]);}
  }
  if(route.startsWith('/rest/v1/')&&['GET','HEAD'].includes(method))return send(200,[]);
  return send(403,{message:'Fixture refuses writes'});

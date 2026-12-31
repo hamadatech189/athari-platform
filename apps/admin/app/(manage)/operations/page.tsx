@@ -26,5 +26,5 @@ export default async function Page({searchParams}:{searchParams:Promise<Record<s
 <label>لون النص الثانوي<input type="color" name="muted" defaultValue={visualTheme.muted}/></label>
 <label>الخط<select name="font" defaultValue={visualTheme.font}><option value="system">IBM Plex Sans Arabic</option><option value="serif">خط تراثي</option></select></label>
 <label>استدارة البطاقات<select name="radius" defaultValue={visualTheme.radius}><option value="soft">ناعمة</option><option value="rounded">متوسطة</option><option value="sharp">حادة</option></select></label>
-<label>شكل الإعلانات<select name="announcement_style" defaultValue={visualTheme.announcement_style}><option value="card">بطاقة</option><option value="bar">شريط</option><option value="minimal">بسيط</option></select></label>
+<label>شكل الإعلانات<select name="announcement_style" defaultValue={visualTheme.announcement_style}><option value="card">شريط متحرك مميز</option><option value="bar">شريط متحرك مضغوط</option><option value="minimal">إعلان ثابت بدون حركة</option></select></label>
 <button>حفظ مظهر الموقع</button></form>}</section><section className="m-card"><h2>نسخ البيانات</h2><p>التصدير التالي نسخة JSON مجزأة من جداول المحتوى فقط، وليست نسخة استعادة كاملة. احتفظ أيضًا بنسخة قاعدة البيانات والملفات الأصلية خارج الاستضافة.</p><Link href="/api/owner-export">عرض فهرس التصدير</Link></section></>;}

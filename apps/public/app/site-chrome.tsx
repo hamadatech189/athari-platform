@@ -25,6 +25,7 @@ export async function Header() {
     <>
       <a className="skip" href="#main">انتقل إلى المحتوى</a>
       <header className="site-header ath-header">
+      <AnnouncementSpotlight displayStyle={theme.announcement_style} announcements={(announcements ?? []) as { id: string; title: string; body: string | null; target_url: string | null; background_color: string | null; text_color: string | null }[]} />
         <div className="shell header-row ath-header-row">
           <div className="ath-header-start">
             <SiteDrawer brandName={branding.name} isSignedIn={Boolean(user)} displayName={name} />
@@ -80,7 +81,7 @@ export async function Header() {
         </div>
         <PublicMainNavigation links={PUBLIC_MAIN_LINKS}/>
       </header>
-      <AnnouncementSpotlight displayStyle={theme.announcement_style} announcements={(announcements ?? []) as { id: string; title: string; body: string | null; target_url: string | null; background_color: string | null; text_color: string | null }[]} />
+
     </>
   );
 }

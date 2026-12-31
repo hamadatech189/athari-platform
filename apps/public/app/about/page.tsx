@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import {ScholarPortrait} from '../scholar-portrait';
 import {publicMetadata} from '../../lib/seo';
 import {scholarProfileArt,SCHOLAR_SECTIONS} from '../../lib/identity';
 import {Header,Footer} from '../site-chrome';
@@ -8,7 +9,7 @@ function Biography({text}:{text:string}){return <>{text.split(/\n\s*\n/).filter(
 export default async function About(){
  const p=await scholarProfileArt();
  return <><Header/><main id="main" className="shell section-block"><article className="panel"><span className="eyebrow">التعريف بالشيخ</span><div className="scholar-about-header">
- <div className="scholar-about-portrait">{p.portrait?<Image src={p.portrait} unoptimized alt={p.name} width={280} height={350}/>:<Image src="/sheikh-imam-home.webp" alt={p.name} width={280} height={350}/>}</div>
+ <div className="scholar-about-portrait"><ScholarPortrait src={p.portrait} alt={p.name} priority className="heritage-about-image"/></div>
  <div><h1>{p.name}</h1>{p.title&&<p>{p.title}</p>}{p.short_bio&&<Biography text={p.short_bio}/>}</div>
  </div>{p.biography&&<section><h2>السيرة العلمية</h2><Biography text={p.biography}/></section>}
  {Object.entries(SCHOLAR_SECTIONS).map(([key,label])=>p.sections[key]&&<section key={key}><h2>{label}</h2><Biography text={p.sections[key]}/></section>)}

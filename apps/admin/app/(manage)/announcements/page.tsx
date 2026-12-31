@@ -18,7 +18,7 @@ export default async function Announcements({searchParams}:{searchParams:Promise
  const scheduledCount=rows.filter(a=>a.is_active&&!!a.starts_at&&new Date(a.starts_at).getTime()>now).length;
  const endedCount=rows.filter(a=>!!a.ends_at&&new Date(a.ends_at).getTime()<=now).length;
  return <>
-  <div className="m-page-heading"><div><span className="m-page-kicker">التواصل والنشر</span><h1>إعلانات ورسائل المنصة</h1><p>أنشئ رسالة تظهر للزوار في بطاقة أنيقة، وحدد موعد ظهورها، ويمكنك إرسال تنبيه للمتصفحات المشتركة معها.</p></div><a className="m-btn" href="#new-announcement">＋ إنشاء إعلان</a></div>
+  <div className="m-page-heading"><div><span className="m-page-kicker">التواصل والنشر</span><h1>إعلانات ورسائل المنصة</h1><p>تحكّم في الشريط الإعلاني المتحرك أعلى الموقع، وحدّد موعد ظهور الرسائل وألوانها وترتيبها، مع خيار إرسال تنبيه للمتصفحات المشتركة.</p></div><a className="m-btn" href="#new-announcement">＋ إنشاء إعلان</a></div>
   {q.saved&&<p className="m-ok" role="status">تم حفظ الإعلان.</p>}
   {q.error&&<p role="alert" className="m-error">تعذر حفظ الإعلان. راجع البيانات وحاول مرة أخرى.</p>}
   {q.push_sent!==undefined&&<p className="m-ok" role="status">تم إرسال الإشعار إلى {q.push_sent} جهاز. اشتراكات منتهية: {q.push_expired??0}. إخفاقات: {q.push_failed??0}.</p>}
@@ -32,7 +32,7 @@ export default async function Announcements({searchParams}:{searchParams:Promise
   </section>
   <section className="m-card m-announcement-intro">
    <div className="m-announcement-icon" aria-hidden="true">✦</div>
-   <div><strong>كيف يصل الإعلان للزوار؟</strong><p>البطاقة تظهر للزائر عند فتح الموقع وفق فترة التفعيل. خيار إرسال إشعار المتصفح يرسل تنبيهًا فوريًا للأجهزة التي وافق أصحابها مسبقًا على استقبال الإشعارات، وليس لكل الحسابات المسجلة تلقائيًا.</p></div>
+   <div><strong>كيف يصل الإعلان للزوار؟</strong><p>الإعلان يظهر في الشريط أعلى صفحات الموقع وفق ترتيب العرض وفترة التفعيل، مع إمكانية الإيقاف والتنقل بين الرسائل. خيار إرسال إشعار المتصفح يرسل تنبيهًا فوريًا للأجهزة التي وافق أصحابها مسبقًا على استقبال الإشعارات، وليس لكل الحسابات المسجلة تلقائيًا.</p></div>
   </section>
   <section className="m-card" id="new-announcement">
    <div className="m-section-heading"><div><span className="m-page-kicker">رسالة جديدة</span><h2>إنشاء رسالة جديدة</h2></div><span className="m-section-number">01</span></div>
@@ -41,7 +41,7 @@ export default async function Announcements({searchParams}:{searchParams:Promise
     <label>محتوى الرسالة<textarea name="body" maxLength={500} rows={4} placeholder="اكتب تفاصيل الإعلان هنا..."/></label>
     <label>الرابط عند الضغط<input name="target_url" defaultValue="/" required placeholder="/library"/></label>
     <div className="m-grid">
-     <label>لون خلفية البطاقة<input type="color" name="background_color" defaultValue="#10283d"/></label>
+     <label>لون خلفية الشريط<input type="color" name="background_color" defaultValue="#10283d"/></label>
      <label>لون النص<input type="color" name="text_color" defaultValue="#fffaf0"/></label>
      <label>ترتيب العرض<input type="number" name="display_order" defaultValue="0" min="-10000" max="10000"/></label>
     </div>
@@ -61,7 +61,7 @@ export default async function Announcements({searchParams}:{searchParams:Promise
    <div className="m-section-heading"><div><span className="m-page-kicker">إدارة الرسائل</span><h2>الإعلانات الحالية والسابقة</h2></div><span className="m-muted">{(data??[]).length} إعلان</span></div>
    {(data??[]).map((a:Announcement)=><details className="m-card m-announcement-item" key={a.id}>
     <summary><span className="m-announcement-summary-mark" aria-hidden="true">✦</span><span className="m-announcement-summary-title"><strong>{a.title}</strong><small>{a.is_active?'مفعّل':'متوقف'} · ترتيب العرض {a.display_order}</small></span><span className={`m-announcement-status ${a.is_active?'is-active':'is-paused'}`}>{a.is_active?'نشط':'متوقف'}</span></summary>
-    <div className="m-announcement-existing-preview" style={{background:a.background_color,color:a.text_color}}>
+    <div className="m-announcement-existing-preview heritage-announcement-preview" style={{background:a.background_color,color:a.text_color}}>
      <span>رسالة من إدارة المنصة</span><strong>{a.title}</strong>{a.body&&<p>{a.body}</p>}
     </div>
     <form action={saveAnnouncement} className="m-form m-announcement-form">

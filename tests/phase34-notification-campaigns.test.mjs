@@ -16,11 +16,11 @@ test('announcement display style follows the configured visual theme',()=>{
  const component=read('apps/public/app/announcement-spotlight.tsx');
  const header=read('apps/public/app/site-chrome.tsx');
  assert.match(component,/displayStyle\?: 'card' \| 'bar' \| 'minimal'/);
- assert.match(component,/ath-announcement-\$\{displayStyle==='card'\?'mode-card':displayStyle\}/);
+ assert.match(component,/heritage-news--\$\{displayStyle\}/);
  assert.match(header,/visualTheme/);
  assert.match(header,/displayStyle=\{theme\.announcement_style\}/);
- const css=read('apps/public/app/globals.css');
- for(const style of ['ath-announcement-bar','ath-announcement-minimal']) assert.ok(css.includes(style),style);
+ const css=read('apps/public/app/globals.css')+read('apps/public/app/heritage-v3.css');
+ for(const style of ['heritage-news--card','heritage-news--minimal']) assert.ok(css.includes(style),style);
 });
 
 test('announcement campaign dashboard separates active, scheduled and ended items',()=>{

@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
-test('active admin announcements are fetched through the public read-only RPC and shown as a dismissible card', () => {
+test('active admin announcements are fetched through the public read-only RPC and shown as a dismissible top ticker', () => {
   const chrome = read('apps/public/app/site-chrome.tsx');
   const modal = read('apps/public/app/announcement-spotlight.tsx');
   assert.match(chrome, /rpc\('active_announcements'\)/);
   assert.match(chrome, /<AnnouncementSpotlight/);
-  assert.match(modal, /role="dialog"/);
+  assert.match(modal, /aria-label="إعلانات المنصة"/);
+  assert.match(chrome, /<header[\s\S]*<AnnouncementSpotlight/);
   assert.match(modal, /localStorage\.setItem/);
   assert.match(modal, /noopener noreferrer/);
 });
@@ -43,9 +44,9 @@ test('maintenance response is a temporary 503 page with working saved tasbeeh an
   assert.match(proxy, /طابق الرموز/);
 });
 
-test('admin announcement page explains the visitor card workflow', () => {
+test('admin announcement page explains the visitor ticker workflow', () => {
   const admin = read('apps/admin/app/(manage)/announcements/page.tsx');
-  assert.match(admin, /بطاقة أنيقة/);
+  assert.match(admin, /الشريط الإعلاني المتحرك/);
   assert.match(admin, /إنشاء رسالة جديدة/);
   assert.match(admin, /is_active/);
 });
