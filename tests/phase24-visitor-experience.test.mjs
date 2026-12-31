@@ -6,7 +6,7 @@ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf
 test('active admin announcements are fetched through the public read-only RPC and shown as a dismissible top ticker', () => {
   const chrome = read('apps/public/app/site-chrome.tsx');
   const modal = read('apps/public/app/announcement-spotlight.tsx');
-  assert.match(chrome, /rpc\('active_announcements'\)/);
+  assert.match(chrome, /rpc\('active_announcements_v2'\)/);
   assert.match(chrome, /<AnnouncementSpotlight/);
   assert.match(modal, /aria-label="إعلانات المنصة"/);
   assert.match(chrome, /<header[\s\S]*<AnnouncementSpotlight/);

@@ -1,17 +1,17 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import {Upload} from 'tus-js-client';
-import {beginUpload,finishUpload} from './upload-actions';
+import {beginUpload,finishUpload,beginEducationUpload,finishEducationUpload} from './upload-actions';
 type Option={id:string;name:string};
 type Ticket={path:string;token:string;provider:string;url?:string};
-export function FilePicker({field,label,current,options,accept}:{field:string;label:string;current:string;options:Option[];accept:string}){
+export function FilePicker({field,label,current,options,accept,scope='general'}:{field:string;label:string;current:string;options:Option[];accept:string;scope?:'general'|'education'}){
  const [selected,setSelected]=useState(current),[added,setAdded]=useState<Option|null>(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[percent,setPercent]=useState(0),[pending,setPending]=useState(false),[filename,setFilename]=useState('');
  const root=useRef<HTMLDivElement>(null),blocked=useRef(false),running=useRef(false),fileRef=useRef<File|null>(null),ticket=useRef<Ticket|null>(null),transfer=useRef<Upload|null>(null),xhr=useRef<XMLHttpRequest|null>(null),stored=useRef(false),generation=useRef({value:0});
  useEffect(()=>{const activeGeneration=generation.current;const form=root.current?.closest('form');const guard=(event:Event)=>{if(blocked.current){event.preventDefault();event.stopPropagation();setMessage('أكمل الرفع أو ألغِ المحاولة أولًا.');}};form?.addEventListener('submit',guard,true);return()=>{form?.removeEventListener('submit',guard,true);activeGeneration.value++;xhr.current?.abort();void transfer.current?.abort().catch(()=>{});};},[]);
  async function complete(file:File,seq:number){
   if(seq!==generation.current.value||!ticket.current)return;
   stored.current=true;setPercent(100);setMessage('اكتمل النقل، جاري تسجيل الملف...');
-  try{const result=await finishUpload(ticket.current.path,ticket.current.provider);if(seq!==generation.current.value)return;if('error' in result||!result.id)throw new Error(result.error||'تعذر تسجيل الملف');setAdded({id:result.id,name:file.name});setSelected(result.id);blocked.current=false;setPending(false);setMessage('تم رفع الملف، يمكنك الحفظ والنشر.');}
+  try{const result=await (scope==='education'?finishEducationUpload(ticket.current.path,ticket.current.provider):finishUpload(ticket.current.path,ticket.current.provider));if(seq!==generation.current.value)return;if('error' in result||!result.id)throw new Error(result.error||'تعذر تسجيل الملف');setAdded({id:result.id,name:file.name});setSelected(result.id);blocked.current=false;setPending(false);setMessage('تم رفع الملف، يمكنك الحفظ والنشر.');}
   catch(e){if(seq===generation.current.value)setMessage(e instanceof Error?e.message:'تعذر تسجيل الملف؛ أعد المحاولة.');}
   finally{if(seq===generation.current.value){running.current=false;setBusy(false);}}
  }
@@ -22,7 +22,7 @@ export function FilePicker({field,label,current,options,accept}:{field:string;la
   if(fresh){fileRef.current=file;ticket.current=null;transfer.current=null;stored.current=false;setPercent(0);}
   try{
    if(stored.current){await complete(file,seq);return;}
-   if(!ticket.current){const result=await beginUpload(file.type,file.size);if(seq!==generation.current.value)return;if('error' in result||!result.path||!result.provider)throw new Error(result.error||'تعذر بدء الرفع');ticket.current={path:result.path,token:result.token,provider:result.provider,url:result.url};}
+   if(!ticket.current){const result=await (scope==='education'?beginEducationUpload(file.type,file.size):beginUpload(file.type,file.size));if(seq!==generation.current.value)return;if('error' in result||!result.path||!result.provider)throw new Error(result.error||'تعذر بدء الرفع');ticket.current={path:result.path,token:result.token,provider:result.provider,url:result.url};}
    if(ticket.current.provider==='r2'){
     const t=ticket.current;if(!t.url)throw new Error('رابط الرفع غير متاح');
     const req=new XMLHttpRequest();xhr.current=req;req.open('PUT',t.url);req.setRequestHeader('Content-Type',file.type);req.setRequestHeader('If-None-Match','*');

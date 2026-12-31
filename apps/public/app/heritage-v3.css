@@ -214,3 +214,5 @@ html[dir=ltr] .heritage-news-window[data-moving=true] .heritage-news-track{anima
 .education-card-meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:13px}
 .education-card-meta span,.education-catalog-card>p{display:flex;gap:5px;align-items:baseline}
 .education-catalog-card>a{align-self:start;margin-top:auto;font-weight:650}
+.course-study-layout{display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,3fr);gap:1.3rem;align-items:start}.course-study-layout aside{position:sticky;top:100px;max-height:75vh;overflow:auto}.course-study-layout aside nav a,.course-study-layout aside nav span{display:block;padding:.45rem .6rem;border-radius:.5rem}.course-study-layout aside nav a[aria-current=page]{background:var(--surface-accent,#d8c5a540);font-weight:700}.course-study-layout progress{width:100%}@media(max-width:760px){.course-study-layout{grid-template-columns:1fr}.course-study-layout aside{position:static;max-height:250px}}
+.education-exam-cover{width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;border-radius:12px}

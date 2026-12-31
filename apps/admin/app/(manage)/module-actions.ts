@@ -1,4 +1,5 @@
 'use server';
+import {cairoToUtc} from '@athari/shared/cairo-time';
 import {redirect} from 'next/navigation';
 import {requirePermission} from '../../lib/access';
 
@@ -30,15 +31,10 @@ export async function saveAnnouncement(f:FormData){
  const id=text(f,'id'),title=text(f,'title'),body=text(f,'body');
  const target=text(f,'target_url')||'/';
  const isActive=f.get('is_active')==='on',sendPush=f.get('send_push')==='on';
- const toTimestamp=(key:string,endOfDay=false)=>{
-  const value=text(f,key);
-  if(!value)return null;
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return undefined;
-  const parsed=new Date(`${value}T${endOfDay?'23:59:59.999':'00:00:00.000'}Z`);
-  return Number.isNaN(parsed.getTime())||parsed.toISOString().slice(0,10)!==value?undefined:parsed.toISOString();
- };
- const startsAt=toTimestamp('starts_at'),endsAt=toTimestamp('ends_at',true);
- const validTarget=(target.startsWith('/')&&!target.startsWith('//'))||/^https:\/\/[^\s]+$/i.test(target);
+ const startsAt=cairoToUtc(text(f,'starts_at')),endsAt=cairoToUtc(text(f,'ends_at'));
+ const announcement_type=text(f,'announcement_type')||'general',dismissible=f.has('dismissible');
+ if(!['general','course','exam','urgent','maintenance'].includes(announcement_type))fail('/announcements');
+ const validTarget=(target.startsWith('/')&&!target.startsWith('//')&&!target.includes('\\'))||(()=>{try{const u=new URL(target);return u.protocol==='https:'&&!u.username&&!u.password;}catch{return false;}})();
  if(title.length<1||title.length>180||body.length>500||!validTarget||
     startsAt===undefined||endsAt===undefined||
     (startsAt&&endsAt&&new Date(endsAt)<=new Date(startsAt))||
@@ -48,8 +44,8 @@ export async function saveAnnouncement(f:FormData){
  const textColor=text(f,'text_color')||'#fffaf0';
  const order=Number(f.get('display_order')??0);
  if(!color.test(background)||!color.test(textColor)||!Number.isInteger(order)||Math.abs(order)>10000)fail('/announcements');
- const payload={title,body,target_url:target,background_color:background,text_color:textColor,is_active:isActive,display_order:order,starts_at:startsAt,ends_at:endsAt,created_by:user.id,updated_at:new Date().toISOString()};
- const r=id?await c.from('announcements').update(payload).eq('id',id):await c.from('announcements').insert(payload);
+ const payload={title,body,announcement_type,dismissible,target_url:target,background_color:background,text_color:textColor,is_active:isActive,display_order:order,starts_at:startsAt,ends_at:endsAt,updated_at:new Date().toISOString()};
+ const r=id?await c.from('announcements').update(payload).eq('id',id).is('archived_at',null):await c.from('announcements').insert({...payload,created_by:user.id});
  if(r.error)fail('/announcements');
  if(sendPush){
   const href=target.startsWith('/')?target:'/announcements';
@@ -76,3 +72,5 @@ export async function sendPushBroadcast(f:FormData){
  if(error||!data)fail('/push-broadcast');
  redirect(`/push-broadcast?sent=${Number(data.sent??0)}&expired=${Number(data.expired??0)}&failed=${Number(data.failed??0)}`);
 }
+
+export async function archiveAnnouncement(f:FormData){const {c}=await requirePermission('announcements.manage');const id=text(f,'id');if(!/^[0-9a-f-]{36}$/i.test(id))fail('/announcements');const r=await c.from('announcements').update({archived_at:new Date().toISOString(),is_active:false}).eq('id',id);if(r.error)fail('/announcements');ok('/announcements');}

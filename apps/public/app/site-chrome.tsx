@@ -16,7 +16,7 @@ export async function Header() {
   const profile = user
     ? (await c.from('profiles').select('display_name').eq('id', user.id).maybeSingle()).data
     : null;
-  const { data: announcements } = await c.rpc('active_announcements');
+  const { data: announcements } = await c.rpc('active_announcements_v2');
   const name =
     profile?.display_name?.trim() ||
     (typeof user?.user_metadata?.full_name === 'string' ? user.user_metadata.full_name.trim() : '');
@@ -25,7 +25,7 @@ export async function Header() {
     <>
       <a className="skip" href="#main">انتقل إلى المحتوى</a>
       <header className="site-header ath-header">
-      <AnnouncementSpotlight displayStyle={theme.announcement_style} announcements={(announcements ?? []) as { id: string; title: string; body: string | null; target_url: string | null; background_color: string | null; text_color: string | null }[]} />
+      <AnnouncementSpotlight displayStyle={theme.announcement_style} announcements={(announcements ?? []) as { id: string; title: string; body: string | null; target_url: string | null; background_color: string | null; text_color: string | null; announcement_type?:string;dismissible?:boolean }[]} />
         <div className="shell header-row ath-header-row">
           <div className="ath-header-start">
             <SiteDrawer brandName={branding.name} isSignedIn={Boolean(user)} displayName={name} />

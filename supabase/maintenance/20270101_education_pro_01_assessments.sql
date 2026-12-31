@@ -96,6 +96,7 @@ language plpgsql security definer set search_path='' as $$
 declare qid uuid;
 begin
  if not athari_private.course_staff('assessments.manage') or length(coalesce(p_explanation,''))>10000 or p_position not between 1 and 10000 or (p_partial and p_kind<>'multiple') then raise exception 'Invalid question';end if;
+ if not exists(select 1 from public.course_assessments where id=p_assessment and status='draft') then raise exception 'Edit draft questions only';end if;
  if p_image is not null and not athari_private.course_asset_valid(p_image,'image',true) then raise exception 'Invalid question image';end if;
  if coalesce(p_manual,false) and p_kind='short' and jsonb_array_length(p_correct)=0 then
  qid:=public.save_assessment_question(p_id,p_assessment,'essay',p_prompt,p_points,p_position,'[]','[]');
@@ -153,12 +154,12 @@ language sql stable security definer set search_path='' as $$
 $$;
 -- Public catalog exposes only safe metadata. No key/options/answers are exposed.
 create function public.public_exam_catalog(p_query text default '',p_offset int default 0)
-returns table(id uuid,title text,description text,course_title text,starts_at timestamptz,ends_at timestamptz,duration_minutes int,max_attempts int,question_count bigint,total_points numeric,available boolean)
+returns table(id uuid,title text,description text,course_title text,starts_at timestamptz,ends_at timestamptz,duration_minutes int,max_attempts int,question_count bigint,total_points numeric,available boolean,has_cover boolean)
 language sql stable security definer set search_path='' as $$
  select a.id,a.title,a.description,c.title,a.starts_at,a.ends_at,a.duration_minutes,a.max_attempts,
  (select count(*) from public.assessment_questions q where q.assessment_id=a.id),
  (select coalesce(sum(q.points),0) from public.assessment_questions q where q.assessment_id=a.id),
- athari_private.assessment_available(a.id)
+ athari_private.assessment_available(a.id),a.cover_id is not null
  from public.course_assessments a left join public.courses c on c.id=a.course_id
  where a.status in ('published','scheduled') and (a.status='published' or a.published_at is not null and a.published_at<=now())
  and (a.published_at is null or a.published_at<=now()) and (a.hidden_at is null or a.hidden_at>now())
@@ -261,7 +262,7 @@ declare r record;
 begin
  if not athari_private.member_active((select auth.uid())) then raise exception 'Access denied';end if;
  for r in select x.id from public.assessment_attempts x where x.user_id=(select auth.uid()) and x.status='in_progress' and x.deadline<=clock_timestamp() loop perform athari_private.finalize_assessment(r.id);end loop;
- return coalesce((select jsonb_agg(jsonb_build_object('id',a.id,'course_id',a.course_id,'course_slug',c.slug,'course_title',coalesce(c.title,'اختبار مستقل'),'title',a.title,'description',a.description,'instructions',a.instructions,'duration_minutes',a.duration_minutes,'starts_at',a.starts_at,'ends_at',a.ends_at,'max_attempts',a.max_attempts,'used_attempts',(select count(*) from public.assessment_attempts x where x.assessment_id=a.id and x.user_id=(select auth.uid())),'available',athari_private.assessment_available(a.id),'attempts',(select coalesce(jsonb_agg(jsonb_build_object('id',x.id,'attempt_no',x.attempt_no,'status',x.status,'deadline',x.deadline,'score',case when athari_private.assessment_result_visible(x,a) then x.score end,'percent',case when athari_private.assessment_result_visible(x,a) then x.percent end,'passed',case when athari_private.assessment_result_visible(x,a) then x.passed end) order by x.attempt_no desc),'[]'::jsonb) from public.assessment_attempts x where x.assessment_id=a.id and x.user_id=(select auth.uid()))) order by a.created_at desc) from public.course_assessments a left join public.courses c on c.id=a.course_id where (a.status in ('published','scheduled') and (a.published_at is null or a.published_at<=now()) and (a.hidden_at is null or a.hidden_at>now()) or exists(select 1 from public.assessment_attempts x where x.assessment_id=a.id and x.user_id=(select auth.uid()))) and (p_course is null or a.course_id=p_course) and athari_private.exam_member(a.id)), '[]'::jsonb);
+ return coalesce((select jsonb_agg(jsonb_build_object('id',a.id,'course_id',a.course_id,'course_slug',c.slug,'course_title',coalesce(c.title,'اختبار مستقل'),'title',a.title,'description',a.description,'instructions',a.instructions,'duration_minutes',a.duration_minutes,'starts_at',a.starts_at,'ends_at',a.ends_at,'max_attempts',a.max_attempts,'used_attempts',(select count(*) from public.assessment_attempts x where x.assessment_id=a.id and x.user_id=(select auth.uid())),'available',athari_private.assessment_available(a.id),'attempts',(select coalesce(jsonb_agg(jsonb_build_object('id',x.id,'attempt_no',x.attempt_no,'status',x.status,'deadline',x.deadline,'score',case when athari_private.assessment_result_visible(x,a) then x.score end,'percent',case when athari_private.assessment_result_visible(x,a) then x.percent end,'passed',case when athari_private.assessment_result_visible(x,a) and coalesce((x.definition_snapshot->>'show_pass')::boolean,a.show_pass) then x.passed end) order by x.attempt_no desc),'[]'::jsonb) from public.assessment_attempts x where x.assessment_id=a.id and x.user_id=(select auth.uid()))) order by a.created_at desc) from public.course_assessments a left join public.courses c on c.id=a.course_id where (a.status in ('published','scheduled') and (a.published_at is null or a.published_at<=now()) and (a.hidden_at is null or a.hidden_at>now()) or exists(select 1 from public.assessment_attempts x where x.assessment_id=a.id and x.user_id=(select auth.uid()))) and (p_course is null or a.course_id=p_course) and athari_private.exam_member(a.id)), '[]'::jsonb);
 end $$;
 
 CREATE OR REPLACE FUNCTION public.assessment_attempt_view(p_attempt uuid)
@@ -323,7 +324,7 @@ and ((athari_private.course_staff('courses.enrollments') or athari_private.cours
 and (exists(select 1 from public.course_enrollment_requests r where r.user_id=p.id) or exists(select 1 from public.course_enrollments e where e.user_id=p.id))
 or athari_private.course_staff('assessments.manage') and exists(select 1 from public.assessment_attempts x where x.user_id=p.id))
 $$;
-create function public.exam_attempt_directory(p_assessment uuid,p_query text default '',p_status text default '',p_pass text default '',p_from timestamptz default null,p_to timestamptz default null,p_offset int default 0)
+create function public.exam_attempt_directory(p_assessment uuid,p_query text default '',p_status text default '',p_pass text default '',p_from timestamptz default null,p_to timestamptz default null,p_offset int default 0,p_min numeric default null,p_max numeric default null)
 returns table(id uuid,user_id uuid,display_name text,attempt_no int,status text,score numeric,percent numeric,total_points numeric,started_at timestamptz,submitted_at timestamptz,passed boolean)
 language sql stable security definer set search_path='' as $$
 select x.id,x.user_id,p.display_name,x.attempt_no,x.status,x.score,x.percent,x.total_points,x.started_at,x.submitted_at,x.passed
@@ -332,11 +333,11 @@ where athari_private.course_staff('assessments.manage') and x.assessment_id=p_as
 and (coalesce(p_query,'')='' or p.display_name ilike '%'||left(p_query,150)||'%' or x.user_id::text=p_query)
 and (coalesce(p_status,'')='' or x.status=p_status)
 and (coalesce(p_pass,'')='' or p_pass='passed' and x.passed is true or p_pass='failed' and x.passed is false or p_pass='pending' and x.passed is null)
-and (p_from is null or x.started_at>=p_from) and (p_to is null or x.started_at<p_to)
+and (p_from is null or x.started_at>=p_from) and (p_to is null or x.started_at<p_to) and (p_min is null or x.percent>=p_min) and (p_max is null or x.percent<=p_max)
 order by x.started_at desc,x.id limit 51 offset greatest(0,least(100000,p_offset))
 $$;
-revoke all on function public.exam_attempt_directory(uuid,text,text,text,timestamptz,timestamptz,int) from public,anon,authenticated;
-grant execute on function public.exam_attempt_directory(uuid,text,text,text,timestamptz,timestamptz,int) to authenticated;
+revoke all on function public.exam_attempt_directory(uuid,text,text,text,timestamptz,timestamptz,int,numeric,numeric) from public,anon,authenticated;
+grant execute on function public.exam_attempt_directory(uuid,text,text,text,timestamptz,timestamptz,int,numeric,numeric) to authenticated;
 
 -- Exam images are returned only to an entitled public catalog viewer (cover)
 -- or the owner of an eligible attempt (question); keys never accompany media.

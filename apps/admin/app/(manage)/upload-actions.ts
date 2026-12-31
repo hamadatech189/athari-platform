@@ -52,3 +52,15 @@ export async function retryMediaJob(form:FormData){
  const result=await processingStatus(String(form.get('id')??''),true);
  redirect('error' in result?'/media?error=database':'/media?ok=1');
 }
+
+async function educationIdentity(){const {requireAdmin,can}=await import('../../lib/access');const a=await requireAdmin();if(!['courses.manage','assessments.manage','certificates.manage'].some(p=>can(a,p)))redirect('/denied');return a;}
+export async function beginEducationUpload(mime:string,size:number){
+ const {c,user}=await educationIdentity();if(!Object.hasOwn(types,mime)||!Number.isSafeInteger(size)||size<1||size>50000000)return {error:'نوع غير مدعوم أو الحجم أكبر من 50 ميجابايت.'};
+ const path=user.id+'/education-'+randomUUID()+'.'+types[mime];const {data,error}=await c.storage.from(bucket).createSignedUploadUrl(path,{upsert:false});if(error||!data)return {error:'تعذر بدء الرفع التعليمي.'};return {provider:'supabase' as const,path,token:data.token,url:undefined};
+}
+export async function finishEducationUpload(path:string,provider:string){
+ const {c,user}=await educationIdentity();if(provider!=='supabase'||!path.startsWith(user.id+'/education-')||!/^[-a-f0-9]+\/education-[-a-f0-9]+\.[a-z0-9]+$/.test(path))return {error:'مسار غير صالح'};
+ const {data:signed}=await c.storage.from(bucket).createSignedUrl(path,60);if(!signed?.signedUrl)return {error:'تعذر فتح الملف للتحقق.'};
+ try{const r=await fetch(signed.signedUrl,{headers:{Range:'bytes=0-31'},cache:'no-store',signal:AbortSignal.timeout(10000),redirect:'error'});if(!r.ok)return {error:'تعذر التحقق من الملف.'};const reader=r.body?.getReader();if(!reader)return {error:'ملف فارغ'};const chunk=await reader.read();await reader.cancel();const b=Buffer.from(chunk.value??[]);const ext=path.split('.').pop();const head=b.subarray(0,12).toString('ascii');const valid=ext==='pdf'?head.startsWith('%PDF-'):ext==='png'?b.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])):ext==='jpg'?b[0]===255&&b[1]===216&&b[2]===255:ext==='webp'?head.startsWith('RIFF')&&head.slice(8)==='WEBP':ext==='wav'?head.startsWith('RIFF')&&head.slice(8)==='WAVE':ext==='mp4'||ext==='m4a'?head.slice(4,8)==='ftyp':ext==='webm'?b.subarray(0,4).equals(Buffer.from([26,69,223,163])):ext==='mp3'?head.startsWith('ID3')||(b[0]===255&&(b[1]&224)===224):false;if(!valid)return {error:'محتوى الملف لا يطابق نوعه.'};}catch{return {error:'تعذر فحص الملف.'};}
+ const {data,error}=await c.rpc('register_education_asset',{p_path:path});return error||typeof data!=='string'?{error:'تعذر تسجيل الملف التعليمي.'}:{id:data};
+}

@@ -65,6 +65,7 @@ begin
  if new.status='issued' then
   select coalesce(jsonb_build_object('grade',x.score,'percent',x.percent),'{}') into new.certificate_context from public.assessment_attempts x join public.course_assessments a on a.id=x.assessment_id where x.user_id=new.user_id and x.passed and (a.id=new.assessment_id or (new.course_id is not null and a.course_id=new.course_id)) order by x.percent desc nulls last limit 1;
   new.certificate_context:=coalesce(new.certificate_context,'{}');
+  if new.course_id is not null then new.certificate_context:=new.certificate_context||jsonb_build_object('completion',(select coalesce(round(100.0*count(p.lesson_id)/nullif(count(l.id),0),2),0) from public.course_lessons l join public.course_sections s on s.id=l.section_id and s.published left join public.course_lesson_progress p on p.lesson_id=l.id and p.user_id=new.user_id and p.completed_at is not null where l.course_id=new.course_id and l.published));end if;
  end if;
  return new;
 end $$;

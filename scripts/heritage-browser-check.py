@@ -23,7 +23,7 @@ with sync_playwright() as w:
  b=w.chromium.launch(executable_path=os.environ.get('ATHARI_CHROMIUM','/tmp/chromium'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage','--no-zygote'])
  for width in [320,390,768,1024,1440]:
   c=b.new_context(viewport={'width':width,'height':900},color_scheme='light',service_workers='block');p=c.new_page();observe(p)
-  for route in ['/','/about','/books','/lessons','/lessons?type=video','/clips','/fatwas','/search','/login','/register','/forgot-password','/reset-password','/privacy','/terms','/copyright','/contact','/courses','/ask-fatwa','/ask-fatwa/track','/tasbeeh','/books/fixture-book','/audio/fixture-audio','/video/fixture-video','/transcripts/fixture-transcript','/articles/fixture-article','/clips/fixture-clip','/fatwas/fixture-fatwa']:
+  for route in ['/','/about','/books','/lessons','/lessons?type=video','/clips','/fatwas','/search','/login','/register','/forgot-password','/reset-password','/privacy','/terms','/copyright','/contact','/courses','/courses/fixture-course','/exams','/ask-fatwa','/ask-fatwa/track','/tasbeeh','/books/fixture-book','/audio/fixture-audio','/video/fixture-video','/transcripts/fixture-transcript','/articles/fixture-article','/clips/fixture-clip','/fatwas/fixture-fatwa']:
    rs=p.goto(pub+route,wait_until='domcontentloaded');assert rs.status==200,(route,rs.status)
    measure(p,str(width)+route)
    if width in [390,1440] and route not in ['/','/login']:screenshot(p,'public-'+str(width)+'-'+route[1:].replace('/','-').replace('?','-').replace('=','-'))
@@ -48,7 +48,7 @@ with sync_playwright() as w:
  p.set_viewport_size({'width':390,'height':900});p.get_by_role('button',name='فتح قائمة الإدارة').click();assert p.get_by_role('button',name='إغلاق القائمة').is_visible();screenshot(p,'admin-menu-mobile');p.get_by_role('button',name='إغلاق القائمة').click()
  for width in [390,1440]:
   p.set_viewport_size({'width':width,'height':900})
-  for route in ['/content','/audio','/video','/books','/transcripts','/series','/clips','/benefits','/fatwas','/media','/categories','/tags','/courses','/course-enrollments','/course-students','/education-reports','/assessments','/certificates','/users','/member-settings','/rewards-settings','/reports','/admin-notifications','/announcements','/push-broadcast','/fatwa-inbox','/community','/live-events','/administrators','/roles','/audit-logs','/settings','/operations','/education-settings']:
+  for route in ['/content','/audio','/video','/books','/transcripts','/series','/clips','/benefits','/fatwas','/media','/categories','/tags','/courses','/course-enrollments','/course-students','/education-reports','/assessments','/assessments/00000000-0000-4000-8000-000000000204','/certificates','/courses/00000000-0000-4000-8000-000000000201','/users','/member-settings','/rewards-settings','/reports','/admin-notifications','/announcements','/push-broadcast','/fatwa-inbox','/community','/live-events','/administrators','/roles','/audit-logs','/settings','/operations','/education-settings']:
    resp=p.goto(adm+route,wait_until='domcontentloaded')
    if resp.status!=200 or p.url.endswith('/denied') or p.locator('.edition-status').count():routeFailures.append((width,route,resp.status,p.url))
    measure(p,'admin-'+str(width)+route)
@@ -69,10 +69,12 @@ with sync_playwright() as w:
  p.goto(pub+'/login');p.locator('input[name=email]').fill('alice@example.test');p.locator('input[name=password]').fill('FixtureOnly2026!');p.locator('form.auth-login-form button[type=submit]').click();p.wait_for_url(lambda u: '/login' not in u,timeout=15000)
  for width in [390,1440]:
   p.set_viewport_size({'width':width,'height':900})
-  for route in ['/account','/library','/notifications','/achievements','/account/courses','/account/assessments','/account/certificates','/live']:
+  for route in ['/account','/library','/notifications','/achievements','/account/courses','/account/assessments','/account/certificates','/account/certificates/00000000-0000-4000-8000-000000000207','/courses/fixture-course/learn','/courses/fixture-course/learn/00000000-0000-4000-8000-000000000203','/account/assessments/00000000-0000-4000-8000-000000000206','/live']:
    resp=p.goto(pub+route,wait_until='domcontentloaded')
    if resp.status!=200 or p.locator('.edition-status').count():routeFailures.append((width,route,resp.status,p.url))
    measure(p,'member-'+str(width)+route);screenshot(p,'member-'+str(width)+'-'+route[1:].replace('/','-'))
+ p.goto(pub+'/account/assessments/00000000-0000-4000-8000-000000000206');p.get_by_text('الخيار الأول',exact=True).click();p.get_by_text('تم حفظ الإجابة.',exact=True).wait_for(timeout=10000);p.reload();assert p.locator('input[type=radio]').first.is_checked()
+ p.goto(pub+'/account/certificates/00000000-0000-4000-8000-000000000207');assert p.locator('img[alt^=شهادة]').evaluate('(el)=>el.complete&&el.naturalWidth>0');svg=p.request.get(pub+'/api/certificates/00000000-0000-4000-8000-000000000207?download=1');assert svg.status==200 and 'attachment' in svg.headers['content-disposition'] and 'طالب الاختبار الأول' in svg.text();assert 'data:font/woff2;base64,' in svg.text()
  c.close()
  c=b.new_context(viewport={'width':390,'height':844},reduced_motion='reduce',service_workers='block');p=c.new_page();p.goto(pub);assert not p.get_by_role('button',name='إيقاف حركة الإعلان').is_visible();p.locator('.heritage-news-text').click();assert p.locator('.heritage-news-expanded').is_visible();measure(p,'reduced-motion')
  c.close();b.close()

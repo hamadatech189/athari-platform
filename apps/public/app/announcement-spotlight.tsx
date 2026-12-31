@@ -5,7 +5,7 @@ import {useSyncExternalStore,useMemo,useState,useEffect} from 'react';
 import {Megaphone,Pause,Play,ChevronLeft,ChevronRight,X} from 'lucide-react';
 import {readableText} from '@athari/shared/theme';
 
-type Announcement = {id:string;title:string;body:string|null;target_url:string|null;background_color:string|null;text_color:string|null};
+type Announcement = {id:string;title:string;body:string|null;target_url:string|null;background_color:string|null;text_color:string|null;announcement_type?:string;dismissible?:boolean};
 const STORAGE_KEY='athari-dismissed-announcements-v2';
 const EVENT='athari-announcement-dismissed';
 function subscribeDismissed(onChange:()=>void){window.addEventListener('storage',onChange);window.addEventListener(EVENT,onChange);return()=>{window.removeEventListener('storage',onChange);window.removeEventListener(EVENT,onChange);};}
@@ -21,7 +21,7 @@ export function AnnouncementSpotlight({announcements,displayStyle='bar'}:{announ
  const reduced=useSyncExternalStore(subscribeMotion,getMotion,()=>false);
  const [dismissedOverride,setDismissed]=useState<string[]|null>(null);
  const dismissed=useMemo(()=>dismissedOverride??readDismissed(snapshot),[dismissedOverride,snapshot]);
- const visible=useMemo(()=>announcements.filter(item=>!dismissed.includes(item.id)),[announcements,dismissed]);
+ const visible=useMemo(()=>announcements.filter(item=>item.dismissible===false||!dismissed.includes(item.id)),[announcements,dismissed]);
  const [index,setIndex]=useState(0);
  const [paused,setPaused]=useState(false);
  const [interacting,setInteracting]=useState(false);
@@ -45,7 +45,7 @@ export function AnnouncementSpotlight({announcements,displayStyle='bar'}:{announ
  const shift=(step:number)=>{setIndex(i=>(i+step+visible.length)%visible.length);setExpanded(false);};
  return <section className={`heritage-news heritage-news--${displayStyle}`} aria-label="إعلانات المنصة" style={{background,color}} onMouseEnter={()=>setInteracting(true)} onMouseLeave={()=>setInteracting(false)} onFocusCapture={()=>setInteracting(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node))setInteracting(false);}}>
   <div className="heritage-news-inner">
-   <span className="heritage-news-label"><Megaphone size={17} aria-hidden="true"/> <span>إعلانات المنصة</span></span>
+   <span className="heritage-news-label"><Megaphone size={17} aria-hidden="true"/> <span>{({general:'إعلانات المنصة',course:'الدورات',exam:'الاختبارات',urgent:'عاجل',maintenance:'صيانة'} as Record<string,string>)[current.announcement_type??'general']??'إعلانات المنصة'}</span></span>
    <div className="heritage-news-window" data-moving={moving} data-interacting={interacting}>
     <button type="button" className="heritage-news-text" onClick={()=>setExpanded(v=>!v)} aria-expanded={expanded} aria-label={`عرض الإعلان: ${current.title}`}>
      <span key={current.id} className="heritage-news-track" style={{animationDuration:`${Math.max(14,Math.min(60,6+(current.title.length+(current.body?.length??0))*.13))}s`}}>
@@ -57,7 +57,7 @@ export function AnnouncementSpotlight({announcements,displayStyle='bar'}:{announ
     {visible.length>1&&<><button type="button" aria-label="الإعلان السابق" onClick={()=>shift(-1)}><ChevronRight size={17}/></button><button type="button" aria-label="الإعلان التالي" onClick={()=>shift(1)}><ChevronLeft size={17}/></button></>}
     {displayStyle!=='minimal'&&<button className="heritage-news-motion-toggle" type="button" hidden={reduced} aria-label={paused?'تشغيل حركة الإعلان':'إيقاف حركة الإعلان'} onClick={()=>setPaused(v=>!v)}>{paused?<Play size={16}/>:<Pause size={16}/>}</button>}
     {href!=='/'&&<Link className="heritage-news-link" href={href} {...(href.startsWith('https:')?{target:'_blank',rel:'noopener noreferrer'}:{})}>التفاصيل</Link>}
-    <button type="button" aria-label="إخفاء الإعلان" onClick={dismiss}><X size={16}/></button>
+    {current.dismissible!==false&&<button type="button" aria-label="إخفاء الإعلان" onClick={dismiss}><X size={16}/></button>}
    </div>
   </div>
   {(expanded||paused||displayStyle==='minimal')&&<div className="heritage-news-expanded">{message}</div>}

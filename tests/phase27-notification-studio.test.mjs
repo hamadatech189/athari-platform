@@ -8,7 +8,7 @@ test('announcement management exposes scheduling, activation, colors and a previ
  const page=read('apps/admin/app/(manage)/announcements/page.tsx');
  for(const field of ['starts_at','ends_at','background_color','text_color','display_order','is_active']) assert.ok(page.includes(field),field);
  assert.match(page,/m-announcement-existing-preview/);
- assert.match(page,/type="date" name="starts_at"/);
+ assert.match(page,/type="datetime-local" name="starts_at"/);
 });
 
 test('announcement push delivery is opt-in, permission checked and validates its target',()=>{

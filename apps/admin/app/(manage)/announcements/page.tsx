@@ -1,12 +1,13 @@
 import {requirePermission} from '../../../lib/access';
-import {saveAnnouncement} from '../module-actions';
+import {cairoInput,cairoDisplay} from '@athari/shared/cairo-time';
+import {saveAnnouncement,archiveAnnouncement} from '../module-actions';
 export const dynamic='force-dynamic';
 
 type Announcement={
  id:string;title:string;body:string;target_url:string;background_color:string;text_color:string;
- is_active:boolean;display_order:number;starts_at:string|null;ends_at:string|null;
+ is_active:boolean;display_order:number;starts_at:string|null;ends_at:string|null;announcement_type:string;dismissible:boolean;archived_at:string|null;created_at:string;updated_at:string;created_by:string|null;
 };
-const localDate=(value:string|null)=>value?new Date(value).toISOString().slice(0,10):'';
+const localDate=(value:string|null)=>value?cairoInput(value):'';
 async function loadAnnouncements(c:Awaited<ReturnType<typeof requirePermission>>['c']){const {data,error}=await c.from('announcements').select('*').order('display_order').order('created_at',{ascending:false}).limit(100);return {data,error,now:Date.now()};}
 
 export default async function Announcements({searchParams}:{searchParams:Promise<Record<string,string|undefined>>}){
@@ -14,8 +15,8 @@ export default async function Announcements({searchParams}:{searchParams:Promise
  const q=await searchParams;
  const {data,error,now}=await loadAnnouncements(c);
  const rows=(data??[]) as Announcement[];
- const activeCount=rows.filter(a=>a.is_active&&(!a.starts_at||new Date(a.starts_at).getTime()<=now)&&(!a.ends_at||new Date(a.ends_at).getTime()>now)).length;
- const scheduledCount=rows.filter(a=>a.is_active&&!!a.starts_at&&new Date(a.starts_at).getTime()>now).length;
+ const activeCount=rows.filter(a=>a.is_active&&!a.archived_at&&(!a.starts_at||new Date(a.starts_at).getTime()<=now)&&(!a.ends_at||new Date(a.ends_at).getTime()>now)).length;
+ const scheduledCount=rows.filter(a=>a.is_active&&!a.archived_at&&!!a.starts_at&&new Date(a.starts_at).getTime()>now).length;
  const endedCount=rows.filter(a=>!!a.ends_at&&new Date(a.ends_at).getTime()<=now).length;
  return <>
   <div className="m-page-heading"><div><span className="m-page-kicker">التواصل والنشر</span><h1>إعلانات ورسائل المنصة</h1><p>تحكّم في الشريط الإعلاني المتحرك أعلى الموقع، وحدّد موعد ظهور الرسائل وألوانها وترتيبها، مع خيار إرسال تنبيه للمتصفحات المشتركة.</p></div><a className="m-btn" href="#new-announcement">＋ إنشاء إعلان</a></div>
@@ -37,7 +38,7 @@ export default async function Announcements({searchParams}:{searchParams:Promise
   <section className="m-card" id="new-announcement">
    <div className="m-section-heading"><div><span className="m-page-kicker">رسالة جديدة</span><h2>إنشاء رسالة جديدة</h2></div><span className="m-section-number">01</span></div>
    <form action={saveAnnouncement} className="m-form m-announcement-form">
-    <label>عنوان الإعلان<input name="title" required maxLength={180} placeholder="عنوان واضح ومختصر"/></label>
+    <label>نوع الإعلان<select name="announcement_type"><option value="general">عام</option><option value="course">دورة</option><option value="exam">اختبار</option><option value="urgent">عاجل</option><option value="maintenance">صيانة</option></select></label><label><input type="checkbox" name="dismissible" defaultChecked/> السماح للزائر بالإخفاء</label><label>عنوان الإعلان<input name="title" required maxLength={180} placeholder="عنوان واضح ومختصر"/></label>
     <label>محتوى الرسالة<textarea name="body" maxLength={500} rows={4} placeholder="اكتب تفاصيل الإعلان هنا..."/></label>
     <label>الرابط عند الضغط<input name="target_url" defaultValue="/" required placeholder="/library"/></label>
     <div className="m-grid">
@@ -46,8 +47,8 @@ export default async function Announcements({searchParams}:{searchParams:Promise
      <label>ترتيب العرض<input type="number" name="display_order" defaultValue="0" min="-10000" max="10000"/></label>
     </div>
     <div className="m-grid">
-     <label>بداية الظهور<input type="date" name="starts_at"/></label>
-     <label>نهاية الظهور<input type="date" name="ends_at"/></label>
+     <label>بداية الظهور (القاهرة)<input type="datetime-local" name="starts_at"/></label>
+     <label>نهاية الظهور (القاهرة)<input type="datetime-local" name="ends_at"/></label>
     </div>
     <div className="m-announcement-options">
      <label className="m-check-row"><input type="checkbox" name="is_active" defaultChecked/> تفعيل الإعلان على الموقع</label>
@@ -64,9 +65,9 @@ export default async function Announcements({searchParams}:{searchParams:Promise
     <div className="m-announcement-existing-preview heritage-announcement-preview" style={{background:a.background_color,color:a.text_color}}>
      <span>رسالة من إدارة المنصة</span><strong>{a.title}</strong>{a.body&&<p>{a.body}</p>}
     </div>
-    <form action={saveAnnouncement} className="m-form m-announcement-form">
+    <p className="m-muted">أُنشئ {cairoDisplay(a.created_at)} · آخر تحديث {cairoDisplay(a.updated_at)} · المنشئ {a.created_by??'غير محدد'}</p>{a.archived_at?<p>مؤرشف</p>:<><form action={saveAnnouncement} className="m-form m-announcement-form">
      <input type="hidden" name="id" value={a.id}/>
-     <label>العنوان<input name="title" defaultValue={a.title} required maxLength={180}/></label>
+     <label>نوع الإعلان<select name="announcement_type" defaultValue={a.announcement_type}><option value="general">عام</option><option value="course">دورة</option><option value="exam">اختبار</option><option value="urgent">عاجل</option><option value="maintenance">صيانة</option></select></label><label><input type="checkbox" name="dismissible" defaultChecked={a.dismissible}/> السماح للزائر بالإخفاء</label><label>العنوان<input name="title" defaultValue={a.title} required maxLength={180}/></label>
      <label>المحتوى<textarea name="body" defaultValue={a.body} maxLength={500} rows={4}/></label>
      <label>الرابط<input name="target_url" defaultValue={a.target_url} required/></label>
      <div className="m-grid">
@@ -75,8 +76,8 @@ export default async function Announcements({searchParams}:{searchParams:Promise
       <label>الترتيب<input type="number" name="display_order" defaultValue={a.display_order} min="-10000" max="10000"/></label>
      </div>
      <div className="m-grid">
-      <label>بداية الظهور<input type="date" name="starts_at" defaultValue={localDate(a.starts_at)}/></label>
-      <label>نهاية الظهور<input type="date" name="ends_at" defaultValue={localDate(a.ends_at)}/></label>
+      <label>بداية الظهور (القاهرة)<input type="datetime-local" name="starts_at" defaultValue={localDate(a.starts_at)}/></label>
+      <label>نهاية الظهور (القاهرة)<input type="datetime-local" name="ends_at" defaultValue={localDate(a.ends_at)}/></label>
      </div>
      <div className="m-announcement-options">
       <label className="m-check-row"><input type="checkbox" name="is_active" defaultChecked={a.is_active}/> تفعيل الإعلان</label>
@@ -84,7 +85,7 @@ export default async function Announcements({searchParams}:{searchParams:Promise
      </div>
      <p className="m-muted">إعادة إرسال الإشعار اختيارية ولا تحدث عند مجرد تعديل الإعلان.</p>
      <button type="submit">حفظ التعديلات</button>
-    </form>
+    </form><form action={archiveAnnouncement}><input type="hidden" name="id" value={a.id}/><button>إيقاف وأرشفة الإعلان</button></form></>}
    </details>)}
    {!(data??[]).length&&!error&&<p className="m-card">لا توجد إعلانات حتى الآن.</p>}
   </section>
