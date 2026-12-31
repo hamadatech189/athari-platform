@@ -37,7 +37,7 @@ export function AnnouncementSpotlight({announcements,displayStyle='bar'}:{announ
  },[moving,interacting,visible.length,current]);
  if(!current)return null;
  const dismiss=()=>{const next=[...new Set([...dismissed,current.id])];setDismissed(next);try{localStorage.setItem(STORAGE_KEY,JSON.stringify(next));window.dispatchEvent(new Event(EVENT));}catch{/* storage optional */}};
- const background=colorOr(current.background_color,'#103b32');
+ const background=colorOr(current.background_color,'#112b50');
  const color=readableText(colorOr(current.text_color,'#fffaf0'),background);
  let href='/';
  try{const candidate=current.target_url??'/';if(candidate.startsWith('/')&&!candidate.startsWith('//')&&!candidate.includes('\\'))href=candidate;else{const url=new URL(candidate);if(url.protocol==='https:'&&!url.username&&!url.password)href=url.href;}}catch{/* invalid legacy URL */}
@@ -55,11 +55,11 @@ export function AnnouncementSpotlight({announcements,displayStyle='bar'}:{announ
    </div>
    <div className="heritage-news-controls">
     {visible.length>1&&<><button type="button" aria-label="الإعلان السابق" onClick={()=>shift(-1)}><ChevronRight size={17}/></button><button type="button" aria-label="الإعلان التالي" onClick={()=>shift(1)}><ChevronLeft size={17}/></button></>}
-    {!reduced&&displayStyle!=='minimal'&&<button type="button" aria-label={paused?'تشغيل حركة الإعلان':'إيقاف حركة الإعلان'} onClick={()=>setPaused(v=>!v)}>{paused?<Play size={16}/>:<Pause size={16}/>}</button>}
+    {displayStyle!=='minimal'&&<button className="heritage-news-motion-toggle" type="button" hidden={reduced} aria-label={paused?'تشغيل حركة الإعلان':'إيقاف حركة الإعلان'} onClick={()=>setPaused(v=>!v)}>{paused?<Play size={16}/>:<Pause size={16}/>}</button>}
     {href!=='/'&&<Link className="heritage-news-link" href={href} {...(href.startsWith('https:')?{target:'_blank',rel:'noopener noreferrer'}:{})}>التفاصيل</Link>}
     <button type="button" aria-label="إخفاء الإعلان" onClick={dismiss}><X size={16}/></button>
    </div>
   </div>
-  {(expanded||paused||reduced||displayStyle==='minimal')&&<div className="heritage-news-expanded">{message}</div>}
+  {(expanded||paused||displayStyle==='minimal')&&<div className="heritage-news-expanded">{message}</div>}
  </section>;
 }

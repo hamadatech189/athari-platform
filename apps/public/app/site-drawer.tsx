@@ -7,6 +7,8 @@ import {useModalFocus} from '@athari/shared/overlay';
 import Link from 'next/link';
 import { ThemeToggle } from '@athari/shared/theme-toggle';
 import {PUBLIC_MAIN_LINKS} from '../lib/navigation';
+import {UserRound,BookOpen,Headphones,Clapperboard,MessageCircleQuestion,ChevronLeft} from 'lucide-react';
+const drawerIcons={'/about':UserRound,'/books':BookOpen,'/lessons':Headphones,'/clips':Clapperboard,'/fatwas':MessageCircleQuestion};
 
 type DrawerProps = {
   brandName: string;
@@ -73,7 +75,7 @@ export function SiteDrawer({ brandName, isSignedIn, displayName }: DrawerProps) 
         </div>
 
         <nav className="ath-drawer-body" aria-label="أقسام المنصة">
-          <div className="ath-drawer-primary">{PUBLIC_MAIN_LINKS.map(item=><Link href={item.href} key={item.href} onClick={close}>{item.label}<span aria-hidden="true">‹</span></Link>)}</div>
+          <div className="ath-drawer-primary">{PUBLIC_MAIN_LINKS.map(item=>{const Icon=drawerIcons[item.href];return <Link href={item.href} key={item.href} onClick={close}><span className="royal-drawer-link"><Icon size={21} strokeWidth={1.7} aria-hidden="true"/>{item.label}</span><ChevronLeft size={18} aria-hidden="true"/></Link>})}</div>
         </nav>
 
         <div className="ath-drawer-foot">

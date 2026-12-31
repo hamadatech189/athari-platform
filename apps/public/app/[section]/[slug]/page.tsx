@@ -425,7 +425,7 @@ export default async function Page({ params }: { params: Promise<{ section: stri
   return (
     <Frame>
       <Link href={`/${section}`}>{sections[section].title}</Link>
-      <article className="panel archive-detail">
+      <article className="panel archive-detail royal-archive-detail" data-kind={kind}>
         <Engagement kind="view" target={item.id} />
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
           {kind === 'fatwa' && d?.is_pinned && (

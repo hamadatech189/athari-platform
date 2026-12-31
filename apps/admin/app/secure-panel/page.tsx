@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {Library,Users,Megaphone,GraduationCap,ShieldCheck,Settings,ArrowUpLeft} from 'lucide-react';
+import {Library,Users,Megaphone,GraduationCap,ShieldCheck,Settings,ArrowUpLeft,FileText,ClipboardCheck,CheckCircle2,Archive} from 'lucide-react';
 import Layout from '../(manage)/layout';
 import {requirePermission,can} from '../../lib/access';
 import {checked,kinds} from '../../lib/manage';
@@ -32,6 +32,8 @@ export default async function Page(){
  const stats:[string,number][]=[...counts];
  if(series!==null)stats.unshift(['السلاسل العلمية',series]);
  if(member!==null)stats.push(['المستخدمون المسجلون',member]);
+ const totalStates=stateCounts.reduce((sum,n)=>sum+n,0);
+ const stateIcons=[FileText,ClipboardCheck,CheckCircle2,Archive];
  const quickLinks=[
   {href:"/content",label:"إدارة المحتوى",description:"المواد العلمية والنشر",permission:"content.view_all",icon:Library},
   {href:"/users",label:"المستخدمون",description:"الحسابات والأدوار",permission:"users.view",icon:Users},
@@ -43,7 +45,7 @@ export default async function Page(){
  return <Layout>
   <header className="edition-admin-intro"><span className="eyebrow">مركز إدارة التراث</span><h1>لوحة المعلومات</h1><p>{role==='OWNER'?'نظرة على إحصائيات المنصة الحالية من قاعدة البيانات.':'إحصائيات الأقسام التي تملك صلاحية إدارتها.'}</p><div className="m-actions">{allowedKinds[0]&&<Link className="m-btn" href={`/content/new?kind=${allowedKinds[0]}`}>إضافة مادة جديدة</Link>}{can(identity,'users.view')&&<Link href="/users">إدارة المستخدمين ←</Link>}</div></header>
   {quickLinks.length>0&&<section className="heritage-admin-quick"><div className="heritage-admin-section-title"><span className="eyebrow">مَسَاحَةُ العَمَلِ</span><h2>الوصول السريع</h2></div><div className="heritage-admin-quick-grid">{quickLinks.map(({icon:Icon,...item})=><Link href={item.href} key={item.href}><span className="heritage-admin-quick-icon"><Icon size={24} strokeWidth={1.6}/></span><span><strong>{item.label}</strong><small>{item.description}</small></span><ArrowUpLeft size={17} className="heritage-admin-arrow"/></Link>)}</div></section>}
-  {stateCounts.length>0&&<section className="m-card edition-dashboard-group"><h2>حالات النشر</h2><div className="m-grid">{statesLabels.map((label,i)=><div className="m-stat" key={label}>{label}<strong>{stateCounts[i].toLocaleString('ar-EG')}</strong></div>)}</div></section>}
+  {stateCounts.length>0&&<section className="m-card edition-dashboard-group"><div className="royal-dashboard-heading"><h2>حالات النشر</h2><span>{totalStates.toLocaleString('ar-EG')} مادة</span></div><div className="m-grid royal-state-grid">{statesLabels.map((label,i)=>{const Icon=stateIcons[i];const count=stateCounts[i];const percent=totalStates?Math.round(count/totalStates*100):0;return <div className="m-stat royal-state-card" data-state={i} key={label}><span className="royal-stat-icon"><Icon size={21} strokeWidth={1.7} aria-hidden="true"/></span><span>{label}</span><strong>{count.toLocaleString('ar-EG')}</strong><div className="royal-stat-meter"><progress value={count} max={totalStates||1} aria-label={label+' من إجمالي المواد'}/><small>{percent.toLocaleString('ar-EG')}٪</small></div></div>})}</div></section>}
   {stats.length>0&&<section className="m-card edition-dashboard-group"><h2>مؤشرات الأرشيف والحسابات</h2><div className="m-grid">{stats.map(([label,n])=><div className="m-stat" key={label}>{label}<strong>{n.toLocaleString('ar-EG')}</strong></div>)}</div></section>}
   <EducationOverview identity={identity}/>
   <section className="m-card"><h2>أحدث التعديلات</h2>{recent.length?<ul className="edition-recent-list">{recent.map(r=><li key={r.id}><Link href={`/content/${r.id}`}>{r.title}</Link><small>{new Date(r.updated_at).toLocaleString('ar-EG')}</small></li>)}</ul>:<p>لا توجد مواد متاحة لهذا الحساب بعد.</p>}</section>

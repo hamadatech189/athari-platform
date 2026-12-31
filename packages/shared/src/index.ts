@@ -1,5 +1,6 @@
 export const SITE_NAME = 'تراث الشيخ إمام بن علي الأثري';
 export const DEVELOPER = 'تطوير حماده عبدالفتاح';
+export const DEVELOPER_URL = 'https://hamada-portfolio-c70.pages.dev/';
 export const SECTIONS = [
   { key: 'audio', title: 'الدروس الصوتية', description: 'أرشيف الدروس والمحاضرات المسجلة.', symbol: 'audio' },
   { key: 'video', title: 'الدروس المرئية', description: 'الدروس العلمية المسجلة بالفيديو.', symbol: 'video' },

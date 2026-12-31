@@ -8,8 +8,8 @@ function Inline({text}:{text:string}){return <>{text.split(/(\[[^\]\n]+\]\(https
 function Biography({text}:{text:string}){return <>{text.split(/\n\s*\n/).filter(Boolean).map((part,i)=>{const lines=part.split('\n');if(lines.every(line=>line.startsWith('- ')))return <ul key={i}>{lines.map((line,j)=><li key={j}><Inline text={line.slice(2)}/></li>)}</ul>;if(part.startsWith('## '))return <h3 key={i}>{part.slice(3)}</h3>;if(part.startsWith('> '))return <blockquote key={i}>{part.replace(/^> /gm,'')}</blockquote>;return <p key={i} style={{whiteSpace:'pre-line',lineHeight:2}}><Inline text={part}/></p>})}</>;}
 export default async function About(){
  const p=await scholarProfileArt();
- return <><Header/><main id="main" className="shell section-block"><article className="panel"><span className="eyebrow">التعريف بالشيخ</span><div className="scholar-about-header">
- <div className="scholar-about-portrait"><ScholarPortrait src={p.portrait} alt={p.name} priority className="heritage-about-image"/></div>
+ return <><Header/><main id="main" className="shell section-block royal-inner-page"><article className="panel royal-scholar-page"><span className="eyebrow">التعريف بالشيخ</span><div className="scholar-about-header">
+ <div className="scholar-about-portrait"><ScholarPortrait src={p.portrait} alt={p.name} priority className="heritage-about-image" sizes="(max-width:760px) 78vw, 320px"/></div>
  <div><h1>{p.name}</h1>{p.title&&<p>{p.title}</p>}{p.short_bio&&<Biography text={p.short_bio}/>}</div>
  </div>{p.biography&&<section><h2>السيرة العلمية</h2><Biography text={p.biography}/></section>}
  {Object.entries(SCHOLAR_SECTIONS).map(([key,label])=>p.sections[key]&&<section key={key}><h2>{label}</h2><Biography text={p.sections[key]}/></section>)}

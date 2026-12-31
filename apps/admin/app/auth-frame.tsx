@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Brand } from '@athari/shared/brand';
 import { ThemeToggle } from '@athari/shared/theme-toggle';
+import { DeveloperCredit } from '@athari/shared/ui';
 import './auth.css';
 import '@athari/shared/heritage-edition.css';
 export function AuthFrame({title,children}:{title:string;children:ReactNode}){
@@ -21,7 +22,7 @@ export function AuthFrame({title,children}:{title:string;children:ReactNode}){
     </div>
     <div className="admin-auth-heading"><span>لوحة الإدارة</span><h1>{title}</h1></div>
     {children}
-    <div className="admin-auth-bottom"><Link href="https://imam-alathri.cc">العودة إلى الموقع العام</Link></div>
+    <div className="admin-auth-bottom"><Link href="https://imam-alathri.cc">العودة إلى الموقع العام</Link><DeveloperCredit/></div>
    </section>
   </div>
  </main>;

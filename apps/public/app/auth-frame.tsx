@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Brand } from '@athari/shared/brand';
 import { ThemeToggle } from '@athari/shared/theme-toggle';
+import { DeveloperCredit } from '@athari/shared/ui';
 import './auth.css';
 import '@athari/shared/heritage-edition.css';
 
@@ -27,6 +28,7 @@ export function AuthFrame({title,subtitle,children,variant="form"}:{title:string
      <nav aria-label="روابط المساعدة" className="auth-legal-links">
       <Link href="/privacy">الخصوصية</Link><Link href="/terms">الشروط</Link><Link href="/contact">الدعم الفني</Link>
      </nav>
+     <DeveloperCredit/>
     </footer>
    </section>
   </div>

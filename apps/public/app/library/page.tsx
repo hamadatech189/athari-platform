@@ -2,6 +2,7 @@ import {noIndex} from '../../lib/seo';
 export const metadata=noIndex;
 import Link from 'next/link';
 import {Frame} from '../archive-ui';
+import {ArchiveMasthead} from '../archive-masthead';
 import {SavedMaterials} from './saved-materials';
 import {RecentList,InstallButton} from '../experience-client';
 import {LibraryWorkspace} from '../library-workspace';
@@ -21,7 +22,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{page?:s
  const books=bookIds.length?await c.from('content_items').select('id,kind,title,slug,summary,published_at').in('id',bookIds).eq('kind','book').eq('status','Published').is('deleted_at',null).or('published_at.is.null,published_at.lte.now'):null;
  const bookRows=(books?.data??[]) as Entry[];
  const reading=(progress?.data??[]).flatMap(p=>{const book=bookRows.find(x=>x.id===p.content_id);return book?[{...book,page_number:p.page_number}]:[];});
- return <Frame><span className="eyebrow">مساحتك الشخصية</span><h1>مكتبتي</h1>
+ return <Frame><ArchiveMasthead title="مكتبتي" kind="library"/>
   <div className="c6-library-nav"><a className="c6-button" href="/offline.html">الدروس المحفوظة دون إنترنت</a><InstallButton/></div>
   <RecentList/>
   <section className="athari-library-reading"><h2>استكمال القراءة</h2>{!user?<p className="notice"><Link href="/login">سجل الدخول</Link> لمزامنة تقدم القراءة بين أجهزتك.</p>:reading.length?<div>{reading.map(item=><article key={item.id}><div><Link href={href(item)}>{item.title}</Link><small>آخر موضع محفوظ: الصفحة {item.page_number}</small></div><Link className="c6-button" href={href(item)}>استكمال القراءة</Link></article>)}</div>:<p className="muted">ستظهر هنا الكتب التي بدأت قراءتها.</p>}</section>

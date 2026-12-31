@@ -1,3 +1,4 @@
+import {StateCard} from '@athari/shared/ui';
 import {requirePermission} from '../../../lib/access';
 import {moderateComment,reviewReport} from './actions';
 
@@ -53,6 +54,6 @@ export default async function CommunityPage({
     <button type="submit">حفظ مراجعة البلاغ</button>
    </form>
   </article>)}
-  {!reports.length&&!reportsResult.error&&<p className="m-muted">لا توجد بلاغات حتى الآن.</p>}
+  {!reports.length&&!reportsResult.error&&<StateCard title="لا توجد بلاغات حتى الآن" description="تظهر البلاغات الواردة عند استقبالها." />}
  </div>;
 }

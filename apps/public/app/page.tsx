@@ -76,7 +76,7 @@ export default async function Home(){
 
       {(
         <section className="home-scholar section-block" aria-labelledby="home-scholar-title"><div className="home-scholar-crest" aria-hidden="true">۞</div>
-          <div className="home-scholar-photo"><ScholarPortrait src={scholar.portrait||"/sheikh-imam-home.webp"} alt="الشيخ إمام بن علي الأثري" className="home-scholar-img"/></div>
+          <div className="home-scholar-photo"><ScholarPortrait src={scholar.portrait||"/sheikh-imam-home.webp"} alt="الشيخ إمام بن علي الأثري" className="home-scholar-img" sizes="(max-width:760px) 65vw, 280px"/></div>
           <div>
             {scholar.title && <span className="eyebrow">{scholar.title}</span>}
             <h2 id="home-scholar-title">{scholar.name}</h2>

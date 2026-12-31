@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Brand } from '@athari/shared/brand';
 import { ThemeToggle } from '@athari/shared/theme-toggle';
 import { identityArt, visualTheme } from '../lib/identity';
-import { DEVELOPER } from '@athari/shared';
+import { DeveloperCredit } from '@athari/shared/ui';
 import { supabase } from '../lib/supabase';
 import { SiteDrawer } from './site-drawer';
 import { AnnouncementSpotlight } from './announcement-spotlight';
@@ -106,7 +106,7 @@ export async function Footer() {
             </a>
           ))}
         </nav>
-        <div className="ath-footer-bottom"><span>{branding.copyright_text||branding.name+" — حقوق المحتوى لأصحابها."}</span><span>{DEVELOPER}</span></div>
+        <div className="ath-footer-bottom"><span>{branding.copyright_text||branding.name+" — حقوق المحتوى لأصحابها."}</span><DeveloperCredit/></div>
       </div>
     </footer>
   );

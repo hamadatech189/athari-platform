@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { Eye, PlayCircle } from 'lucide-react';
+import { Eye, PlayCircle, BookOpen, Search } from 'lucide-react';
+import {ArchiveMasthead} from './archive-masthead';
 import { archive, href, list, sectionOf as sectionPath, type Entry, type Query } from '../lib/archive';
 import { Header, Footer } from './site-chrome';
 import { cardMedia, categories, type CardMedia } from '../lib/experience';
@@ -13,7 +14,7 @@ export function Frame({ children }: { children: ReactNode }) {
   return (
     <>
       <Header />
-      <main id="main" className="shell section-block">
+      <main id="main" className="shell section-block royal-inner-page">
         {children}
       </main>
       <Footer />
@@ -46,7 +47,7 @@ const kindLabels: Record<string, string> = {
 export async function Cards({ rows, media }: { rows: Entry[]; media?: Record<string, CardMedia> }) {
   const visuals = media ?? (await cardMedia(rows));
   if (!rows.length) {
-    return <p className="notice">لا توجد مواد منشورة مطابقة حاليًا.</p>;
+    return <div className="royal-empty"><BookOpen size={38} strokeWidth={1.3} aria-hidden="true"/><h2>لا توجد مواد منشورة مطابقة حاليًا.</h2><p>يمكنك تجربة بحث مختلف أو اختيار تصنيف آخر.</p></div>;
   }
 
   const allVideos = rows.every(r => r.kind === 'video' || r.kind === 'clip');
@@ -172,27 +173,16 @@ export async function Listing({
 
   return (
     <Frame>
-      <div className="c6-intro">
-        <div>
-          <span className="eyebrow">المكتبة العلمية</span>
-          <h1>{title}</h1>
-          <p>
-            {kind === 'fatwa'
-              ? 'ابحث في الأسئلة والأجوبة الموثقة. النتائج ذات الصلة ليست بالضرورة جوابًا مطابقًا لحالتك.'
-              : kind === 'video'
-                ? 'محاضرات ودروس مرئية مصنفة داخل سلاسل وأقسام واضحة.'
-                : 'تصفح المواد حسب التخصص أو ابحث عن عنوان محدد.'}
-          </p>
-        </div>
-      </div>
+      <ArchiveMasthead title={title==='الكتب'?'الكتب والمؤلفات':title} kind={kind}/>
+
 
       {switches && <nav className="archive-pages archive-type-tabs" aria-label="نوع المادة">
         {switches.map(tab=><Link key={tab.value} aria-current={(query.type??'')===tab.value?'page':undefined} href={path+'?'+new URLSearchParams({type:tab.value,q:query.q??'',category:query.category??'',sort:query.sort??'newest'})}>{tab.label}</Link>)}
       </nav>}
-      {kind==='fatwa'&&<p><Link className="archive-button" href="/ask-fatwa">أرسل سؤالك الشرعي</Link></p>}
+
 
       {visualCats.length > 0 && (
-        <div className="c6-categories">
+        <section className="royal-category-group" aria-label="التصنيفات"><h2>تصفّح حسب التصنيف</h2><div className="c6-categories">
           {visualCats.slice(0, 8).map(x => (
             <Link
               key={x.id}
@@ -208,7 +198,7 @@ export async function Listing({
               <div className="c6-card-body">{x.name}</div>
             </Link>
           ))}
-        </div>
+        </div></section>
       )}
 
       <ArchiveFilter
@@ -231,6 +221,7 @@ export async function Listing({
         <p className="notice">لم نجد فتوى مطابقة. جرّب كلمات أقل أو تصنيفًا آخر. لا يتم توليد إجابات تلقائية.</p>
       )}
 
+      <div className="royal-results-heading"><div><span className="eyebrow">المواد المنشورة</span><h2>{query.q?'نتائج البحث':'استكشف المحتوى'}</h2></div><span><Search size={15} aria-hidden="true"/> {result.rows.length.toLocaleString('ar-EG')} مادة في هذه الصفحة</span></div>
       <Cards rows={result.rows} />
 
       <nav className="archive-pages" aria-label="صفحات النتائج">

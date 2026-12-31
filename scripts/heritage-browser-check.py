@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 from pathlib import Path
 out=Path(os.environ.get('ATHARI_QA_OUTPUT','/tmp/athari-v3-qa'));out.mkdir(exist_ok=True)
 pub='http://localhost:3000';adm='http://localhost:3001'
-errors=[];warnings=[];overflows=[];visits=0
+errors=[];warnings=[];overflows=[];visits=0;routeFailures=[]
 def observe(page):
  page.on('pageerror',lambda e:errors.append(str(e)))
  page.on('console',lambda m:warnings.append(m.text) if 'Content Security Policy' in m.text or 'violates the following' in m.text else None)
@@ -18,32 +18,41 @@ def measure(p,label):
  if size['s']>size['w']+2:overflows.append((label,size))
  visits+=1
 def screenshot(p,name):
- p.wait_for_timeout(700);p.screenshot(path=str(out/(name+'.png')))
+ p.wait_for_timeout(350);p.screenshot(path=str(out/(name+'.png')))
 with sync_playwright() as w:
  b=w.chromium.launch(executable_path=os.environ.get('ATHARI_CHROMIUM','/tmp/chromium'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage','--no-zygote'])
  for width in [320,390,768,1024,1440]:
-  c=b.new_context(viewport={'width':width,'height':900},color_scheme='light');p=c.new_page();observe(p)
-  for route in ['/','/about','/books','/lessons','/clips','/fatwas','/search','/login','/register','/forgot-password','/privacy','/contact']:
+  c=b.new_context(viewport={'width':width,'height':900},color_scheme='light',service_workers='block');p=c.new_page();observe(p)
+  for route in ['/','/about','/books','/lessons','/lessons?type=video','/clips','/fatwas','/search','/login','/register','/forgot-password','/reset-password','/privacy','/terms','/copyright','/contact','/courses','/ask-fatwa','/ask-fatwa/track','/tasbeeh','/books/fixture-book','/audio/fixture-audio','/video/fixture-video','/transcripts/fixture-transcript','/articles/fixture-article','/clips/fixture-clip','/fatwas/fixture-fatwa']:
    rs=p.goto(pub+route,wait_until='domcontentloaded');assert rs.status==200,(route,rs.status)
    measure(p,str(width)+route)
+   if width in [390,1440] and route not in ['/','/login']:screenshot(p,'public-'+str(width)+'-'+route[1:].replace('/','-').replace('?','-').replace('=','-'))
    if route=='/login' and width in [390,1440]:screenshot(p,'public-login-'+str(width))
    if route=='/':
-    p.locator('.ath-home-portrait-image').wait_for();p.wait_for_function("document.querySelector('.ath-home-portrait-image').naturalWidth>0")
-    assert p.evaluate("document.fonts.check('700 40px Noto Naskh Arabic')")
+    p.locator('.ath-home-portrait-image:visible').first.wait_for();p.wait_for_function("[...document.querySelectorAll('.ath-home-portrait-image')].some(i=>i.getBoundingClientRect().width>0&&i.naturalWidth>0)")
+    assert p.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--royal-display-font').trim().length>0")
+    assert p.locator('footer a.ath-developer-credit').get_attribute('href')=='https://hamada-portfolio-c70.pages.dev/'
     if width in [390,1024,1440]:screenshot(p,'home-'+str(width))
   p.goto(adm+'/sign-in');measure(p,'admin-login-'+str(width))
   c.close()
- c=b.new_context(viewport={'width':1440,'height':900},color_scheme='light');p=c.new_page();observe(p);p.goto(pub)
+ c=b.new_context(viewport={'width':1440,'height':900},color_scheme='light',service_workers='block');p=c.new_page();observe(p);p.goto(pub)
  p.get_by_role('button',name='إيقاف حركة الإعلان').click();assert p.locator('.heritage-news-expanded').is_visible()
  p.get_by_role('button',name='الإعلان التالي').click();assert 'رسالة اختبارية ثانية' in p.locator('.heritage-news-expanded').inner_text()
  p.get_by_role('button',name='إخفاء الإعلان').click();p.reload();assert 'رسالة اختبارية ثانية' not in p.locator('.heritage-news').inner_text()
  p.locator('.theme-button').first.click();p.wait_for_function("document.documentElement.dataset.theme==='dark'");screenshot(p,'home-dark');measure(p,'home-dark')
  p.goto(pub+'/forgot-password');p.locator('input[name=email]').fill('alice@example.test');p.get_by_role('button',name='إرسال رسالة الاستعادة').click();p.wait_for_url('**/forgot-password?sent=1',timeout=15000);assert 'رسالة تحتوي' in p.locator('body').inner_text();p.goto(adm+'/sign-in');assert p.get_by_role('link',name='نسيت كلمة المرور؟').is_visible();screenshot(p,'admin-login');p.locator('input[name=email]').fill('owner@example.test');p.locator('input[name=password]').fill('FixtureOnly2026!');p.locator('form button[type=submit]').first.click();p.wait_for_url('**/secure-panel',timeout=20000)
- screenshot(p,'admin-home');measure(p,'admin-home')
+ screenshot(p,'admin-home');measure(p,'admin-home');assert p.locator('.royal-admin-footer a').get_attribute('href')=='https://hamada-portfolio-c70.pages.dev/'
  for width in [320,390,768,1024,1440]:
   p.set_viewport_size({'width':width,'height':900});measure(p,'admin-dashboard-'+str(width))
   if width in [390,1024]:screenshot(p,'admin-home-'+str(width))
  p.set_viewport_size({'width':390,'height':900});p.get_by_role('button',name='فتح قائمة الإدارة').click();assert p.get_by_role('button',name='إغلاق القائمة').is_visible();screenshot(p,'admin-menu-mobile');p.get_by_role('button',name='إغلاق القائمة').click()
+ for width in [390,1440]:
+  p.set_viewport_size({'width':width,'height':900})
+  for route in ['/content','/audio','/video','/books','/transcripts','/series','/clips','/benefits','/fatwas','/media','/categories','/tags','/courses','/course-enrollments','/course-students','/education-reports','/assessments','/certificates','/users','/member-settings','/rewards-settings','/reports','/admin-notifications','/announcements','/push-broadcast','/fatwa-inbox','/community','/live-events','/administrators','/roles','/audit-logs','/settings','/operations','/education-settings']:
+   resp=p.goto(adm+route,wait_until='domcontentloaded')
+   if resp.status!=200 or p.url.endswith('/denied') or p.locator('.edition-status').count():routeFailures.append((width,route,resp.status,p.url))
+   measure(p,'admin-'+str(width)+route)
+   screenshot(p,'admin-'+str(width)+'-'+route[1:])
  p.set_viewport_size({'width':1440,'height':900})
  p.goto(adm+'/announcements');measure(p,'announcement-admin');screenshot(p,'admin-ad')
  p.locator('#new-announcement input[name=title]').fill('إعلان تجريبي جديد - بيئة اختبار')
@@ -57,8 +66,15 @@ with sync_playwright() as w:
  p.goto(adm+'/users');measure(p,'users');assert 'طالب الاختبار الأول' in p.locator('body').inner_text()
  p.locator('input[name=q]').fill('alice');p.get_by_role('button',name='بحث',exact=True).click();p.wait_for_url('**q=alice**');assert 'طالب الاختبار الثاني' not in p.locator('body').inner_text()
  p.goto(adm+'/secure-panel');p.locator('.theme-button').first.click();p.wait_for_function("document.documentElement.dataset.theme==='dark'");screenshot(p,'admin-dark');measure(p,'admin-dark')
+ p.goto(pub+'/login');p.locator('input[name=email]').fill('alice@example.test');p.locator('input[name=password]').fill('FixtureOnly2026!');p.locator('form.auth-login-form button[type=submit]').click();p.wait_for_url(lambda u: '/login' not in u,timeout=15000)
+ for width in [390,1440]:
+  p.set_viewport_size({'width':width,'height':900})
+  for route in ['/account','/library','/notifications','/achievements','/account/courses','/account/assessments','/account/certificates','/live']:
+   resp=p.goto(pub+route,wait_until='domcontentloaded')
+   if resp.status!=200 or p.locator('.edition-status').count():routeFailures.append((width,route,resp.status,p.url))
+   measure(p,'member-'+str(width)+route);screenshot(p,'member-'+str(width)+'-'+route[1:].replace('/','-'))
  c.close()
- c=b.new_context(viewport={'width':390,'height':844},reduced_motion='reduce');p=c.new_page();p.goto(pub);assert p.locator('.heritage-news-expanded').is_visible();assert not p.get_by_role('button',name='إيقاف حركة الإعلان').count();measure(p,'reduced-motion')
+ c=b.new_context(viewport={'width':390,'height':844},reduced_motion='reduce',service_workers='block');p=c.new_page();p.goto(pub);assert not p.get_by_role('button',name='إيقاف حركة الإعلان').is_visible();p.locator('.heritage-news-text').click();assert p.locator('.heritage-news-expanded').is_visible();measure(p,'reduced-motion')
  c.close();b.close()
-print({'visits':visits,'errors':errors,'warnings':warnings,'overflows':overflows})
-assert not errors and not warnings and not overflows
+print({'visits':visits,'errors':errors,'warnings':warnings,'overflows':overflows,'routeFailures':routeFailures})
+assert not errors and not warnings and not overflows and not routeFailures

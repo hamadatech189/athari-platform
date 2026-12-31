@@ -11,5 +11,5 @@ test('courses are removed from primary public navigation but admin education rem
  const nav=read('apps/public/lib/navigation.ts'),admin=read('apps/admin/app/(manage)/layout.tsx');assert.doesNotMatch(nav,/href:'\/courses'/);assert.match(admin,/\/courses/);assert.match(admin,/\/course-enrollments/);
 });
 test('scientific books, lessons and published fatwas remain available',()=>{
- const publicNav=read('apps/public/lib/navigation.ts');for(const route of ['/books','/lessons','/fatwas'])assert.ok(publicNav.includes(route),route);assert.match(read('apps/public/app/archive-ui.tsx'),/href="\/ask-fatwa"/);
+ const publicNav=read('apps/public/lib/navigation.ts');for(const route of ['/books','/lessons','/fatwas'])assert.ok(publicNav.includes(route),route);assert.match(read('apps/public/app/archive-ui.tsx'),/<ArchiveMasthead/);assert.match(read('apps/public/app/archive-masthead.tsx'),/href="\/ask-fatwa"/);
 });
