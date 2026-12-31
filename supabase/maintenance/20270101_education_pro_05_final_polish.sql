@@ -48,4 +48,38 @@ language sql stable security definer set search_path='' as $$
  where athari_private.course_staff('courses.reports') and (p_course is null or c.id=p_course) group by c.id,l.id order by coalesce(sum(p.watched_seconds),0) desc,l.id limit 50
 $$;
 revoke all on function public.exam_score_distribution(uuid),public.course_engagement_report(uuid,int) from public,anon,authenticated;grant execute on function public.exam_score_distribution(uuid),public.course_engagement_report(uuid,int) to authenticated;
+create or replace function athari_private.certificate_eligible(p_course uuid,p_user uuid) returns boolean
+language plpgsql stable security definer set search_path='' as $$
+declare cfg public.course_certificate_settings;
+begin
+ cfg:=athari_private.certificate_config(p_course);
+ if not coalesce(cfg.enabled,false) or not exists(select 1 from public.course_enrollments e join public.courses c on c.id=e.course_id where e.course_id=p_course and e.user_id=p_user and e.status='active' and c.status in ('ongoing','completed','archived')) then return false;end if;
+ if cfg.require_completion and (
+ not exists(select 1 from public.course_lessons l join public.course_sections s on s.id=l.section_id where l.course_id=p_course and l.published and s.published)
+ or exists(select 1 from public.course_lessons l join public.course_sections s on s.id=l.section_id where l.course_id=p_course and l.published and s.published and not exists(select 1 from public.course_lesson_progress p where p.lesson_id=l.id and p.user_id=p_user and p.completed_at is not null))
+ ) then return false;end if;
+ if cfg.require_pass and (
+ not exists(select 1 from public.course_assessments a where a.course_id=p_course and a.status='published' and (a.id=cfg.assessment_id or cfg.assessment_id is null and a.is_final))
+ or exists(select 1 from public.course_assessments a where a.course_id=p_course and a.status='published' and (a.id=cfg.assessment_id or cfg.assessment_id is null and a.is_final) and not exists(select 1 from public.assessment_attempts x where x.assessment_id=a.id and x.user_id=p_user and x.passed is true and x.percent>=cfg.pass_percent and athari_private.assessment_result_visible(x,a)))
+ ) then return false;end if;
+ if exists(select 1 from public.course_assessments a where a.course_id=p_course and a.is_required and a.status in ('published','scheduled','ended') and (a.published_at is null or a.published_at<=now()) and (a.audience_mode='all' or exists(select 1 from public.assessment_audience au where au.assessment_id=a.id and au.user_id=p_user)) and not exists(select 1 from public.assessment_attempts x where x.assessment_id=a.id and x.user_id=p_user and x.passed is true and athari_private.assessment_result_visible(x,a))) then return false;end if;
+ return true;
+end $$;
+create or replace function public.reissue_course_certificate(p_id uuid) returns uuid
+language plpgsql security definer set search_path='' as $$
+declare x public.course_certificates;cfg public.course_certificate_settings;rid uuid;c public.courses;name text;title text;sig text;style text;
+begin
+ if not athari_private.course_staff('certificates.manage') then raise exception 'Access denied';end if;
+ select * into x from public.course_certificates where id=p_id and status='revoked' and issued_at is not null for update;
+ if not found or not(case when x.course_id is not null then athari_private.certificate_eligible(x.course_id,x.user_id) else athari_private.exam_certificate_eligible(x.assessment_id,x.user_id) end) then raise exception 'Not eligible for reissue';end if;
+ perform pg_advisory_xact_lock(hashtextextended(x.user_id::text||coalesce(x.course_id,x.assessment_id)::text,87));
+ if exists(select 1 from public.course_certificates where user_id=x.user_id and course_id is not distinct from x.course_id and assessment_id is not distinct from x.assessment_id and status in ('pending','issued')) then raise exception 'Current certificate exists';end if;
+ select display_name into name from public.profiles where id=x.user_id;
+ if x.course_id is not null then cfg:=athari_private.certificate_config(x.course_id);select * into c from public.courses where id=x.course_id;title:=c.title;sig:=cfg.approved_signature;style:=cfg.template;
+ else select a.title,s.approved_signature into title,sig from public.course_assessments a join public.exam_certificate_settings s on s.assessment_id=a.id where a.id=x.assessment_id;style:='classic';end if;
+ insert into public.course_certificates(user_id,course_id,assessment_id,student_name,course_title,status,issued_at,approved_by,template,approved_signature,reissued_from)
+ values(x.user_id,x.course_id,x.assessment_id,name,title,'issued',now(),auth.uid(),style,coalesce(sig,''),x.id) returning id into rid;
+ insert into public.user_notifications(user_id,event_key,notification_type,title,body,href) values(x.user_id,'certificate:'||rid||':issued','certificate','أُعيد إصدار شهادتك العلمية',left(title,500),'/account/certificates') on conflict(user_id,event_key) do nothing;
+ return rid;
+end $$;
 commit;
