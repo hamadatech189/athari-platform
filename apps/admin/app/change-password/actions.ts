@@ -17,5 +17,5 @@ export async function changeInitialPassword(form:FormData){
   body:{action:'rotate',password}
  });
  if(error||data?.ok!==true)redirect('/change-password?error=save');
- redirect('/dashboard');
+ redirect('/secure-panel');
 }

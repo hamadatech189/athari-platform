@@ -23,8 +23,8 @@ function youtubeId(raw:string):string|null {
 const val=(f:FormData,k:string)=>String(f.get(k)??'').trim();
 const opt=(f:FormData,k:string)=>val(f,k)||null;
 function fail(path:string,message:string){
- console.error('ADMIN_WRITE',message);
  const reason=message.includes('Episode has linked content')?'linked':message.includes('Confirmation required')?'confirm':message.includes('Invalid YouTube')?'youtube':message.includes('Missing source')?'fatwa':message.includes('Missing body')?'body':message.includes('Invalid transcript timestamp')?'segments':message.includes('Invalid fields')?'fields':message.includes('Content details required')?'file':message.includes('Media not ready')||message.includes('Invalid media')?'media':message.includes('duplicate key')?'duplicate':message.includes('Access denied')||message.includes('row-level security')?'permission':message.includes('schema cache')?'migration':'database';
+ console.error('ADMIN_WRITE',reason);
  redirect(path+(path.includes('?')?'&':'?')+'error='+reason);
 }
 function parseTimedSegments(raw:string):{start_seconds:number;text:string}[]|null{
@@ -182,9 +182,10 @@ export async function saveAdminRole(f:FormData){
 
 export async function assignAdminRole(f:FormData){
  const {c}=await requireOwner();
- const userId=uuid.parse(val(f,'user_id'));
- const roleId=uuid.parse(val(f,'role_id'));
- const active=val(f,'active')==='true';
+ const userIdResult=uuid.safeParse(val(f,'user_id')),roleIdResult=uuid.safeParse(val(f,'role_id'));
+ const state=val(f,'active');
+ if(!userIdResult.success||!roleIdResult.success||!['true','false'].includes(state))return fail('/administrators','Invalid fields');
+ const userId=userIdResult.data,roleId=roleIdResult.data,active=state==='true';
  const {error}=await c.rpc('admin_assign_role',{p_user_id:userId,p_role_id:roleId,p_active:active});
  if(error)return fail('/administrators',error.message);
  redirect('/administrators?ok=1');

@@ -1,4 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "git": { "deploymentEnabled": { "work/audit-repair-20261228": false } }
+  "git": {
+    "deploymentEnabled": {
+      "work/audit-repair-20261228": false,
+      "work/integrated-refresh-20261231": false
+    }
+  }
 }

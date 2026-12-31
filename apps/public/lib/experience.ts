@@ -50,7 +50,7 @@ async function artFor(content: string[], series: string[], categories: string[])
     [...buckets].map(async ([bucket, paths]) => {
       const { data: signedUrls, error: signErr } = await c.storage.from(bucket).createSignedUrls([...paths], 3600);
       if (signErr) {
-        console.warn('C6_ART_SIGN', signErr.message);
+        console.warn('C6_ART_SIGN','signing_failed');
         return;
       }
       for (const x of signedUrls ?? []) {

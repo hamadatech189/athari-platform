@@ -20,7 +20,7 @@ export async function beginUpload(mime:string,size:number){
   }catch{ return {error:'إعداد R2 غير مكتمل.'}; }
  }
  const {data,error}=await c.storage.from(bucket).createSignedUploadUrl(path,{upsert:false});
- if(error||!data){console.error('UPLOAD_START',error?.message);return {error:'تعذر بدء الرفع. تحقق من إعداد التخزين والصلاحيات.'};}
+ if(error||!data){console.error('UPLOAD_START',error?'storage_error':'empty_result');return {error:'تعذر بدء الرفع. تحقق من إعداد التخزين والصلاحيات.'};}
  return {provider:'supabase' as const,path,token:data.token,url:undefined};
 }
 export async function finishUpload(path:string,provider:string='supabase'){
@@ -36,7 +36,7 @@ export async function finishUpload(path:string,provider:string='supabase'){
  }
  if(provider!=='supabase')return {error:'مزود غير صالح'};
  const {data,error}=await c.rpc('register_direct_asset',{p_path:path});
- if(error||typeof data!=='string'){console.error('UPLOAD_FINISH',error?.message);return {error:'تعذر تسجيل الملف. راجع سجل Terminal.'};}
+ if(error||typeof data!=='string'){console.error('UPLOAD_FINISH',error?.code??'empty_result');return {error:'تعذر تسجيل الملف. راجع سجل Terminal.'};}
  return {id:data};
 }
 

@@ -26,7 +26,7 @@ export function AdminShell({navigation,brand,account,theme,notifications,logout,
   <header className="phase2-admin-toolbar">
    <button ref={toggle} type="button" className="phase2-admin-mobile-trigger" aria-label="فتح قائمة الإدارة" aria-expanded={mobileOpen} aria-controls="phase2-admin-sidebar" onClick={()=>setMobileOpen(v=>!v)}>☰</button>
    <button type="button" className="phase2-admin-desktop-trigger" aria-label={collapsed?'إظهار القائمة الجانبية':'طي القائمة الجانبية'} aria-expanded={!collapsed} aria-controls="phase2-admin-sidebar" onClick={()=>setCollapsed(v=>!v)}>☰</button>
-   <div className="phase2-admin-toolbar-title"><small>لوحة إدارة المنصة</small><strong>{active?.label??'مركز الإدارة'}</strong></div>
+   <div className="phase2-admin-toolbar-title"><small>تراث الشيخ إمام · مركز الإدارة</small><strong>{active?.label??'مركز الإدارة'}</strong></div>
    <div className="phase2-admin-toolbar-tools">{theme}{notifications}{account}</div>
   </header>
   {mobileOpen&&<button type="button" aria-label="إغلاق خلفية القائمة" className="phase2-admin-backdrop" onClick={close}/>}

@@ -14,9 +14,9 @@ export async function login(form:FormData){
  const c=await supabase();
  const {error}=await c.auth.signInWithPassword({email,password});
  if(error)redirect('/login?error=1');
- redirect('/dashboard');
+ redirect('/secure-panel');
 }
 export async function logout(){const c=await supabase();await c.auth.signOut({scope:'local'});redirect('/login');}
 export type Enrollment={id:string;secret:string;error:string};
 export async function enroll(_:Enrollment,form:FormData):Promise<Enrollment>{void form;const {c}=await adminIdentity();const {data:existing,error:listError}=await c.auth.mfa.listFactors();if(listError||existing.totp.length)return {id:'',secret:'',error:'يوجد عامل تحقق مسجل أو تعذر التحقق.'};for(const f of existing.all){if(f.factor_type==='totp'&&f.status==='unverified'){const {error}=await c.auth.mfa.unenroll({factorId:f.id});if(error)return {id:'',secret:'',error:'تعذر إعادة إعداد العامل.'};}}const {data,error}=await c.auth.mfa.enroll({factorType:'totp',friendlyName:'Athari Admin'});if(error||!data)return {id:'',secret:'',error:'تعذر إعداد التحقق الثنائي.'};return {id:data.id,secret:data.totp.secret,error:''};}
-export async function verify(form:FormData){const {c}=await adminIdentity();const v=z.object({factorId:z.string().uuid(),code:z.string().regex(/^\d{6}$/)}).safeParse(Object.fromEntries(form));if(!v.success)redirect('/mfa?error=1');const {error}=await c.auth.mfa.challengeAndVerify(v.data);if(error)redirect('/mfa?error=1');redirect('/dashboard');}
+export async function verify(form:FormData){const {c}=await adminIdentity();const v=z.object({factorId:z.string().uuid(),code:z.string().regex(/^\d{6}$/)}).safeParse(Object.fromEntries(form));if(!v.success)redirect('/mfa?error=1');const {error}=await c.auth.mfa.challengeAndVerify(v.data);if(error)redirect('/mfa?error=1');redirect('/secure-panel');}

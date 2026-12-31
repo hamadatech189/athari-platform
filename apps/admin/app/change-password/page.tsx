@@ -11,7 +11,7 @@ export default async function ChangePassword({searchParams}:{searchParams:Promis
  const {data,error}=await c.from('admin_staff_accounts')
   .select('must_change_password').eq('user_id',user.id).maybeSingle();
  if(error)redirect('/denied');
- if(!data?.must_change_password)redirect('/dashboard');
+ if(!data?.must_change_password)redirect('/secure-panel');
  const q=await searchParams;
  return <AuthFrame title="تغيير كلمة المرور الأولية">
   <p>لحماية الحساب، اختر كلمة مرور خاصة بك قبل دخول لوحة الإدارة.</p>

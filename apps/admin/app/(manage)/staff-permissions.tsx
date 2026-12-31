@@ -24,13 +24,11 @@ export async function StaffPermissionEditor({
  return <section className="m-card" aria-label="تخصيص صلاحيات المشرف">
   <div className="m-actions"><h2>الصلاحيات الفردية: {name}</h2><Link href="/administrators">إغلاق</Link></div>
   <p className="m-muted">يمكنك منح الصلاحية أو منعها لهذا المشرف وحده، أو العودة إلى صلاحيات دوره. لا يمكن تعديل صلاحيات المالك أو منح صلاحيات إدارة النظام المحجوزة له.</p>
-  {groups.map(group=><div key={group} className="m-card">
+  {groups.map(group=><div key={group} className="edition-permission-group">
    <h3>{group}</h3>
-   <div className="m-grid">
-    {catalog.filter(p=>p.group_name===group).map(p=><form action={saveUserPermissionOverride} key={p.permission_key} className="m-form m-card">
-     <strong>{p.label}</strong>
-     <small dir="ltr" className="m-muted">{p.permission_key}</small>
-     <small>{basePermissions.includes(p.permission_key)?'متاحة في الدور':'غير متاحة في الدور'}</small>
+   <div>
+    {catalog.filter(p=>p.group_name===group).map(p=><form action={saveUserPermissionOverride} key={p.permission_key} className="m-form edition-permission-row">
+     <div><strong>{p.label}</strong><small>{basePermissions.includes(p.permission_key)?'متاحة في الدور':'غير متاحة في الدور'}</small></div>
      <input type="hidden" name="user_id" value={userId}/>
      <input type="hidden" name="permission_key" value={p.permission_key}/>
      <label>تخصيص الصلاحية

@@ -98,17 +98,23 @@ Deno.serve(async req=>{
   const {data:target,error:targetError}=await admin.from('user_roles')
    .select('role,active').eq('user_id',id).maybeSingle();
   if(targetError||!target||target.role!=='PUBLISHER')return json({error:'invalid_target'},403);
-  // Suspend new logins first. Existing JWTs lose admin privileges when
-  // the role row is deleted; authored scientific content remains intact.
-  const {error:banError}=await admin.auth.admin.updateUserById(id,{ban_duration:'876000h'});
-  if(banError)return json({error:'database'},503);
+  // Only a separately provisioned staff account loses its login. An ordinary
+  // member promoted by the owner keeps access to their learning/profile data.
+  // Existing JWTs lose administrative privileges when their role is removed.
+  const staffRecord=await admin.from('admin_staff_accounts').select('user_id').eq('user_id',id).maybeSingle();
+  if(staffRecord.error)return json({error:'database'},503);
+  const provisioned=Boolean(staffRecord.data);
+  if(provisioned){
+   const {error:banError}=await admin.auth.admin.updateUserById(id,{ban_duration:'876000h'});
+   if(banError)return json({error:'database'},503);
+  }
   const {error:revokeError}=await admin.from('user_roles').delete().eq('user_id',id);
   if(revokeError)return json({error:'database'},503);
   const {error:staffError}=await admin.from('admin_staff_accounts').delete().eq('user_id',id);
   if(staffError)return json({error:'database'},503);
   await admin.from('audit_logs').insert({
    actor_id:user.id,action:'REMOVE_STAFF_ACCESS',table_name:'user_roles',
-   new_data:{user_id:id,access:'revoked',auth_login:'banned'}
+   new_data:{user_id:id,access:'revoked',auth_login:provisioned?'banned':'retained'}
   });
   return json({ok:true});
  }

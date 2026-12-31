@@ -3,9 +3,17 @@ import Link from 'next/link';
 import { Brand } from '@athari/shared/brand';
 import { ThemeToggle } from '@athari/shared/theme-toggle';
 import './auth.css';
+import '@athari/shared/heritage-edition.css';
 export function AuthFrame({title,children}:{title:string;children:ReactNode}){
  return <main className="admin-auth-stage admin-auth-compact-stage" id="main">
   <div className="admin-auth-card admin-auth-compact-card">
+   <aside className="edition-auth-aside" aria-hidden="true">
+    <span className="edition-auth-monogram">۞</span>
+    <span className="edition-auth-kicker">تراث الشيخ إمام بن علي الأثري</span>
+    <strong>مساحة إدارة<br/>موثوقة ومنظمة</strong>
+    <span className="edition-auth-rule"/>
+    <p>للمسؤولين المعتمدين فقط.</p>
+   </aside>
    <section className="admin-auth-form-panel">
     <div className="admin-auth-toolbar">
      <Link href="https://imam-alathri.cc" className="admin-auth-compact-brand" aria-label="الموقع العام"><Brand/></Link>

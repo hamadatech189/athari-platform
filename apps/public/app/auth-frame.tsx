@@ -3,10 +3,18 @@ import Link from 'next/link';
 import { Brand } from '@athari/shared/brand';
 import { ThemeToggle } from '@athari/shared/theme-toggle';
 import './auth.css';
+import '@athari/shared/heritage-edition.css';
 
-export function AuthFrame({title,subtitle,children}:{title:string;subtitle?:string;children:ReactNode}){
+export function AuthFrame({title,subtitle,children,variant="form"}:{title:string;subtitle?:string;children:ReactNode;variant?:"form"|"account"}){
  return <main className="auth-stage auth-compact-stage" id="main">
-  <div className="auth-card auth-compact-card">
+  <div className={`auth-card auth-compact-card${variant==="account"?" edition-account-card":""}`}>
+   {variant==="form"&&<aside className="edition-auth-aside" aria-hidden="true">
+    <span className="edition-auth-monogram">۞</span>
+    <span className="edition-auth-kicker">تراث الشيخ إمام بن علي الأثري</span>
+    <strong>العلم أمانة<br/>والأثر باقٍ</strong>
+    <span className="edition-auth-rule"/>
+    <p>منصة لحفظ التراث العلمي والدعوي ونشره.</p>
+   </aside>}
    <section className="auth-panel-body">
     <div className="auth-panel-head">
      <Link href="/" className="auth-compact-brand" aria-label="الصفحة الرئيسية"><Brand/></Link>

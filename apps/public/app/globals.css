@@ -906,3 +906,44 @@ body,body:has(.c6-player-fixed:not(.c6-audio-hidden)){padding-bottom:var(--ath-p
 .site-header.ath-header{background:var(--surface);backdrop-filter:none}
 .ath-home-shortcuts a{min-height:56px}
 @media(max-width:480px){.ath-home-shortcuts a{min-height:52px}.ath-home-shortcuts a:last-child{justify-content:center}}
+
+/* Heritage edition — editorial reading hierarchy and efficient, GPU-light motion. */
+.ath-home{--her-rule:color-mix(in srgb,var(--gold) 40%,var(--line))}
+.ath-home-hero.hero{margin-top:clamp(14px,3vw,32px);gap:clamp(22px,5vw,76px);padding:clamp(26px,6vw,78px);min-height:clamp(420px,46vw,590px);border-radius:28px;background:radial-gradient(ellipse at 5% 12%,#d1b57d23,transparent 42%),linear-gradient(125deg,#0c1d2c,#132b3c 63%,#294657);border-color:#d1b57d66}
+.ath-home-hero.hero::before{opacity:.14;mask-image:linear-gradient(120deg,black,transparent 64%)}
+.ath-home-hero.hero::after{inset:18px;border-radius:14px;border-color:#d1b57d3b}
+.ath-home-hero h1{font-size:clamp(33px,5.1vw,64px);font-weight:750;line-height:1.35;max-width:15ch}
+.ath-home-hero-copy>p{max-width:46ch;line-height:1.95;font-size:clamp(15px,1.6vw,19px)}
+.ath-home-portrait-wrap{width:min(100%,400px);padding:10px;isolation:isolate}
+.ath-home-portrait{border-radius:200px 200px 18px 18px;border:1.5px solid #d1b57d;box-shadow:0 24px 60px #0005}
+.ath-home-portrait-caption{border-radius:0 0 18px 18px;padding:22px 14px 16px}
+.ath-home-portrait::after{border-radius:inherit}
+.ath-home-ornament{inset-inline-end:-6px;top:10px;width:60px;height:60px;border-radius:17px;transform:rotate(8deg)}
+.ath-home-shortcuts{gap:12px;margin:22px 0 36px}
+.ath-home-shortcuts a{min-height:92px;justify-content:flex-start;padding:14px;gap:12px;border-radius:16px;box-shadow:0 8px 30px #101e3608;border-top:2px solid var(--her-rule);font-size:clamp(12px,1.35vw,16px)}
+.ath-home-shortcuts a>span:first-child{width:42px;height:42px;border-radius:12px;font-size:22px}
+.ath-home-content-section,.home-scholar{margin-block:clamp(18px,3vw,40px)}
+.ath-home-content-section{padding-block:24px;border-block-start:1px solid var(--her-rule)}
+.ath-home-content-section .archive-heading{gap:16px;align-items:flex-end}
+.ath-home-content-section .archive-heading h2{font-size:clamp(24px,3.3vw,38px);line-height:1.45}
+.home-scholar{border-radius:26px;background:var(--surface);border-color:var(--her-rule)}
+.home-scholar-photo{border-width:2px;border-radius:180px 180px 14px 14px;padding:0}
+.ath-header .ath-main-nav a[aria-current=page]{color:var(--accent-text);font-weight:750;border-bottom:2px solid var(--gold)}
+.archive-heading{padding-block:10px 18px;border-block-end:1px solid var(--her-rule,var(--line))}
+.archive-filter,.edu-panel-card,.athari-book-reader,.athari-library-panel{border-color:var(--her-rule,var(--line));box-shadow:0 8px 22px #101e3608}
+:where(.c6-card,.archive-card,.edu-video-card,.ath-home-shortcuts a){transition:transform .18s ease,box-shadow .2s ease,border-color .2s ease}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){:where(.c6-card,.archive-card,.edu-video-card):hover{transform:translateY(-3px);border-color:var(--gold);box-shadow:var(--edition-elevation)}}
+@media(max-width:760px){
+ .ath-home-hero.hero{min-height:0;gap:22px;padding:26px 20px;border-radius:21px;grid-template-columns:minmax(0,1fr)}
+ .ath-home-hero.hero::after{inset:9px;border-radius:14px}
+ .ath-home-hero h1{font-size:clamp(29px,7vw,39px);max-width:none}
+ .ath-home-portrait-wrap{width:min(76%,290px)}
+ .ath-home-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 20px}
+ .ath-home-shortcuts a{min-height:66px;padding:10px;gap:8px}
+ .ath-home-shortcuts a>span:first-child{width:34px;height:34px}
+ .ath-home-shortcuts a:last-child{grid-column:1/-1;justify-content:center}
+ .home-scholar{grid-template-columns:1fr;gap:18px;padding:20px}
+ .home-scholar-photo{width:min(65%,220px);justify-self:center}
+}
+@media(max-width:390px){.ath-home-hero.hero{padding:22px 16px}.ath-home-search form{display:grid;grid-template-columns:minmax(0,1fr);align-items:end}.ath-home-search form label{min-width:0;width:100%}.ath-home-search button{width:100%}.ath-home-actions>*{flex:1 1 140px}.ath-home-shortcuts a{font-size:12px;padding:7px}}
+@media(prefers-reduced-motion:reduce){.ath-home-ornament{transform:none}}

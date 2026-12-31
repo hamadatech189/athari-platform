@@ -1,3 +1,4 @@
+import {headers} from 'next/headers';
 export const dynamic = 'force-dynamic';
 
 import Link from 'next/link';
@@ -145,7 +146,7 @@ export default async function Page({ params }: { params: Promise<{ section: stri
   const kind = kinds[section];
   const { data: item, error } = await readDetail(kind, slug);
   if (error) {
-    console.error('ARCHIVE_DETAIL_ERROR', { section, slug, code: error.code, message: error.message });
+    console.error('ARCHIVE_DETAIL_ERROR',{section,code:error.code});
     throw new Error('تعذر قراءة المادة');
   }
   if (!item) notFound();
@@ -478,6 +479,7 @@ export default async function Page({ params }: { params: Promise<{ section: stri
             {kind === 'fatwa' && (
               <section className="fatwa-answer">
                 <script
+                  nonce={(await headers()).get('x-nonce')??undefined}
                   type="application/ld+json"
                   dangerouslySetInnerHTML={{
                     __html: fatwaArticle({

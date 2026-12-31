@@ -1,8 +1,10 @@
+import {headers} from 'next/headers';
 import {seoOrigin,indexingEnabled} from '../lib/seo';
 import type { Metadata } from 'next';
 import type { ReactNode, CSSProperties } from 'react';
 import { SITE_NAME } from '@athari/shared';
 import './globals.css';
+import '@athari/shared/heritage-edition.css';
 import {MotionPage} from './motion';
 import {ExperienceProvider} from './experience-client';
 import {visualTheme} from '../lib/identity';
@@ -12,5 +14,6 @@ const themeScript = `try { var t=localStorage.getItem('athari-theme'); document.
 export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   const theme=await visualTheme();
   const style=lightThemeStyles(theme) as CSSProperties;
-  return <html lang="ar" dir="rtl" data-lang="ar" data-font={theme.font} data-radius={theme.radius} data-announcement-style={theme.announcement_style} suppressHydrationWarning style={style}><head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head><body><ExperienceProvider><MotionPage>{children}</MotionPage></ExperienceProvider></body></html>;
+  const nonce=(await headers()).get('x-nonce')??undefined;
+  return <html lang="ar" dir="rtl" data-lang="ar" data-font={theme.font} data-radius={theme.radius} data-announcement-style={theme.announcement_style} suppressHydrationWarning style={style}><head><script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeScript }} /></head><body><ExperienceProvider><MotionPage>{children}</MotionPage></ExperienceProvider></body></html>;
 }

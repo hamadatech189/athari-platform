@@ -1,3 +1,4 @@
+import {cache} from 'react';
 import {supabase} from './supabase';
 import {redirect} from 'next/navigation';
 import type {User} from '@supabase/supabase-js';
@@ -11,7 +12,7 @@ export type AdminIdentity = {
   permissions: string[];
 };
 
-export async function adminIdentity(): Promise<AdminIdentity> {
+const resolveAdminIdentity=cache(async ():Promise<AdminIdentity>=>{
   const c=await supabase();
   const {data,error}=await c.auth.getUser();
   if(error||!data.user)redirect('/login');
@@ -35,9 +36,10 @@ export async function adminIdentity(): Promise<AdminIdentity> {
 
   if(assignment.role==='OWNER')permissions=['*'];
   return {c,user:data.user,role:assignment.role as 'OWNER'|'PUBLISHER',roleSlug,roleName,permissions};
-}
+});
+export async function adminIdentity():Promise<AdminIdentity>{return resolveAdminIdentity();}
 
-export async function requireAdmin(){
+const resolveRequiredAdmin=cache(async()=>{
   const a=await adminIdentity();
   const {data,error}=await a.c.auth.getClaims();
   if(error||data?.claims?.aal!=='aal2')redirect('/mfa');
@@ -45,7 +47,8 @@ export async function requireAdmin(){
   if(staff.error)redirect('/denied');
   if(staff.data?.must_change_password)redirect('/change-password');
   return a;
-}
+});
+export async function requireAdmin(){return resolveRequiredAdmin();}
 
 export async function requireOwner(){
   const a=await requireAdmin();

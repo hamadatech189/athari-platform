@@ -13,7 +13,10 @@
     "./ui": "./src/ui.tsx",
     "./ui-interactive": "./src/ui-interactive.tsx",
     "./ui.css": "./src/ui.css",
-    "./overlay": "./src/overlay.tsx"
+    "./overlay": "./src/overlay.tsx",
+    "./request-security": "./src/request-security.mjs",
+    "./heritage-edition.css": "./src/heritage-edition.css",
+    "./edition-status": "./src/edition-status.tsx"
   },
   "peerDependencies": {
     "react": "^19.2.0"

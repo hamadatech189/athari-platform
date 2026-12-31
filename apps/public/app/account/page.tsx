@@ -45,7 +45,7 @@ export default async function Page({searchParams}:{searchParams:Promise<Record<s
   {title:'متابع للدروس',description:'بدأت متابعة درس صوتي أو مرئي.',earned:mediaItems.length>0,icon:'▶'},
   {title:'مكتبة عامرة',description:'حفظت عشر مواد علمية.',earned:favoriteCount>=10,icon:'✦'}
  ];
- return <AuthFrame title={name?`مرحبًا، ${name}`:'حسابي'}>
+ return <AuthFrame variant="account" title={name?`مرحبًا، ${name}`:'حسابي'}>
   {needsPrivacy(profile)&&<section className="notice"><h2>سياسة الخصوصية</h2><p>قبل استخدام الخدمات الشخصية، يرجى قراءة سياسة الخصوصية والموافقة عليها.</p><form className="auth-form" action={acceptPrivacy}><label><input type="checkbox" name="consent" required/> أوافق على <Link href="/privacy">سياسة الخصوصية</Link>.</label><button type="submit">تأكيد الموافقة</button></form></section>}
   <section className="ath-student-dashboard" aria-labelledby="ath-student-dashboard-title">
    <div className="ath-student-welcome"><div><span className="ath-student-eyebrow">مساحتك التعليمية</span><h2 id="ath-student-dashboard-title">مكتبتك ومتابعتك العلمية</h2><p>تابع تقدمك، وواصل من حيث توقفت، واجمع موادك في مكتبة واحدة.</p></div><div className="ath-student-level"><span className="ath-student-mark" aria-hidden="true">✦</span><strong>{studentLevel}</strong><small>{score} نقاط متابعة</small></div></div>

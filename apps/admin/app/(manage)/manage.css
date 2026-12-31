@@ -389,3 +389,39 @@
 .m-check{display:flex!important;align-items:center;gap:8px;flex-wrap:wrap;min-height:44px}
 .m-help{font-size:.85rem;color:var(--muted);overflow-wrap:anywhere}
 .m-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+/* Heritage edition: compact management workspace, clear action hierarchy. */
+.phase2-admin-shell.manage-shell{max-width:1780px;gap:18px;padding:18px 24px;grid-template-columns:minmax(230px,270px) minmax(0,1fr)}
+.phase2-admin-toolbar{border-radius:17px;border-block-start:2px solid var(--gold);padding:10px 16px;background:var(--surface);box-shadow:var(--shadow-soft)}
+.phase2-admin-shell .phase2-admin-sidebar.manage-nav{background:linear-gradient(155deg,#0c1d2c,#183546);border-radius:18px;border-color:#d1b57d44;padding:14px;gap:14px}
+.phase2-admin-sidebar .manage-nav-group-title{font-size:12px;letter-spacing:.01em;border-color:#d1b57d26!important}
+.phase2-admin-sidebar .manage-nav-group-links{border:0;background:transparent;padding:3px}
+.phase2-admin-sidebar .manage-nav-group-links a{padding:9px 10px;border-radius:9px;font-size:13px}
+.phase2-admin-sidebar .manage-nav-group-links a.is-active{background:#ead6a8;color:#182c3c;border-inline-start:3px solid #b99354}
+.phase2-admin-shell .manage-main h1{font-size:clamp(26px,3vw,39px);font-weight:730;line-height:1.35;padding-block:9px 15px;margin:0 0 12px;border-block-end:1px solid var(--edition-rule,var(--line))}
+.phase2-admin-shell .manage-main h2{font-size:clamp(18px,2vw,23px);line-height:1.45;margin:4px 0 12px}
+.phase2-admin-shell .manage-main :is(.m-card,.m-stat){border:1px solid var(--line);background:var(--surface);padding:clamp(15px,2vw,24px);border-radius:16px;box-shadow:0 8px 26px #101e3607}
+.phase2-admin-shell .manage-main .m-stat{border-block-start:3px solid var(--gold)}
+.phase2-admin-shell .m-form :is(input:not([type=checkbox]),select,textarea){border-radius:10px;background:var(--surface-subtle);color:var(--text);padding:10px 12px}
+.phase2-admin-shell .m-table table{border-spacing:0}
+.phase2-admin-shell .m-table th{background:var(--surface-alt);color:var(--text);font-size:12px;font-weight:700}
+.phase2-admin-shell .m-table td{font-size:13px;line-height:1.8}
+.phase2-admin-shell .m-table tr:nth-child(even) td{background:color-mix(in srgb,var(--surface-alt) 35%,var(--surface))}
+.phase2-admin-shell .m-table tr:hover td{background:var(--accent-soft)}
+.phase2-admin-shell .m-actions>a,.phase2-admin-shell .m-table a{color:var(--accent-text);font-weight:650}
+.edition-user-summary{border-inline-start:3px solid var(--gold)!important;display:grid;gap:12px}
+.edition-user-summary .m-actions{align-items:flex-start}
+.edition-role-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.edition-role-form button{grid-column:1/-1}
+.edition-permission-group{border-radius:12px;border:1px solid var(--line);padding:16px;margin-block:10px}
+.edition-permission-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,200px) auto;gap:12px;align-items:end;padding-block:12px;border-block-start:1px solid var(--line)}
+.edition-permission-row small{display:block;font-size:12px;color:var(--muted)}
+@media(max-width:900px){.phase2-admin-shell.manage-shell{grid-template-columns:minmax(0,1fr);padding:10px;gap:10px}.phase2-admin-toolbar{padding:8px 10px}.phase2-admin-shell .manage-main h1{font-size:26px}.edition-role-form{grid-template-columns:1fr}.edition-permission-row{grid-template-columns:minmax(0,1fr);gap:8px}.edition-permission-row select{width:100%}}
+@media(max-width:480px){.phase2-admin-shell .manage-main :is(.m-card,.m-stat){padding:14px}.phase2-admin-shell .manage-main h2{font-size:18px}}
+.edition-admin-intro{background:linear-gradient(125deg,var(--surface),var(--surface-alt));border:1px solid var(--edition-rule,var(--line));border-radius:18px;padding:clamp(18px,3vw,34px);margin-bottom:18px}
+.phase2-admin-shell .manage-main .edition-admin-intro h1{border:0;margin:3px 0 8px;padding:0}
+.edition-admin-intro p{color:var(--muted);margin-bottom:14px}
+.edition-dashboard-group .m-stat{box-shadow:none!important}
+.edition-recent-list{display:grid;gap:0;list-style:none;padding:0;margin:0}
+.edition-recent-list li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.edition-recent-list a{font-weight:650;color:var(--text)}.edition-recent-list small{color:var(--muted)}

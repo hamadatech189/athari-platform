@@ -4,4 +4,4 @@ export const tables={audio:'audio_lessons',video:'video_lessons',book:'books',tr
 export const routes={audio:'audio',video:'video',books:'book',transcripts:'transcript',clips:'clip',fatwas:'fatwa',benefits:'article'} as const;
 export const statuses={Draft:'مسودة',Pending:'قيد المراجعة',Published:'منشور',Archived:'مؤرشف'} as const;
 export function isKind(k:string):k is Kind{return Object.hasOwn(kinds,k);}
-export function checked<T>(r:{data:T;error:{message:string}|null}):T{if(r.error){console.error('ADMIN_DATABASE',r.error.message);throw new Error('تعذر قراءة البيانات');}return r.data;}
+export function checked<T>(r:{data:T;error:{message:string}|null}):T{if(r.error){console.error('ADMIN_DATABASE','query_failed');throw new Error('تعذر قراءة البيانات');}return r.data;}

@@ -475,3 +475,6 @@ html:has(.auth-compact-stage) body:not(:has(.c6-dock)){padding-bottom:0}
 /* Override legacy global button colors for secondary identity-provider actions. */
 :root .auth-compact-card .auth-form button.auth-oauth-btn{background:var(--surface-alt)!important;color:var(--text)!important;border:1px solid var(--line)!important}
 :root .auth-compact-card .auth-form button.auth-oauth-btn:hover{background:var(--accent-soft)!important;color:var(--text)!important;border-color:var(--gold)!important}
+.auth-card.auth-compact-card.edition-account-card{display:block;width:min(100%,1080px);max-width:1080px;min-height:0}
+.edition-account-card .auth-panel-body{padding:clamp(16px,3vw,34px)}
+.edition-account-card .ath-student-dashboard{width:100%;min-width:0}

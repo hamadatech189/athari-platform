@@ -5,7 +5,6 @@ import Image from 'next/image';
 import {Header,Footer} from './site-chrome';
 import {Cards} from './archive-ui';
 import {SearchBox} from './search-box';
-import {Art} from './art';
 import {cardMedia} from '../lib/experience';
 import {archive,list} from '../lib/archive';
 import {PUBLIC_MAIN_LINKS,HOME_CONTENT_GROUPS} from '../lib/navigation';
@@ -56,7 +55,7 @@ export default async function Home(){
         </div>
         <div className="ath-home-portrait-wrap">
           <div className="ath-home-portrait">
-            <Image src="/sheikh-imam-home.webp" alt="صورة الشيخ إمام بن علي الأثري" fill
+            <Image src={branding.hero||"/sheikh-imam-home.webp"} unoptimized={Boolean(branding.hero)} alt="صورة الشيخ إمام بن علي الأثري" fill
               sizes="(max-width: 600px) 260px, (max-width: 1024px) 350px, 390px"
               priority className="ath-home-portrait-image"/>
           </div>
@@ -74,7 +73,7 @@ export default async function Home(){
 
       {(
         <section className="home-scholar section-block" aria-labelledby="home-scholar-title"><div className="home-scholar-crest" aria-hidden="true">۞</div>
-          <div className="home-scholar-photo"><Image src="/sheikh-imam-home.webp" alt="الشيخ إمام بن علي الأثري" fill sizes="(max-width:640px) 240px, 320px" className="home-scholar-img"/>{scholar.portrait && <span className="home-scholar-secondary"><Art kind="scholar" src={scholar.portrait} /></span>}</div>
+          <div className="home-scholar-photo"><Image src={scholar.portrait||"/sheikh-imam-home.webp"} unoptimized={Boolean(scholar.portrait)} alt="الشيخ إمام بن علي الأثري" fill sizes="(max-width:640px) 240px, 320px" className="home-scholar-img"/></div>
           <div>
             {scholar.title && <span className="eyebrow">{scholar.title}</span>}
             <h2 id="home-scholar-title">{scholar.name}</h2>
